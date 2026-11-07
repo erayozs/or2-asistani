@@ -243,7 +243,7 @@
     return {
       kind: 'info',
       prompt: `<b>Heuristic ile optimal karşılaştırması.</b> Şehir sayısı küçük olduğu için tüm tour'lar denenebilir (brute force): optimal tour <b>${path(opt.tour, true)}</b>, z* = <b>${opt.z}</b>. ${kindName} ${results.length > 1 ? 'en iyi' : ''} sonucu = <b>${bestLen}</b> → ${
-        gap === 0 ? 'bu örnekte heuristic <b>optimal</b> tour\'u buldu (ders notundaki Örnek 11/12 gibi).' : `optimal değil, <b>${gap}</b> (%${((100 * gap) / opt.z).toFixed(1)}) daha uzun. Heuristic'ler optimaliteyi <b>garanti etmez</b>.`
+        gap === 0 ? 'bu örnekte heuristic <b>optimal</b> tour\'u buldu (ders notundaki Örnek 11 ve 12 gibi).' : `optimal değil, <b>${gap}</b> (%${((100 * gap) / opt.z).toFixed(1)}) daha uzun. Heuristic'ler optimaliteyi <b>garanti etmez</b>.`
       }`,
     };
   }

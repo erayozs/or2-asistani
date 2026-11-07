@@ -3,7 +3,7 @@
    - The optimal LR tableau is computed here with an exact-fraction tableau simplex (Dantzig rule: most negative R0
      coefficient enters, min ratio leaves). With Telfa's data this reproduces the notes' tableau exactly
      (row 1: x2, row 2: x1).
-   - Cut (notes step 3–5): source row = constraint row whose RHS fractional part is closest to 1/2 (instances with ties
+   - Cut (notes step 3–5): source row = constraint row whose RHS fractional part is closest to 0.5 (instances with ties
      are rejected; the notes break their Telfa tie "arbitrarily"). Integer parts (round down) to the left, fractional
      parts to the right:  f0 − Σ f_j N_j ≤ 0  (N_j nonbasic). Added to the tableau as  −Σ f_j N_j + s_new = −f0.
    - Dual simplex (notes): most negative RHS row leaves; for negative pivot-row coefficients compute
@@ -13,7 +13,7 @@
 (function () {
   const OR = window.OR;
   const F = OR.F;
-  const half = F('1/2');
+  const half = F('0.5');
 
   // ------------------------------------------------------------------ formatting
   const fh = (v) => {
@@ -105,7 +105,7 @@
     return T.names.map((_, j) => j).filter((j) => !basic.has(j));
   };
 
-  // source row: fractional RHS with fractional part closest to 1/2. forceRow overrides (notes' "arbitrary" choice).
+  // source row: fractional RHS with fractional part closest to 0.5. forceRow overrides (notes' "arbitrary" choice).
   function pickRow(T, forceRow) {
     if (forceRow != null) return { r: forceRow, tie: false };
     let r = -1, best = null, tie = false;
@@ -214,17 +214,14 @@
   }
 
   // ------------------------------------------------------------------ instance generation
-  function maxDen(T) {
-    let d = 1n;
-    const upd = (v) => { if (v.d > d) d = v.d; };
-    T.R0.forEach(upd); upd(T.z);
-    T.rows.forEach((r) => { r.a.forEach(upd); upd(r.rhs); });
-    return d;
-  }
+  // "nice" = a decimal with at most 2 places (denominator divides 100): 0.5, 0.25, 0.2, 1.75 … — never 2/3 or 5/7
+  const nice = (v) => v.isNice(2);
+  const tabNice = (T) => T.R0.every(nice) && nice(T.z) && T.rows.every((r) => r.a.every(nice) && nice(r.rhs));
 
   function genInstance(rng, opts) {
     const want = opts.cuts === '2' ? [2] : opts.cuts === '1' ? [1] : [1, 2];
-    for (let tries = 0; tries < 3000; tries++) {
+    // nice-number filter is strict (2 cuts: ~0.1% of tries pass) → generous budget; the loop stops at the first hit
+    for (let tries = 0; tries < 15000; tries++) {
       const c = [rng.int(2, 9), rng.int(2, 9)];
       const a1 = [rng.int(1, 3), rng.int(1, 3)];
       const a2 = [rng.int(3, 9), rng.int(2, 6)];
@@ -239,9 +236,12 @@
       if (run.bad) continue;
       if (solX(run.lr).some((v) => v.isZero()) && !rng.chance(0.25)) continue; // mostly interior corners (like Telfa)
       if (!want.includes(run.rounds.length)) continue;
-      // nice numbers
+      // nice numbers: every tableau entry (LR optimum, cut tableau, every dual simplex iteration) and every dual ratio is a
+      // decimal with ≤ 2 places, so fractional parts / divisions come out clean (fractional parts, |f − 0.5|, RHS / pivot
+      // follow from these)
       const tabs = [run.lr].concat(...run.rounds.map((rd) => [rd.withCut].concat(rd.iters.map((s) => s.T))));
-      if (tabs.some((T) => maxDen(T) > 12n)) continue;
+      if (!tabs.every(tabNice)) continue;
+      if (run.rounds.some((rd) => rd.iters.some((s) => !s.info.ratios.every((q) => nice(q.ratio))))) continue;
       if (run.rounds.some((rd) => rd.cut.xAlpha.concat([rd.cut.xBeta]).some((v) => v.abs().gt(60)))) continue;
       // the cut should actually cut: the source row must have at least one nonzero fractional coefficient (always true)
       const bf = bruteForce(P);
@@ -390,15 +390,15 @@
           correct: i === ct.r,
         }));
         const fracList = T.rows
-          .map((rw) => `${sv(rw.bv, T)}: RHS ${fh(rw.rhs)} → ${rw.rhs.isInt() ? 'integer (aday değil)' : `kesirli kısım ${fh(rw.rhs.frac())}, |${fh(rw.rhs.frac())} − 1/2| = ${fh(rw.rhs.frac().sub(half).abs())}`}`)
+          .map((rw) => `${sv(rw.bv, T)}: RHS ${fh(rw.rhs)} → ${rw.rhs.isInt() ? 'integer (aday değil)' : `kesirli kısım ${fh(rw.rhs.frac())}, |${fh(rw.rhs.frac())} − ${fh(half)}| = ${fh(rw.rhs.frac().sub(half).abs())}`}`)
           .join('<br>');
         steps.push({
           kind: 'choice',
           keepOrder: true,
           prompt: `<b>Adım 3${tag}.</b> Cut hangi kısıt satırından üretilmeli?`,
           options: opts3,
-          hint: 'Notlar: "Pick a constraint in the optimal tableau whose RHS has the fractional part closest to ½."',
-          explain: `${fracList}<br>½'ye en yakın kesirli kısım <b>${sv(row.bv, T)}</b> satırında: <b>${rowEq(T, row)}</b>.`,
+          hint: 'Notlar: "Pick a constraint in the optimal tableau whose RHS has the fractional part closest to 0.5."',
+          explain: `${fracList}<br>0.50'ye en yakın kesirli kısım <b>${sv(row.bv, T)}</b> satırında: <b>${rowEq(T, row)}</b>.`,
           vizDuring: tabViz(T, k === 0 ? 'Optimal LR tablosu' : `Cut ${k} sonrası optimal tablo`),
           viz: tabViz(T, 'Kaynak satır (yeşil)', { row: ct.r }),
         });
@@ -412,7 +412,7 @@
           kind: 'number',
           prompt: `<b>Adım 4${tag}.</b> Satır: <b>${rowEq(T, row)}</b>. Integer parçaları sola almak için katsayıları ve RHS'i <b>aşağı yuvarla</b> (round down, ⌊·⌋).`,
           fields: flFields,
-          hint: '⌊a⌋ = a\'dan küçük-eşit en büyük integer. Negatiflerde dikkat: ⌊−5/4⌋ = −2 (−1 değil!).',
+          hint: '⌊a⌋ = a\'dan küçük-eşit en büyük integer. Negatiflerde dikkat: ⌊−1.25⌋ = −2 (−1 değil!).',
           explain: `Her katsayı a = ⌊a⌋ + f, 0 ≤ f &lt; 1 şeklinde yazılır: ${ct.nb.map((j) => `${fh(ct.rowA[j])} = ${fh(ct.fl[j])} + ${fh(ct.f[j])}`).join(' · ')} · ${fh(ct.rhs)} = ${fh(ct.fl0)} + ${fh(ct.f0)}.<br>Integer parçalar solda, kesirli parçalar sağda (notlardaki yazım):<br><b>${lhs} = ${rhsSide}</b>`,
         });
 
@@ -424,7 +424,7 @@
           kind: 'number',
           prompt: `<b>Adım 4 (devam)${tag}.</b> Kesirli kısımlar f = a − ⌊a⌋ nedir? (Nonbasic değişkenler: ${nbNames})`,
           fields: frFields,
-          hint: `f her zaman 0 ≤ f &lt; 1. ${negEx !== undefined ? `Örn. f(${fh(ct.rowA[negEx])}) = ${fh(ct.rowA[negEx])} − (${fh(ct.fl[negEx])}) = ${fh(ct.f[negEx])}.` : 'Örn. f(−5/4) = −5/4 − (−2) = 3/4.'}`,
+          hint: `f her zaman 0 ≤ f &lt; 1. ${negEx !== undefined ? `Örn. f(${fh(ct.rowA[negEx])}) = ${fh(ct.rowA[negEx])} − (${fh(ct.fl[negEx])}) = ${fh(ct.f[negEx])}.` : 'Örn. f(−1.25) = −1.25 − (−2) = 0.75.'}`,
           explain: ct.nb.map((j) => `f(${fh(ct.rowA[j])}) = ${fh(ct.rowA[j])} − (${fh(ct.fl[j])}) = <b>${fh(ct.f[j])}</b>`).join('<br>') + `<br>f(${fh(ct.rhs)}) = ${fh(ct.rhs)} − ${fh(ct.fl0)} = <b>${fh(ct.f0)}</b>`,
         });
 
@@ -443,7 +443,7 @@
           kind: 'choice',
           prompt: `<b>Adım 5${tag}.</b> Gomory cut hangisidir?`,
           options: opts5,
-          hint: 'Sol taraf integer ⇒ sağ taraf da integer olmalı. Sağ taraf = (pozitif bir kesir) − (negatif olmayan terimler) ⇒ pozitif olamaz.',
+          hint: 'Sol taraf integer ⇒ sağ taraf da integer olmalı. Sağ taraf = (0 ile 1 arasında pozitif bir sayı) − (negatif olmayan terimler) ⇒ pozitif olamaz.',
           explain: `Notlardaki adım 5: "RHS of the modified constraint ≤ 0" ⇒ <b>${cutHtml(T, ct.f0, ct.f, '-', '≤')}</b>. Mevcut çözümde ${nbNames} = 0 olduğundan sol taraf ${fh(ct.f0)} &gt; 0: mevcut LR optimumu bu kısıtı sağlamaz (cut), ama her integer feasible çözüm sağlar. Kesirli kısımlar a − ⌊a⌋ ile alınır; |a|'nın kesri değil (negatiflerde fark eder).`,
         });
 
@@ -567,11 +567,11 @@ s.t.  ${OR.util.linExpr(P.A[0])} ≤ ${P.b[0]}
       x<sub>1</sub>, x<sub>2</sub> ≥ 0 and integer</div>
           <p>LR'nin optimal simplex tablosu sağda verilmiştir (s<sub>1</sub>, s<sub>2</sub>: slack; satır etiketi = basic variable).</p>
           <ul class="conv">
-            <li>Kaynak satır: RHS'inin kesirli kısmı <b>½'ye en yakın</b> kısıt satırı (notlar, adım 3).</li>
+            <li>Kaynak satır: RHS'inin kesirli kısmı <b>0.50'ye en yakın</b> kısıt satırı (notlar, adım 3).</li>
             <li>Cut: integer parçalar sola (round down), kesirli parçalar sağa; "sağ taraf ≤ 0". Yeni slack s<sub>3</sub>, s<sub>4</sub>, … ile tabloya eklenir.</li>
             <li>Dual simplex: en negatif RHS'li satırın BV'si çıkar; pivot satırında negatif katsayılılar için |R0 / satır| oranı en küçük olan girer.</li>
           </ul>
-          <p class="muted">Sayıları kesir (15/4) veya ondalık (3.75) olarak girebilirsin.</p>`,
+          <p class="muted">Sayıları ondalık olarak gir (ör. 3.75).</p>`,
         viz: [tabViz(run.lr, 'Optimal LR tablosu'), plotViz(P, [], null, 'LR uygun bölgesi')],
         steps,
         solution: `<b>IP optimal:</b> z* = ${fh(run.final.z)}, x<sub>1</sub> = ${fh(xf[0])}, x<sub>2</sub> = ${fh(xf[1])} · ${run.rounds.length} Gomory cut: ${run.rounds.map((rd) => xIneq(rd.cut.xAlpha, rd.cut.xBeta)).join(' ; ')} (x cinsinden). LR optimumu z = ${fh(run.lr.z)} idi. Tamsayı ızgarasında brute force ile doğrulandı (tek optimum, z = ${bf.z}).`,

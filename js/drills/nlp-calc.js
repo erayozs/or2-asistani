@@ -12,8 +12,8 @@
 
   // ------------------------------------------------------------------ number / polynomial helpers
   const mi = (s) => String(s).replace(/-/g, '−');
-  const nh = (q) => mi(F(q).html()); // exact: "69/28", "−3"
-  const coefTxt = (q) => (q.d === 2n ? mi(q.dec(1)) : nh(q)); // notes style "0.5x1x2"
+  const nh = (q) => mi(F(q).html()); // decimal: "2.25", "0.50", "−3" (instances are chosen so values have ≤ 2 places)
+  const coefTxt = (q) => (q.isInt() ? nh(q) : mi(q.dec(4))); // polynomial coefficient, trimmed decimal (notes style "0.5x1x2")
   const SUBS = '₀₁₂₃₄₅₆₇₈₉';
   const uv = (i) => 'x' + SUBS[i + 1]; // unicode "x₁"
   const NAMES = (n) => Array.from({ length: n }, (_, i) => `x<sub>${i + 1}</sub>`);
@@ -65,7 +65,7 @@
       const neg = t.c.lt(0);
       const a = t.c.abs();
       const mono = t.e.map((k, j) => (k === 0 ? '' : names[j] + (k > 1 ? `<sup>${k}</sup>` : ''))).join('');
-      const cs = mono && a.eq(1) ? '' : mono && !a.isInt() && a.d !== 2n ? `(${coefTxt(a)})` : coefTxt(a);
+      const cs = mono && a.eq(1) ? '' : coefTxt(a);
       const term = cs + mono;
       out += idx === 0 ? (neg ? '−' : '') + term : (neg ? ' − ' : ' + ') + term;
     });
@@ -355,8 +355,9 @@
   function convexity1(rng) {
     for (let t = 0; t < 500; t++) {
       const target = rng.pick(['sconvex', 'sconcave', 'neither']);
-      const p = rng.pick([1, -1, 2, -2, F('1/3'), F('-1/3')]);
-      const q = rng.int(-6, 6);
+      // x³ coefficient: integers or ±0.5 (so f′, f″ have clean coefficients); the root of f″ must be a ≤2-decimal number
+      const p = rng.pick([1, -1, 2, -2, F('0.5'), F('-0.5')]);
+      const q = rng.int(-9, 9);
       const r = rng.int(-8, 8);
       const s = rng.int(-5, 5);
       const l = rng.int(-4, 3);
@@ -369,6 +370,7 @@
       const f = [F(s), F(r), F(q), F(p)];
       const fTxt = ushow(f);
       const root = F(-2 * q).div(F(p).mul(6));
+      if (!root.isNice(2)) continue;
       const steps = [
         {
           kind: 'number',

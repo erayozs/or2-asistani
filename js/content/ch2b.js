@@ -24,7 +24,7 @@
 <h3>Branching kuralı (genel integer değişken)</h3>
 <p>Subp.1'in LP çözümünde x<sub>k</sub> kesirli ve iki ardışık integer arasında (v &lt; x<sub>k</sub> &lt; v+1) ise:</p>
 <div class="model">Subp.2 = Subp.1 + "x_k ≥ v+1"
-Subp.3 = Subp.1 + "x_k ≤ v"          (örn. x1 = 15/4 = 3.75  →  x1 ≥ 4  ve  x1 ≤ 3)</div>
+Subp.3 = Subp.1 + "x_k ≤ v"          (örn. x1 = 3.75  →  x1 ≥ 4  ve  x1 ≤ 3)</div>
 <p>Bu iki kısıt arasında <b>hiçbir integer nokta kaybolmaz</b>, ama kesirli LP noktası (x<sub>k</sub> = 3.75) <b>ikisinde de</b> bulunmaz; yani aynı LP çözümü tekrar çıkamaz. Çocuk (child) problemler daha kısıtlıdır: <b>max</b> problemde z<sub>child</sub> ≤ z<sub>parent</sub>.</p>
 
 <h3>Candidate, Lower Bound (LB), Upper Bound (UB)</h3>
@@ -246,10 +246,10 @@ s.t.  x<sub>1</sub> + x<sub>2</sub> ≤ 6
 
 <h3>Adım adım (LIFO)</h3>
 <ol>
-  <li><b>Subp.1 = LR</b>: z = 165/4 = 41.25, x<sub>1</sub> = 15/4, x<sub>2</sub> = 9/4. Bu, integer çözüm için bir <b>Upper Bound</b>'dur (max'ta gevşetme en az IP kadar iyi bir değer verir). Keyfî olarak x<sub>1</sub> seçilir.</li>
-  <li>Branch x<sub>1</sub>: <b>Subp.2</b> = LR + x<sub>1</sub> ≥ 4; <b>Subp.3</b> = LR + x<sub>1</sub> ≤ 3. Hiçbiri x<sub>1</sub> = 15/4 noktasını içermez. Keyfî olarak Subp.2 çözülür: <b>z = 41, x<sub>1</sub> = 4, x<sub>2</sub> = 9/5</b>.</li>
+  <li><b>Subp.1 = LR</b>: z = 41.25, x<sub>1</sub> = 3.75, x<sub>2</sub> = 2.25. Bu, integer çözüm için bir <b>Upper Bound</b>'dur (max'ta gevşetme en az IP kadar iyi bir değer verir). Keyfî olarak x<sub>1</sub> seçilir.</li>
+  <li>Branch x<sub>1</sub>: <b>Subp.2</b> = LR + x<sub>1</sub> ≥ 4; <b>Subp.3</b> = LR + x<sub>1</sub> ≤ 3. Hiçbiri x<sub>1</sub> = 3.75 noktasını içermez. Keyfî olarak Subp.2 çözülür: <b>z = 41, x<sub>1</sub> = 4, x<sub>2</sub> = 1.80</b>.</li>
   <li>Branch x<sub>2</sub> (kesirli): <b>Subp.4</b> = Subp.2 + x<sub>2</sub> ≥ 2; <b>Subp.5</b> = Subp.2 + x<sub>2</sub> ≤ 1. Çözülmemişler: Subp.3, 4, 5. LIFO ⇒ Subp.4 veya 5 çözülür (Subp.3 değil). Subp.4 seçilir: <b>infeasible</b> (9·4 + 5·2 = 46 &gt; 45) → fathom.</li>
-  <li>Subp.5: <b>z = 365/9 ≈ 40.56, x<sub>1</sub> = 40/9, x<sub>2</sub> = 1</b>. Branch x<sub>1</sub>: <b>Subp.6</b> = Subp.5 + x<sub>1</sub> ≥ 5; <b>Subp.7</b> = Subp.5 + x<sub>1</sub> ≤ 4. Çözülmemişler: 3, 6, 7. LIFO ⇒ 6 veya 7; Subp.7 seçilir.</li>
+  <li>Subp.5: <b>z = 40.56, x<sub>1</sub> = 4.44, x<sub>2</sub> = 1</b>. Branch x<sub>1</sub>: <b>Subp.6</b> = Subp.5 + x<sub>1</sub> ≥ 5; <b>Subp.7</b> = Subp.5 + x<sub>1</sub> ≤ 4. Çözülmemişler: 3, 6, 7. LIFO ⇒ 6 veya 7; Subp.7 seçilir.</li>
   <li>Subp.7: <b>z = 37, x = (4, 1)</b> tüm integer → <b>candidate</b>, <b>LB = 37</b> (z* ≥ 37).</li>
   <li>Subp.6: <b>z = 40, x = (5, 0)</b> tüm integer ve 40 &gt; 37 → <b>LB = 40</b>; Subp.7 artık gerekmez (Subp.7 fathomed).</li>
   <li>Kalan tek çözülmemiş: Subp.3: <b>z = 39, x = (3, 3)</b>. 39 ≤ LB = 40 → integer olsa bile LB'yi iyileştirmez → fathom.</li>
@@ -257,10 +257,10 @@ s.t.  x<sub>1</sub> + x<sub>2</sub> ≤ 6
 <div class="box"><b>Sonuç:</b> z* = 40, x<sub>1</sub> = 5, x<sub>2</sub> = 0. Toplam <b>7 LP</b> çözüldü.</div>
 
 <h3>Final B&amp;B ağacı</h3>
-<div class="model">Subp.1 (LR)        z = 165/4 = 41.25   x = (15/4, 9/4)        [1. çözüldü]  → branch x1
-├─ Subp.2  x1 ≥ 4    z = 41              x = (4, 9/5)           [2.]  → branch x2
+<div class="model">Subp.1 (LR)        z = 41.25   x = (3.75, 2.25)        [1. çözüldü]  → branch x1
+├─ Subp.2  x1 ≥ 4    z = 41              x = (4, 1.80)           [2.]  → branch x2
 │   ├─ Subp.4  x2 ≥ 2    INFEASIBLE                             [3.]  FATHOM (infeasible)
-│   └─ Subp.5  x2 ≤ 1    z = 365/9 ≈ 40.56   x = (40/9, 1)      [4.]  → branch x1
+│   └─ Subp.5  x2 ≤ 1    z = 40.56   x = (4.44, 1)      [4.]  → branch x1
 │       ├─ Subp.6  x1 ≥ 5    z = 40   x = (5, 0)                [6.]  integer, 40 &gt; 37 → LB = 40  ★ OPTIMAL
 │       └─ Subp.7  x1 ≤ 4    z = 37   x = (4, 1)                [5.]  integer → ilk candidate LB = 37; sonra 37 ≤ 40 → FATHOM
 └─ Subp.3  x1 ≤ 3    z = 39              x = (3, 3)             [7.]  integer ama 39 ≤ LB = 40 → FATHOM</div>
@@ -268,10 +268,10 @@ s.t.  x<sub>1</sub> + x<sub>2</sub> ≤ 6
 <h3>Olay günlüğü (LIFO)</h3>
 <table>
   <tr><th>Sıra</th><th>Çözülen</th><th>Sonuç</th><th>Karar</th><th>LB</th></tr>
-  <tr><td>1</td><td>Subp.1</td><td>41.25, (15/4, 9/4)</td><td>branch x<sub>1</sub></td><td>–</td></tr>
-  <tr><td>2</td><td>Subp.2</td><td>41, (4, 9/5)</td><td>branch x<sub>2</sub></td><td>–</td></tr>
+  <tr><td>1</td><td>Subp.1</td><td>41.25, (3.75, 2.25)</td><td>branch x<sub>1</sub></td><td>–</td></tr>
+  <tr><td>2</td><td>Subp.2</td><td>41, (4, 1.80)</td><td>branch x<sub>2</sub></td><td>–</td></tr>
   <tr><td>3</td><td>Subp.4</td><td>infeasible</td><td>fathom</td><td>–</td></tr>
-  <tr><td>4</td><td>Subp.5</td><td>40.56, (40/9, 1)</td><td>branch x<sub>1</sub></td><td>–</td></tr>
+  <tr><td>4</td><td>Subp.5</td><td>40.56, (4.44, 1)</td><td>branch x<sub>1</sub></td><td>–</td></tr>
   <tr><td>5</td><td>Subp.7</td><td>37, (4, 1) integer</td><td>candidate</td><td>37</td></tr>
   <tr><td>6</td><td>Subp.6</td><td>40, (5, 0) integer</td><td>yeni candidate</td><td>40</td></tr>
   <tr><td>7</td><td>Subp.3</td><td>39, (3, 3) integer</td><td>39 ≤ 40 fathom</td><td>40</td></tr>
@@ -279,16 +279,16 @@ s.t.  x<sub>1</sub> + x<sub>2</sub> ≤ 6
 
 <h3>Diğer gözlemler</h3>
 <ul>
-  <li><b>Yuvarlama çalışmaz:</b> LR (15/4, 9/4) → (4, 2) <b>infeasible</b> (46 &gt; 45); aşağı yuvarlama (3, 2) feasible ama z = 34 &lt; 40.</li>
-  <li><b>Başka seçim, aynı optimum:</b> root'ta x<sub>2</sub> = 9/4 seçilseydi çocuklar x<sub>2</sub> ≥ 3 ve x<sub>2</sub> ≤ 2 olurdu. x<sub>2</sub> ≥ 3 → (3, 3), z = 39 (tüm integer, candidate LB = 39); x<sub>2</sub> ≤ 2 → (35/9, 2), z = 370/9 ≈ 41.1, branch edilir. Ağaç farklı, sonuç aynı: z* = 40.</li>
+  <li><b>Yuvarlama çalışmaz:</b> LR (3.75, 2.25) → (4, 2) <b>infeasible</b> (46 &gt; 45); aşağı yuvarlama (3, 2) feasible ama z = 34 &lt; 40.</li>
+  <li><b>Başka seçim, aynı optimum:</b> root'ta x<sub>2</sub> = 2.25 seçilseydi çocuklar x<sub>2</sub> ≥ 3 ve x<sub>2</sub> ≤ 2 olurdu. x<sub>2</sub> ≥ 3 → (3, 3), z = 39 (tüm integer, candidate LB = 39); x<sub>2</sub> ≤ 2 → (3.89, 2), z = 41.11, branch edilir. Ağaç farklı, sonuç aynı: z* = 40.</li>
   <li><b>Jumptracking</b> ile (z'ye göre): Subp.2 (41) ve Subp.3 (39) birlikte çözülür. Subp.3 tüm-integer olduğundan hemen candidate olur (LB = 39). Açık node Subp.2 (41) branch edilir → Subp.4 infeasible, Subp.5 (40.56 &gt; 39) → Subp.5 branch → Subp.6 (z = 40 &gt; 39, LB = 40; Subp.3 geçersizleşir) ve Subp.7 (z = 37 ≤ LB, fathom). Branch edilenler sırasıyla 1, 2, 5; yine 7 LP.</li>
   <li>Genel integer değişken ağaçta <b>birden çok kez</b> dallanabilir (x<sub>1</sub> hem Subp.1'de hem Subp.5'te); binary'de bu olmaz.</li>
 </ul>
 
 <h3>Ek örnek (aynı kurallar): PB</h3>
 <div class="model">max 8x<sub>1</sub> + 5x<sub>2</sub>  s.t.  4x<sub>1</sub> + 5x<sub>2</sub> ≤ 14;  8x<sub>1</sub> + 4x<sub>2</sub> ≤ 37;  x<sub>1</sub>, x<sub>2</sub> ≥ 0 integer
-LR: z = 28, x = (7/2, 0).  x1 ≥ 4: infeasible.  x1 ≤ 3: z = 26, x = (3, 2/5).
-x2 ≥ 1 (Subp.4): z = 23, x = (9/4, 1) ;  x2 ≤ 0 (Subp.5): z = 24, x = (3, 0) integer
+LR: z = 28, x = (3.50, 0).  x1 ≥ 4: infeasible.  x1 ≤ 3: z = 26, x = (3, 0.40).
+x2 ≥ 1 (Subp.4): z = 23, x = (2.25, 1) ;  x2 ≤ 0 (Subp.5): z = 24, x = (3, 0) integer
 Optimum: z* = 24, x = (3, 0)</div>
 <p>LIFO (≥ çocuk önce) bu ağaçta önce derine iner, LB'yi 18 → 21 → 24 ile yükseltir, 9 LP çözer; jumptracking ise Subp.4 (23) ve Subp.5 (24) çözüldükten sonra 24 candidate olunca Subp.4'ü (23 ≤ 24) fathom eder: 5 LP.</p>
 
@@ -305,34 +305,34 @@ Optimum: z* = 24, x = (3, 0)</div>
 
   OR.content.concepts['2.5'] = [
     {
-      q: `Example 5'in LR'si (max 8x<sub>1</sub> + 5x<sub>2</sub>; x<sub>1</sub> + x<sub>2</sub> ≤ 6; 9x<sub>1</sub> + 5x<sub>2</sub> ≤ 45; x ≥ 0) için z = 165/4, x<sub>1</sub> = 15/4, x<sub>2</sub> = 9/4 bulunur. Bu ne anlama gelir?`,
+      q: `Example 5'in LR'si (max 8x<sub>1</sub> + 5x<sub>2</sub>; x<sub>1</sub> + x<sub>2</sub> ≤ 6; 9x<sub>1</sub> + 5x<sub>2</sub> ≤ 45; x ≥ 0) için z = 41.25, x<sub>1</sub> = 3.75, x<sub>2</sub> = 2.25 bulunur. Bu ne anlama gelir?`,
       options: [
-        `IP'nin optimal değeri z* ≤ 165/4 = 41.25 (Upper Bound)`,
-        `IP'nin optimal değeri z* ≥ 165/4`,
-        `(15/4, 9/4) IP için de feasible'dır ve optimaldir`,
-        `165/4 bir Lower Bound'dur`,
+        `IP'nin optimal değeri z* ≤ 41.25 (Upper Bound)`,
+        `IP'nin optimal değeri z* ≥ 41.25`,
+        `(3.75, 2.25) IP için de feasible'dır ve optimaldir`,
+        `41.25 bir Lower Bound'dur`,
       ],
       answer: 0,
-      explain: `Max problemde LR daha az kısıtlı olduğundan z<sub>LR</sub> ≥ z<sub>IP</sub>: 165/4 bir <b>Upper Bound</b>'dur. Çözüm kesirli olduğu için IP-feasible değildir; LB henüz yoktur.`,
+      explain: `Max problemde LR daha az kısıtlı olduğundan z<sub>LR</sub> ≥ z<sub>IP</sub>: 41.25 bir <b>Upper Bound</b>'dur. Çözüm kesirli olduğu için IP-feasible değildir; LB henüz yoktur.`,
     },
     {
-      q: `Example 5'te Subp.1'in çözümü x<sub>1</sub> = 15/4, x<sub>2</sub> = 9/4'tür ve x<sub>1</sub> üzerinden branch edilecektir. Yeni subproblem'ler hangileridir?`,
+      q: `Example 5'te Subp.1'in çözümü x<sub>1</sub> = 3.75, x<sub>2</sub> = 2.25'tür ve x<sub>1</sub> üzerinden branch edilecektir. Yeni subproblem'ler hangileridir?`,
       options: [
         `Subp.2: LR + x<sub>1</sub> ≥ 4;  Subp.3: LR + x<sub>1</sub> ≤ 3`,
         `Subp.2: LR + x<sub>1</sub> ≥ 3;  Subp.3: LR + x<sub>1</sub> ≤ 4`,
         `Subp.2: LR + x<sub>1</sub> = 3;  Subp.3: LR + x<sub>1</sub> = 4`,
-        `Subp.2: LR + x<sub>1</sub> ≥ 15/4;  Subp.3: LR + x<sub>1</sub> ≤ 15/4`,
+        `Subp.2: LR + x<sub>1</sub> ≥ 3.75;  Subp.3: LR + x<sub>1</sub> ≤ 3.75`,
       ],
       answer: 0,
-      explain: `15/4 = 3.75 ∈ (3, 4) ⇒ x<sub>1</sub> ≥ 4 ve x<sub>1</sub> ≤ 3. Böylece 3.75 iki tarafta da kesilir ve hiçbir integer x<sub>1</sub> değeri kaybolmaz. Diğer seçenekler ya 3.75'i içeride bırakır ya da x<sub>1</sub> ≥ 5 gibi feasible integer bölgeleri atar.`,
+      explain: `3.75 ∈ (3, 4) ⇒ x<sub>1</sub> ≥ 4 ve x<sub>1</sub> ≤ 3. Böylece 3.75 iki tarafta da kesilir ve hiçbir integer x<sub>1</sub> değeri kaybolmaz. Diğer seçenekler ya 3.75'i içeride bırakır ya da x<sub>1</sub> ≥ 5 gibi feasible integer bölgeleri atar.`,
     },
     {
-      q: `Example 5'te Subp.2 (x<sub>1</sub> ≥ 4) çözülünce z = 41, x<sub>1</sub> = 4, x<sub>2</sub> = 9/5 çıkar. Bundan sonra ne yapılır?`,
+      q: `Example 5'te Subp.2 (x<sub>1</sub> ≥ 4) çözülünce z = 41, x<sub>1</sub> = 4, x<sub>2</sub> = 1.80 çıkar. Bundan sonra ne yapılır?`,
       options: [
         `x<sub>2</sub> üzerinden branch: Subp.4 = Subp.2 + x<sub>2</sub> ≥ 2, Subp.5 = Subp.2 + x<sub>2</sub> ≤ 1`,
         `x<sub>1</sub> üzerinden tekrar branch: x<sub>1</sub> ≥ 5, x<sub>1</sub> ≤ 3`,
-        `x<sub>2</sub> = 9/5 yuvarlanıp 2 yapılır ve (4, 2) candidate alınır`,
-        `Subp.2 fathom edilir çünkü z = 41 ≥ 165/4`,
+        `x<sub>2</sub> = 1.80 yuvarlanıp 2 yapılır ve (4, 2) candidate alınır`,
+        `Subp.2 fathom edilir çünkü z = 41 ≥ 41.25`,
       ],
       answer: 0,
       explain: `x<sub>1</sub> = 4 zaten integer; kesirli olan x<sub>2</sub> = 1.8 ∈ (1, 2) ⇒ x<sub>2</sub> ≥ 2 ve x<sub>2</sub> ≤ 1. (4, 2) yuvarlaması 9·4 + 5·2 = 46 &gt; 45 olduğundan infeasible'dır. z = 41 ≤ 41.25 normaldir (çocuk, parent'tan kötü olur); fathom sebebi değildir (LB henüz yok).`,
@@ -355,7 +355,7 @@ Optimum: z* = 24, x = (3, 0)</div>
       explain: `LIFO en son yaratılan çözülmemiş problemlerden birini seçer: Subp.4 veya Subp.5 (hangisi olduğu keyfî; notlar Subp.4'ü seçer). Subp.3 en eski olduğu için bekler.`,
     },
     {
-      q: `Example 5'te Subp.5 çözülünce z = 365/9 ≈ 40.56, x<sub>1</sub> = 40/9, x<sub>2</sub> = 1 bulunur. Hangi branching doğrudur?`,
+      q: `Example 5'te Subp.5 çözülünce z = 40.56, x<sub>1</sub> = 4.44, x<sub>2</sub> = 1 bulunur. Hangi branching doğrudur?`,
       options: [
         `x<sub>1</sub> üzerinden: Subp.6 = Subp.5 + x<sub>1</sub> ≥ 5, Subp.7 = Subp.5 + x<sub>1</sub> ≤ 4`,
         `x<sub>2</sub> üzerinden: x<sub>2</sub> ≥ 2, x<sub>2</sub> ≤ 1`,
@@ -363,7 +363,7 @@ Optimum: z* = 24, x = (3, 0)</div>
         `x<sub>1</sub> üzerinden: x<sub>1</sub> ≥ 4, x<sub>1</sub> ≤ 3`,
       ],
       answer: 0,
-      explain: `40/9 = 4.44 ∈ (4, 5) ⇒ x<sub>1</sub> ≥ 5 ve x<sub>1</sub> ≤ 4. x<sub>2</sub> = 1 integer olduğu için seçilemez. Çözüm kesirli olduğundan candidate değildir. "x<sub>1</sub> ≥ 4, x<sub>1</sub> ≤ 3" Subp.1'in dalıdır; Subp.5 zaten x<sub>1</sub> ≥ 4 içerir. Genel integer değişken ağaçta birden çok kez dallanabilir.`,
+      explain: `4.44 ∈ (4, 5) ⇒ x<sub>1</sub> ≥ 5 ve x<sub>1</sub> ≤ 4. x<sub>2</sub> = 1 integer olduğu için seçilemez. Çözüm kesirli olduğundan candidate değildir. "x<sub>1</sub> ≥ 4, x<sub>1</sub> ≤ 3" Subp.1'in dalıdır; Subp.5 zaten x<sub>1</sub> ≥ 4 içerir. Genel integer değişken ağaçta birden çok kez dallanabilir.`,
     },
     {
       q: `Example 5'te (LIFO) önce Subp.7 çözülür: x = (4, 1), z = 37. Sonra Subp.6 çözülür: x = (5, 0), z = 40. LB'nin sırasıyla aldığı değerler ve Subp.7'nin sonunda durumu nedir?`,
@@ -394,7 +394,7 @@ Optimum: z* = 24, x = (3, 0)</div>
       explain: `Çözülenler: Subp.1, 2, 4, 5, 7, 6, 3 = <b>7 LP</b>. Ağaçta 7 node vardır ve hepsi çözülmüştür (infeasible olan Subp.4 de bir LP çözümü gerektirir). Fathom edilen node'lar branch edilmez ama yine de çözülür.`,
     },
     {
-      q: `Example 5'in LR çözümü (15/4, 9/4) yuvarlanırsa ne olur?`,
+      q: `Example 5'in LR çözümü (3.75, 2.25) yuvarlanırsa ne olur?`,
       options: [
         `(4, 2) infeasible'dır (9·4 + 5·2 = 46 &gt; 45); (3, 2) feasible'dır ama z = 34 &lt; 40 olduğundan optimal değildir.`,
         `(4, 2) feasible ve optimaldir, z = 42.`,
@@ -405,11 +405,11 @@ Optimum: z* = 24, x = (3, 0)</div>
       explain: `(4,2): 9·4 + 5·2 = 46 &gt; 45 → infeasible. (3,2): 3 + 2 = 5 ≤ 6 ve 27 + 10 = 37 ≤ 45 → feasible, z = 24 + 10 = 34. Gerçek optimum (5, 0), z = 40. (4,3) birinci kısıtı da bozar (7 &gt; 6). Yuvarlama ne feasibility ne optimality garanti eder.`,
     },
     {
-      q: `Example 5'te Subp.1'de (x<sub>1</sub> = 15/4, x<sub>2</sub> = 9/4) x<sub>1</sub> yerine <b>x<sub>2</sub></b> üzerinden branch edilseydi, <b>x<sub>2</sub> ≥ 3</b> çocuğunun LP çözümü ne olurdu?`,
-      options: [`x = (3, 3), z = 39 (tüm integer)`, `x = (0, 6), z = 30`, `x = (15/4, 9/4), z = 165/4`, `Infeasible`],
+      q: `Example 5'te Subp.1'de (x<sub>1</sub> = 3.75, x<sub>2</sub> = 2.25) x<sub>1</sub> yerine <b>x<sub>2</sub></b> üzerinden branch edilseydi, <b>x<sub>2</sub> ≥ 3</b> çocuğunun LP çözümü ne olurdu?`,
+      options: [`x = (3, 3), z = 39 (tüm integer)`, `x = (0, 6), z = 30`, `x = (3.75, 2.25), z = 41.25`, `Infeasible`],
       answer: 0,
       hint: `x<sub>2</sub> ≥ 3 iken x<sub>1</sub> + x<sub>2</sub> ≤ 6 ⇒ x<sub>1</sub> ≤ 3; 9x<sub>1</sub> + 5x<sub>2</sub> ≤ 45'i de kontrol edin.`,
-      explain: `x<sub>2</sub> ≥ 3 ile birinci kısıttan x<sub>1</sub> ≤ 6 − x<sub>2</sub> ≤ 3 olur. x<sub>1</sub> = 3, x<sub>2</sub> = 3: 27 + 15 = 42 ≤ 45 ✓, z = 24 + 15 = 39. (0, 6) feasible ama z = 30 daha kötü. (15/4, 9/4) x<sub>2</sub> ≥ 3'ü sağlamaz. Bu çocuk integer olduğundan candidate olurdu (LB = 39); diğer çocuk x<sub>2</sub> ≤ 2: (35/9, 2), z = 370/9 ≈ 41.1.`,
+      explain: `x<sub>2</sub> ≥ 3 ile birinci kısıttan x<sub>1</sub> ≤ 6 − x<sub>2</sub> ≤ 3 olur. x<sub>1</sub> = 3, x<sub>2</sub> = 3: 27 + 15 = 42 ≤ 45 ✓, z = 24 + 15 = 39. (0, 6) feasible ama z = 30 daha kötü. (3.75, 2.25) x<sub>2</sub> ≥ 3'ü sağlamaz. Bu çocuk integer olduğundan candidate olurdu (LB = 39); diğer çocuk x<sub>2</sub> ≤ 2: (3.89, 2), z = 41.11.`,
     },
     {
       q: `<b>Jumptracking</b> Example 5'e uygulanırsa (Subp.2 ve Subp.3 birlikte çözülür, hep en iyi z'li node branch edilir), hangi node'lar <b>sırasıyla</b> branch edilir?`,
@@ -420,7 +420,7 @@ Optimum: z* = 24, x = (3, 0)</div>
         `Subp.1, Subp.2, Subp.4`,
       ],
       answer: 0,
-      hint: `Z-değerleri: Subp.2 = 41, Subp.3 = 39, Subp.5 = 365/9 ≈ 40.56.`,
+      hint: `Z-değerleri: Subp.2 = 41, Subp.3 = 39, Subp.5 = 40.56.`,
       explain: `Subp.1 branch → Subp.2 (41) ve Subp.3 (39) çözülür. Subp.3 = (3, 3) tüm-integer: candidate, LB = 39 (branch edilmez). Açık node Subp.2 (41) → branch → Subp.4 (infeasible) ve Subp.5 (40.56 &gt; 39) → Subp.5 branch → Subp.6 (z = 40, LB = 40) ve Subp.7 (z = 37 ≤ LB, fathom). Branch edilenler 1, 2, 5; Subp.3 hiç branch edilmez. Toplam yine 7 LP.`,
     },
     {
@@ -438,7 +438,7 @@ Hangileri fathom edilir?`,
       explain: `A: infeasible. B: tüm-integer ama 31 ≤ 32 → LB'yi iyileştirmez. D: tüm-integer, z = 32 = LB, "aşmıyor" → fathom (LB değişmez). C: kesirli ve 33.5 &gt; 32 → x<sub>1</sub> üzerinden x<sub>1</sub> ≥ 3 ve x<sub>1</sub> ≤ 2 ile branch edilir.`,
     },
     {
-      q: `Pure IP: <b>max 8x<sub>1</sub> + 5x<sub>2</sub></b> s.t. 4x<sub>1</sub> + 5x<sub>2</sub> ≤ 14; 8x<sub>1</sub> + 4x<sub>2</sub> ≤ 37; x<sub>1</sub>, x<sub>2</sub> ≥ 0 integer. LR: z = 28, x = (7/2, 0). Subp.2 (x<sub>1</sub> ≥ 4) infeasible; Subp.3 (x<sub>1</sub> ≤ 3): x = (3, 2/5), z = 26. Subp.3'ten x<sub>2</sub> üzerinden Subp.4 (x<sub>2</sub> ≥ 1) ve Subp.5 (x<sub>2</sub> ≤ 0) yaratıldı. <b>LIFO, "≥" çocuk önce</b> uygulanırsa LB hangi değerlerden geçer ve nihai çözüm nedir? (Ağaç boyunca yaratılan çocuklarda yine "≥" önce çözülür.)`,
+      q: `Pure IP: <b>max 8x<sub>1</sub> + 5x<sub>2</sub></b> s.t. 4x<sub>1</sub> + 5x<sub>2</sub> ≤ 14; 8x<sub>1</sub> + 4x<sub>2</sub> ≤ 37; x<sub>1</sub>, x<sub>2</sub> ≥ 0 integer. LR: z = 28, x = (3.50, 0). Subp.2 (x<sub>1</sub> ≥ 4) infeasible; Subp.3 (x<sub>1</sub> ≤ 3): x = (3, 0.40), z = 26. Subp.3'ten x<sub>2</sub> üzerinden Subp.4 (x<sub>2</sub> ≥ 1) ve Subp.5 (x<sub>2</sub> ≤ 0) yaratıldı. <b>LIFO, "≥" çocuk önce</b> uygulanırsa LB hangi değerlerden geçer ve nihai çözüm nedir? (Ağaç boyunca yaratılan çocuklarda yine "≥" önce çözülür.)`,
       options: [
         `LB: 18 → 21 → 24; nihai x = (3, 0), z = 24`,
         `LB: 24; nihai x = (3, 0), z = 24 (LB hiç başka değer almaz)`,
@@ -446,8 +446,8 @@ Hangileri fathom edilir?`,
         `LB: 21 → 24; nihai x = (3, 0), z = 24`,
       ],
       answer: 0,
-      hint: `Subp.4: (9/4, 1), z = 23 → x<sub>1</sub> üzerinden branch; x<sub>1</sub> ≥ 3 infeasible, x<sub>1</sub> ≤ 2 → (2, 6/5), z = 22 → x<sub>2</sub> üzerinden…`,
-      explain: `LIFO derine iner: Subp.4 (x<sub>2</sub> ≥ 1): (9/4, 1), z = 23 → x<sub>1</sub> ≥ 3 infeasible (12 + 5 = 17 &gt; 14); x<sub>1</sub> ≤ 2: (2, 6/5), z = 22 → x<sub>2</sub> ≥ 2: (1, 2) z = 18 integer → <b>LB = 18</b>; x<sub>2</sub> ≤ 1: (2, 1) z = 21 integer → <b>LB = 21</b>. Son olarak Subp.5 (x<sub>2</sub> ≤ 0): (3, 0), z = 24 → <b>LB = 24</b>. Toplam 9 LP. Jumptracking aynı problemde Subp.4 (23) ve Subp.5 (24) çözülünce 24 candidate, 23 ≤ 24 → fathom: yalnızca 5 LP.`,
+      hint: `Subp.4: (2.25, 1), z = 23 → x<sub>1</sub> üzerinden branch; x<sub>1</sub> ≥ 3 infeasible, x<sub>1</sub> ≤ 2 → (2, 1.20), z = 22 → x<sub>2</sub> üzerinden…`,
+      explain: `LIFO derine iner: Subp.4 (x<sub>2</sub> ≥ 1): (2.25, 1), z = 23 → x<sub>1</sub> ≥ 3 infeasible (12 + 5 = 17 &gt; 14); x<sub>1</sub> ≤ 2: (2, 1.20), z = 22 → x<sub>2</sub> ≥ 2: (1, 2) z = 18 integer → <b>LB = 18</b>; x<sub>2</sub> ≤ 1: (2, 1) z = 21 integer → <b>LB = 21</b>. Son olarak Subp.5 (x<sub>2</sub> ≤ 0): (3, 0), z = 24 → <b>LB = 24</b>. Toplam 9 LP. Jumptracking aynı problemde Subp.4 (23) ve Subp.5 (24) çözülünce 24 candidate, 23 ≤ 24 → fathom: yalnızca 5 LP.`,
     },
     {
       q: `Pure (genel) integer bir B&amp;B ağacında bir değişken için hangisi doğrudur?`,
@@ -458,7 +458,7 @@ Hangileri fathom edilir?`,
         `Dallanma her zaman en büyük kesirli değere sahip değişken üzerinden yapılmak zorundadır.`,
       ],
       answer: 0,
-      explain: `Genel integer değişkende x ≥ 4 gibi bir sınır, x'in başka bir kesirli değer (örn. 40/9 = 4.44) almasını engellemez; bu yüzden aynı değişken yeniden dallanabilir. (Binary'de x = 0/1 ile sabitlenir, bir daha kesirli olamaz.) Notlarda değişken seçimi "arbitrarily" yapılır; kural zorunlu değildir.`,
+      explain: `Genel integer değişkende x ≥ 4 gibi bir sınır, x'in başka bir kesirli değer (örn. 4.44) almasını engellemez; bu yüzden aynı değişken yeniden dallanabilir. (Binary'de x = 0/1 ile sabitlenir, bir daha kesirli olamaz.) Notlarda değişken seçimi "arbitrarily" yapılır; kural zorunlu değildir.`,
     },
   ];
 
@@ -480,37 +480,37 @@ s.t.  5x<sub>1</sub> + 2x<sub>2</sub> ≤ 8
       x<sub>1</sub> + x<sub>2</sub> ≤ 3
       x<sub>1</sub>, x<sub>2</sub> ≥ 0;  <b>x<sub>1</sub> integer</b> (x<sub>2</sub> continuous)</div>
 <ol>
-  <li><b>Subp.1 = LR</b> (x<sub>1</sub> ≥ 0 and integer → x<sub>1</sub> ≥ 0): <b>z = 11/3, x<sub>1</sub> = 2/3, x<sub>2</sub> = 7/3</b>. x<sub>2</sub> kesirli ama sürekli → <b>x<sub>2</sub> üzerinden dallanmaz</b>. x<sub>1</sub> üzerinden:
+  <li><b>Subp.1 = LR</b> (x<sub>1</sub> ≥ 0 and integer → x<sub>1</sub> ≥ 0): <b>z = 3.67, x<sub>1</sub> = 0.67, x<sub>2</sub> = 2.33</b>. x<sub>2</sub> kesirli ama sürekli → <b>x<sub>2</sub> üzerinden dallanmaz</b>. x<sub>1</sub> üzerinden:
     <br>Subp.2 = LR + <b>x<sub>1</sub> ≥ 1</b>; Subp.3 = LR + <b>x<sub>1</sub> ≤ 0</b>.</li>
-  <li>Subp.2: <b>z = 7/2, x<sub>1</sub> = 1, x<sub>2</sub> = 3/2</b>. Yalnızca x<sub>1</sub> integer olmak zorunda ve integer ⇒ <b>candidate, LB = 7/2</b>.</li>
-  <li>Subp.3: <b>z = 3, x<sub>1</sub> = 0, x<sub>2</sub> = 3</b>. 3 ≤ LB = 3.5 → fathom.</li>
+  <li>Subp.2: <b>z = 3.50, x<sub>1</sub> = 1, x<sub>2</sub> = 1.50</b>. Yalnızca x<sub>1</sub> integer olmak zorunda ve integer ⇒ <b>candidate, LB = 3.50</b>.</li>
+  <li>Subp.3: <b>z = 3, x<sub>1</sub> = 0, x<sub>2</sub> = 3</b>. 3 ≤ LB = 3.50 → fathom.</li>
 </ol>
-<div class="model">Subp.1 (LR)          z = 11/3 ≈ 3.67   x = (2/3, 7/3)    → branch x1 (x2 DEĞİL)
-├─ Subp.2  x1 ≥ 1    z = 7/2 = 3.5     x = (1, 3/2)      x1 integer → CANDIDATE, LB = 3.5  ★ OPTIMAL
-└─ Subp.3  x1 ≤ 0    z = 3             x = (0, 3)        3 ≤ 3.5 → FATHOM</div>
-<div class="box"><b>Sonuç:</b> z* = 7/2, x<sub>1</sub> = 1, x<sub>2</sub> = 3/2 (x<sub>2</sub> kesirli kalabilir). 3 LP.</div>
+<div class="model">Subp.1 (LR)          z = 3.67   x = (0.67, 2.33)    → branch x1 (x2 DEĞİL)
+├─ Subp.2  x1 ≥ 1    z = 3.50     x = (1, 1.50)      x1 integer → CANDIDATE, LB = 3.50  ★ OPTIMAL
+└─ Subp.3  x1 ≤ 0    z = 3             x = (0, 3)        3 ≤ 3.50 → FATHOM</div>
+<div class="box"><b>Sonuç:</b> z* = 3.50, x<sub>1</sub> = 1, x<sub>2</sub> = 1.50 (x<sub>2</sub> kesirli kalabilir). 3 LP.</div>
 
 <h3>Ek örnek M2 (aynı kurallar)</h3>
 <div class="model">max 5x<sub>1</sub> + 5x<sub>2</sub> + 4x<sub>3</sub>
 s.t. 5x<sub>1</sub> + 2x<sub>2</sub> + 3x<sub>3</sub> ≤ 12;  x<sub>1</sub> + 5x<sub>2</sub> + 2x<sub>3</sub> ≤ 17
 x<sub>1</sub>, x<sub>2</sub> ≥ 0 and integer;  x<sub>3</sub> ≥ 0 continuous</div>
-<div class="model">Subp.1 (LR)          z = 239/11 ≈ 21.73   x = (0, 27/11, 26/11)
+<div class="model">Subp.1 (LR)          z = 21.73   x = (0, 2.45, 2.36)
 │     kesirli: x2 (integer olmalı) ve x3 (sürekli) → SADECE x2 dallanır
-├─ Subp.2  x2 ≥ 3    z = 151/7 ≈ 21.57    x = (6/7, 3, 4/7)    → branch x1 (x3 değil)
-│   ├─ Subp.4  x1 ≥ 1    z = 237/11 ≈ 21.55   x = (1, 34/11, 3/11)  → branch x2
+├─ Subp.2  x2 ≥ 3    z = 21.57    x = (0.86, 3, 0.57)    → branch x1 (x3 değil)
+│   ├─ Subp.4  x1 ≥ 1    z = 21.55   x = (1, 3.09, 0.27)  → branch x2
 │   │   ├─ Subp.6  x2 ≥ 4    INFEASIBLE   (5 + 8 = 13 &gt; 12)
-│   │   └─ Subp.7  x2 ≤ 3    z = 64/3 ≈ 21.33     x = (1, 3, 1/3)
-│   │        x1, x2 integer (x3 = 1/3 kesirli ama sürekli) → CANDIDATE, LB = 64/3  ★ OPTIMAL
-│   └─ Subp.5  x1 ≤ 0    z = 19       x = (0, 3, 1)         19 ≤ 64/3 → FATHOM
-└─ Subp.3  x2 ≤ 2    z = 62/3 ≈ 20.67     x = (0, 2, 8/3)       20.67 ≤ 21.33 → FATHOM (x3 = 8/3 önemsiz)</div>
+│   │   └─ Subp.7  x2 ≤ 3    z = 21.33     x = (1, 3, 0.33)
+│   │        x1, x2 integer (x3 = 0.33 kesirli ama sürekli) → CANDIDATE, LB = 21.33  ★ OPTIMAL
+│   └─ Subp.5  x1 ≤ 0    z = 19       x = (0, 3, 1)         19 ≤ 21.33 → FATHOM
+└─ Subp.3  x2 ≤ 2    z = 20.67     x = (0, 2, 2.67)       20.67 ≤ 21.33 → FATHOM (x3 = 2.67 önemsiz)</div>
 <p>LIFO (≥ çocuk önce) çözüm sırası: 1, 2, 4, 6, 7, 5, 3.</p>
 
 <div class="warnbox"><b>Sınav tuzakları</b>
 <ul>
   <li>Hangi değişkenlerin integer olmak zorunda olduğuna <b>önce bak</b>. Sürekli değişkeni kesirli diye dallandırma.</li>
-  <li>Candidate testi sadece integer-zorunlu değişkenlere uygulanır. (1, 3/2) çözümü bu MIP için <b>geçerli</b> candidate'tır; "x<sub>2</sub> kesirli, o hâlde branch" yanlıştır.</li>
-  <li>Candidate'ın z'si yine de LB'yi (daha iyiyse) günceller; Subp.3'te (0, 3) integer-uyumlu olsa da z = 3 ≤ 3.5 olduğundan fathom.</li>
-  <li>Sürekli değişkeni yuvarlama: optimumda x<sub>2</sub> = 3/2'dir. x<sub>2</sub>'yi tam sayıya çekersen (örn. (1, 1), z = 3) optimum olan z = 3.5'u kaybedersin.</li>
+  <li>Candidate testi sadece integer-zorunlu değişkenlere uygulanır. (1, 1.50) çözümü bu MIP için <b>geçerli</b> candidate'tır; "x<sub>2</sub> kesirli, o hâlde branch" yanlıştır.</li>
+  <li>Candidate'ın z'si yine de LB'yi (daha iyiyse) günceller; Subp.3'te (0, 3) integer-uyumlu olsa da z = 3 ≤ 3.50 olduğundan fathom.</li>
+  <li>Sürekli değişkeni yuvarlama: optimumda x<sub>2</sub> = 1.50'dir. x<sub>2</sub>'yi tam sayıya çekersen (örn. (1, 1), z = 3) optimum olan z = 3.50'u kaybedersin.</li>
   <li>MIP'te LR değeri yine max için UB'dir; fathom kuralları aynıdır (infeasible, z ≤ LB, integer-uyumlu).</li>
   <li>Binary integer değişken varsa onun için x = 0 / x = 1 branch edilir, "x ≤ 1" LR'de ayrıca yazılmayı unutma (bkz. 2.2).</li>
 </ul></div>
@@ -518,18 +518,18 @@ x<sub>1</sub>, x<sub>2</sub> ≥ 0 and integer;  x<sub>3</sub> ≥ 0 continuous<
 
   OR.content.concepts['2.5.1'] = [
     {
-      q: `Example 6: <b>max 2x<sub>1</sub> + x<sub>2</sub></b>; 5x<sub>1</sub> + 2x<sub>2</sub> ≤ 8; x<sub>1</sub> + x<sub>2</sub> ≤ 3; x ≥ 0; <b>yalnızca x<sub>1</sub> integer</b>. LR çözümü z = 11/3, x<sub>1</sub> = 2/3, x<sub>2</sub> = 7/3'tür. Hangi değişken üzerinden branch edilir?`,
+      q: `Example 6: <b>max 2x<sub>1</sub> + x<sub>2</sub></b>; 5x<sub>1</sub> + 2x<sub>2</sub> ≤ 8; x<sub>1</sub> + x<sub>2</sub> ≤ 3; x ≥ 0; <b>yalnızca x<sub>1</sub> integer</b>. LR çözümü z = 3.67, x<sub>1</sub> = 0.67, x<sub>2</sub> = 2.33'tür. Hangi değişken üzerinden branch edilir?`,
       options: [
         `Yalnızca x<sub>1</sub>: çünkü x<sub>2</sub> integer olmak zorunda değildir.`,
-        `Yalnızca x<sub>2</sub>: çünkü 7/3 daha büyüktür.`,
+        `Yalnızca x<sub>2</sub>: çünkü 2.33 daha büyüktür.`,
         `Her ikisi de: önce x<sub>1</sub>, sonra x<sub>2</sub>.`,
         `Dallanma yok: LR çözümü zaten candidate'tır.`,
       ],
       answer: 0,
-      explain: `MIP'de yalnızca integer olması gereken değişkenler dallanır. x<sub>2</sub> = 7/3 kesirli ama sürekli → dokunulmaz. x<sub>1</sub> = 2/3 integer olmak zorunda olduğu için ihlal var; candidate değildir.`,
+      explain: `MIP'de yalnızca integer olması gereken değişkenler dallanır. x<sub>2</sub> = 2.33 kesirli ama sürekli → dokunulmaz. x<sub>1</sub> = 0.67 integer olmak zorunda olduğu için ihlal var; candidate değildir.`,
     },
     {
-      q: `Example 6'da x<sub>1</sub> = 2/3 üzerinden branch edildiğinde yeni subproblem'ler hangileridir?`,
+      q: `Example 6'da x<sub>1</sub> = 0.67 üzerinden branch edildiğinde yeni subproblem'ler hangileridir?`,
       options: [
         `Subp.2: LR + x<sub>1</sub> ≥ 1;  Subp.3: LR + x<sub>1</sub> ≤ 0`,
         `Subp.2: LR + x<sub>1</sub> ≥ 1;  Subp.3: LR + x<sub>1</sub> ≤ 1`,
@@ -537,40 +537,40 @@ x<sub>1</sub>, x<sub>2</sub> ≥ 0 and integer;  x<sub>3</sub> ≥ 0 continuous<
         `Subp.2: LR + x<sub>1</sub> = 1;  Subp.3: LR + x<sub>2</sub> = 0`,
       ],
       answer: 0,
-      explain: `2/3 ∈ (0, 1) ⇒ x<sub>1</sub> ≥ 1 ve x<sub>1</sub> ≤ 0. "x<sub>1</sub> ≤ 1" 2/3'ü içeride bırakır. x<sub>2</sub> üzerinden dallanmak yanlıştır (sürekli).`,
+      explain: `0.67 ∈ (0, 1) ⇒ x<sub>1</sub> ≥ 1 ve x<sub>1</sub> ≤ 0. "x<sub>1</sub> ≤ 1" 0.67'ü içeride bırakır. x<sub>2</sub> üzerinden dallanmak yanlıştır (sürekli).`,
     },
     {
-      q: `Example 6'da Subp.2 (x<sub>1</sub> ≥ 1) çözümü z = 7/2, x<sub>1</sub> = 1, x<sub>2</sub> = 3/2'dir. Bu node için doğru karar hangisidir?`,
+      q: `Example 6'da Subp.2 (x<sub>1</sub> ≥ 1) çözümü z = 3.50, x<sub>1</sub> = 1, x<sub>2</sub> = 1.50'dir. Bu node için doğru karar hangisidir?`,
       options: [
-        `Candidate solution; LB = 7/2. Branch gerekmez.`,
-        `x<sub>2</sub> = 3/2 kesirli olduğu için x<sub>2</sub> ≥ 2 ve x<sub>2</sub> ≤ 1 ile branch edilir.`,
+        `Candidate solution; LB = 3.50. Branch gerekmez.`,
+        `x<sub>2</sub> = 1.50 kesirli olduğu için x<sub>2</sub> ≥ 2 ve x<sub>2</sub> ≤ 1 ile branch edilir.`,
         `Çözüm IP için feasible değildir çünkü kesirli bir değer içerir.`,
         `Fathom edilir ama candidate olmaz çünkü x<sub>2</sub> integer değildir.`,
       ],
       answer: 0,
-      explain: `Notlar: "As only x<sub>1</sub> assume integer value, this solution is feasible for the original MIP → Candidate solution; LB = 7/2." Candidate olması için yalnızca integer-zorunlu değişkenlerin integer olması yeterlidir. x<sub>2</sub> sürekli olduğundan kesirli kalabilir.`,
+      explain: `Notlar: "As only x<sub>1</sub> assume integer value, this solution is feasible for the original MIP → Candidate solution; LB = 3.50." Candidate olması için yalnızca integer-zorunlu değişkenlerin integer olması yeterlidir. x<sub>2</sub> sürekli olduğundan kesirli kalabilir.`,
     },
     {
-      q: `Example 6'da LB = 7/2 iken Subp.3 (x<sub>1</sub> ≤ 0) çözülür: x = (0, 3), z = 3. Subp.3 için hangisi doğrudur?`,
+      q: `Example 6'da LB = 3.50 iken Subp.3 (x<sub>1</sub> ≤ 0) çözülür: x = (0, 3), z = 3. Subp.3 için hangisi doğrudur?`,
       options: [
-        `Fathom: z = 3 ≤ LB = 3.5; bu bölge daha iyi bir MIP çözümü veremez.`,
+        `Fathom: z = 3 ≤ LB = 3.50; bu bölge daha iyi bir MIP çözümü veremez.`,
         `Yeni candidate: z = 3 ve x<sub>1</sub> integer.`,
         `Branch edilir çünkü x<sub>2</sub> = 3 ile x<sub>2</sub> kesirli olabilir.`,
         `Infeasible'dır.`,
       ],
       answer: 0,
-      explain: `(0, 3) MIP için feasible'dır (5·0 + 6 = 6 ≤ 8; 0 + 3 ≤ 3) ama z = 3 &lt; 3.5. "Z-değeri LB'yi aşmıyor" ⇒ fathom. Candidate olabilmesi için LB'den iyi olması gerekir.`,
+      explain: `(0, 3) MIP için feasible'dır (5·0 + 6 = 6 ≤ 8; 0 + 3 ≤ 3) ama z = 3 &lt; 3.50. "Z-değeri LB'yi aşmıyor" ⇒ fathom. Candidate olabilmesi için LB'den iyi olması gerekir.`,
     },
     {
       q: `Example 6'nın optimal çözümü nedir?`,
       options: [
-        `z = 7/2, x<sub>1</sub> = 1, x<sub>2</sub> = 3/2`,
+        `z = 3.50, x<sub>1</sub> = 1, x<sub>2</sub> = 1.50`,
         `z = 3, x<sub>1</sub> = 0, x<sub>2</sub> = 3`,
-        `z = 11/3, x<sub>1</sub> = 2/3, x<sub>2</sub> = 7/3`,
+        `z = 3.67, x<sub>1</sub> = 0.67, x<sub>2</sub> = 2.33`,
         `z = 3, x<sub>1</sub> = 1, x<sub>2</sub> = 1 (x<sub>2</sub> yuvarlanmış)`,
       ],
       answer: 0,
-      explain: `Candidate Subp.2 (z = 3.5) en iyidir; Subp.3 (z = 3) daha kötü. 11/3 LR'nin değeridir (UB) ve x<sub>1</sub> = 2/3 MIP-feasible değildir. Son seçenek x<sub>2</sub>'yi gereksiz yere yuvarlar; z = 2 + 1 = 3 olur ve optimal değildir.`,
+      explain: `Candidate Subp.2 (z = 3.50) en iyidir; Subp.3 (z = 3) daha kötü. 3.67 LR'nin değeridir (UB) ve x<sub>1</sub> = 0.67 MIP-feasible değildir. Son seçenek x<sub>2</sub>'yi gereksiz yere yuvarlar; z = 2 + 1 = 3 olur ve optimal değildir.`,
     },
     {
       q: `Bir MIP'de x<sub>1</sub> ve x<sub>3</sub> integer olmak zorunda, x<sub>2</sub> sürekli. Bir subproblem'in LP çözümlerinden hangileri <b>candidate</b> olabilir (z-değerinin LB'den iyi olduğunu varsayın)?`,
@@ -595,7 +595,7 @@ x<sub>1</sub>, x<sub>2</sub> ≥ 0 and integer;  x<sub>3</sub> ≥ 0 continuous<
       explain: `Kesirli ve integer-zorunlu olan değişkenler: x<sub>2</sub> (2.4) ve x<sub>3</sub> (0.5). Biri seçilir (keyfî). x<sub>2</sub> için x<sub>2</sub> ≥ 3 / x<sub>2</sub> ≤ 2; x<sub>3</sub> binary → x<sub>3</sub> = 0 / x<sub>3</sub> = 1. x<sub>1</sub> sürekli olduğundan dallanmaz. (x<sub>3</sub> ≥ 1 / ≤ 0 matematiksel olarak x<sub>3</sub> = 1 / x<sub>3</sub> = 0'a denktir; ancak son seçenek x<sub>1</sub>'i de yuvarlamayı öneriyor, bu yanlıştır.)`,
     },
     {
-      q: `M2: <b>max 5x<sub>1</sub> + 5x<sub>2</sub> + 4x<sub>3</sub></b> s.t. 5x<sub>1</sub> + 2x<sub>2</sub> + 3x<sub>3</sub> ≤ 12; x<sub>1</sub> + 5x<sub>2</sub> + 2x<sub>3</sub> ≤ 17; x<sub>1</sub>, x<sub>2</sub> ≥ 0 integer; x<sub>3</sub> ≥ 0 sürekli. LR çözümü z = 239/11 ≈ 21.73, x = (0, 27/11, 26/11) ≈ (0, 2.45, 2.36). Hangi değişkenden ve nasıl branch edilir?`,
+      q: `M2: <b>max 5x<sub>1</sub> + 5x<sub>2</sub> + 4x<sub>3</sub></b> s.t. 5x<sub>1</sub> + 2x<sub>2</sub> + 3x<sub>3</sub> ≤ 12; x<sub>1</sub> + 5x<sub>2</sub> + 2x<sub>3</sub> ≤ 17; x<sub>1</sub>, x<sub>2</sub> ≥ 0 integer; x<sub>3</sub> ≥ 0 sürekli. LR çözümü z = 21.73, x = (0, 2.45, 2.36). Hangi değişkenden ve nasıl branch edilir?`,
       options: [
         `x<sub>2</sub> üzerinden: x<sub>2</sub> ≥ 3 ve x<sub>2</sub> ≤ 2`,
         `x<sub>3</sub> üzerinden: x<sub>3</sub> ≥ 3 ve x<sub>3</sub> ≤ 2`,
@@ -603,10 +603,10 @@ x<sub>1</sub>, x<sub>2</sub> ≥ 0 and integer;  x<sub>3</sub> ≥ 0 continuous<
         `x<sub>1</sub> üzerinden: x<sub>1</sub> ≥ 1 ve x<sub>1</sub> ≤ 0`,
       ],
       answer: 0,
-      explain: `x<sub>1</sub> = 0 zaten integer. x<sub>3</sub> = 26/11 kesirli ama sürekli → dallanmaz. Tek ihlal eden integer-zorunlu değişken x<sub>2</sub> = 27/11 = 2.45 ∈ (2, 3) ⇒ x<sub>2</sub> ≥ 3 ve x<sub>2</sub> ≤ 2.`,
+      explain: `x<sub>1</sub> = 0 zaten integer. x<sub>3</sub> = 2.36 kesirli ama sürekli → dallanmaz. Tek ihlal eden integer-zorunlu değişken x<sub>2</sub> = 2.45 ∈ (2, 3) ⇒ x<sub>2</sub> ≥ 3 ve x<sub>2</sub> ≤ 2.`,
     },
     {
-      q: `M2'de (LIFO, ≥ çocuk önce) x<sub>2</sub> ≥ 3 çocuğu (Subp.2) çözülür: z = 151/7 ≈ 21.57, x = (6/7, 3, 4/7). Sıradaki branching hangisidir?`,
+      q: `M2'de (LIFO, ≥ çocuk önce) x<sub>2</sub> ≥ 3 çocuğu (Subp.2) çözülür: z = 21.57, x = (0.86, 3, 0.57). Sıradaki branching hangisidir?`,
       options: [
         `x<sub>1</sub> üzerinden: x<sub>1</sub> ≥ 1 ve x<sub>1</sub> ≤ 0`,
         `x<sub>3</sub> üzerinden: x<sub>3</sub> ≥ 1 ve x<sub>3</sub> ≤ 0`,
@@ -614,29 +614,29 @@ x<sub>1</sub>, x<sub>2</sub> ≥ 0 and integer;  x<sub>3</sub> ≥ 0 continuous<
         `Branch gerekmez: x<sub>2</sub> = 3 integer olduğundan çözüm candidate'tır.`,
       ],
       answer: 0,
-      explain: `x<sub>2</sub> = 3 artık integer; x<sub>1</sub> = 6/7 ∈ (0, 1) integer olmalı ve ihlal ediyor ⇒ x<sub>1</sub> ≥ 1 ve x<sub>1</sub> ≤ 0. x<sub>3</sub> = 4/7 sürekli → dokunulmaz. Çözüm candidate değil çünkü x<sub>1</sub> kesirli.`,
+      explain: `x<sub>2</sub> = 3 artık integer; x<sub>1</sub> = 0.86 ∈ (0, 1) integer olmalı ve ihlal ediyor ⇒ x<sub>1</sub> ≥ 1 ve x<sub>1</sub> ≤ 0. x<sub>3</sub> = 0.57 sürekli → dokunulmaz. Çözüm candidate değil çünkü x<sub>1</sub> kesirli.`,
     },
     {
-      q: `M2 ağacında şu çözüm bulunur: Subp.7 (x<sub>2</sub> ≤ 3 ve x<sub>1</sub> ≥ 1 ve x<sub>2</sub> ≥ 3): x = (1, 3, 1/3), z = 64/3 ≈ 21.33. Bu node için doğru karar nedir?`,
+      q: `M2 ağacında şu çözüm bulunur: Subp.7 (x<sub>2</sub> ≤ 3 ve x<sub>1</sub> ≥ 1 ve x<sub>2</sub> ≥ 3): x = (1, 3, 0.33), z = 21.33. Bu node için doğru karar nedir?`,
       options: [
-        `Candidate: x<sub>1</sub>, x<sub>2</sub> integer; x<sub>3</sub> = 1/3 sürekli olduğundan sorun değil. LB = 64/3.`,
-        `x<sub>3</sub> = 1/3 kesirli olduğundan x<sub>3</sub> ≥ 1 ve x<sub>3</sub> ≤ 0 ile branch edilir.`,
+        `Candidate: x<sub>1</sub>, x<sub>2</sub> integer; x<sub>3</sub> = 0.33 sürekli olduğundan sorun değil. LB = 21.33.`,
+        `x<sub>3</sub> = 0.33 kesirli olduğundan x<sub>3</sub> ≥ 1 ve x<sub>3</sub> ≤ 0 ile branch edilir.`,
         `Fathom edilir ama candidate sayılmaz.`,
         `Infeasible: x<sub>3</sub> integer olmadığı için MIP-feasible değildir.`,
       ],
       answer: 0,
-      explain: `5·1 + 2·3 + 3/3 = 12 ✓; 1 + 15 + 2/3 = 16.67 ≤ 17 ✓; z = 5 + 15 + 4/3 = 64/3. İntegerlik gereken x<sub>1</sub>, x<sub>2</sub> integer → candidate, LB = 64/3. Sürekli x<sub>3</sub> kesirli kalabilir (Example 6'daki x<sub>2</sub> = 3/2 gibi).`,
+      explain: `5·1 + 2·3 + 3·0.33 ≈ 12 ✓; 1 + 15 + 2·0.33 ≈ 16.67 ≤ 17 ✓; z = 5 + 15 + 4·0.33 ≈ 21.33. İntegerlik gereken x<sub>1</sub>, x<sub>2</sub> integer → candidate, LB = 21.33. Sürekli x<sub>3</sub> kesirli kalabilir (Example 6'daki x<sub>2</sub> = 1.50 gibi).`,
     },
     {
-      q: `M2'de LB = 64/3 ≈ 21.33 iken iki node daha çözülür: Subp.5 (x<sub>1</sub> ≤ 0 ve x<sub>2</sub> ≥ 3): x = (0, 3, 1), z = 19; Subp.3 (x<sub>2</sub> ≤ 2): x = (0, 2, 8/3), z = 62/3 ≈ 20.67. Sonuçlar ve nihai çözüm?`,
+      q: `M2'de LB = 21.33 iken iki node daha çözülür: Subp.5 (x<sub>1</sub> ≤ 0 ve x<sub>2</sub> ≥ 3): x = (0, 3, 1), z = 19; Subp.3 (x<sub>2</sub> ≤ 2): x = (0, 2, 2.67), z = 20.67. Sonuçlar ve nihai çözüm?`,
       options: [
-        `İkisi de fathom (z ≤ LB); optimum z = 64/3, x = (1, 3, 1/3).`,
-        `Subp.3 branch edilir çünkü x<sub>3</sub> = 8/3 kesirli; optimum sonra belli olur.`,
-        `Subp.3 yeni candidate olur çünkü x<sub>1</sub>, x<sub>2</sub> integer: LB = 62/3.`,
+        `İkisi de fathom (z ≤ LB); optimum z = 21.33, x = (1, 3, 0.33).`,
+        `Subp.3 branch edilir çünkü x<sub>3</sub> = 2.67 kesirli; optimum sonra belli olur.`,
+        `Subp.3 yeni candidate olur çünkü x<sub>1</sub>, x<sub>2</sub> integer: LB = 20.67.`,
         `Subp.5 yeni candidate olur çünkü x = (0, 3, 1) tamamen integer.`,
       ],
       answer: 0,
-      explain: `Subp.5: z = 19 &lt; 21.33 → fathom (tamamen integer olması fark etmez). Subp.3: x<sub>1</sub>=0, x<sub>2</sub>=2 integer ama 62/3 = 20.67 &lt; 64/3 = 21.33 → fathom; x<sub>3</sub> kesirli olması dallanmayı gerektirmez. Optimum: z = 64/3, x = (1, 3, 1/3).`,
+      explain: `Subp.5: z = 19 &lt; 21.33 → fathom (tamamen integer olması fark etmez). Subp.3: x<sub>1</sub>=0, x<sub>2</sub>=2 integer ama 20.67 &lt; 21.33 → fathom; x<sub>3</sub> kesirli olması dallanmayı gerektirmez. Optimum: z = 21.33, x = (1, 3, 0.33).`,
     },
     {
       q: `MIP'lerde B&amp;B için hangileri doğrudur?`,
@@ -647,7 +647,7 @@ x<sub>1</sub>, x<sub>2</sub> ≥ 0 and integer;  x<sub>3</sub> ≥ 0 continuous<
         `LR değeri MIP için (max) hâlâ Upper Bound'dur.`,
       ],
       answer: [0, 1, 3],
-      explain: `Notlar: "branching only on variables that are required to be integers" ve "candidate solution need only assign integer values to those variables that are required to be integers". LR daha az kısıtlı olduğundan UB mantığı değişmez. Üçüncü seçenek yanlıştır: MIP candidate'ı da LB'yi günceller (Example 6'da LB = 7/2, x<sub>2</sub> kesirli).`,
+      explain: `Notlar: "branching only on variables that are required to be integers" ve "candidate solution need only assign integer values to those variables that are required to be integers". LR daha az kısıtlı olduğundan UB mantığı değişmez. Üçüncü seçenek yanlıştır: MIP candidate'ı da LB'yi günceller (Example 6'da LB = 3.50, x<sub>2</sub> kesirli).`,
     },
   ];
 
@@ -692,9 +692,9 @@ s.t.  0.5x<sub>1</sub> + 1.0x<sub>2</sub> + 1.5x<sub>3</sub> + 0.1x<sub>4</sub> 
 <h3>Ek örnek BI2 (kendi sayılarıyla, jumptracking)</h3>
 <div class="model">max 12x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 10x<sub>4</sub>
 s.t. 7x<sub>1</sub> + 8x<sub>2</sub> + 2x<sub>3</sub> + 5x<sub>4</sub> ≤ 12;  2x<sub>1</sub> + 6x<sub>2</sub> + 8x<sub>3</sub> + 4x<sub>4</sub> ≤ 13;  x<sub>j</sub> binary
-P0: z = 85/3 ≈ 28.33, x = (5/6, 0, 1, 5/6)  → x1 üzerinden
-P1 (x1=0): z = 581/26 ≈ 22.35, x = (0, 19/26, 15/26, 1)     P2 (x1=1): z = 28, x = (1, 0, 1, 3/5)
-P2 en iyi → x4: P3 (x4=0): z = 203/8 ≈ 25.38, x = (1, 3/8, 1, 0);  P4 (x4=1): z = 22, x = (1, 0, 0, 1) integer, LB = 22
+P0: z = 28.33, x = (0.83, 0, 1, 0.83)  → x1 üzerinden
+P1 (x1=0): z = 22.35, x = (0, 0.73, 0.58, 1)     P2 (x1=1): z = 28, x = (1, 0, 1, 0.60)
+P2 en iyi → x4: P3 (x4=0): z = 25.38, x = (1, 0.375, 1, 0);  P4 (x4=1): z = 22, x = (1, 0, 0, 1) integer, LB = 22
 P3 (25.38) en iyi → x2: P5 (x2=0): z = 22, x = (1, 0, 1, 0) integer, 22 ≤ 22 fathom;  P6 (x2=1): infeasible
 P1 (22.35 &gt; 22) → x2: z = 20 ve z = 20.56 → ikisi de fathom.  Optimum z* = 22</div>
 <p>Burada <b>alternatif optimal çözümler</b> vardır: (1, 0, 0, 1) ve (1, 0, 1, 0), ikisi de z = 22. Jumptracking ilkini (P4), LIFO ("x = 0" çocuk önce) ikincisini bulur.</p>
@@ -770,24 +770,24 @@ P1 (22.35 &gt; 22) → x2: z = 20 ve z = 20.56 → ikisi de fathom.  Optimum z* 
     {
       q: `Example 7'de P2 (x<sub>2</sub> = 1) için LP: x<sub>2</sub> = 1, x<sub>3</sub> = 0.67 ve z = 0.63 bulunmuştur. x<sub>3</sub>'ün üst sınırını hangi kısıt belirler?`,
       options: [
-        `Üçüncü kısıt: 0.2·1 + 0.3x<sub>3</sub> ≤ 0.4 ⇒ x<sub>3</sub> ≤ 2/3`,
+        `Üçüncü kısıt: 0.2·1 + 0.3x<sub>3</sub> ≤ 0.4 ⇒ x<sub>3</sub> ≤ 0.67`,
         `Birinci kısıt: 1 + 1.5x<sub>3</sub> ≤ 3.1 ⇒ x<sub>3</sub> ≤ 1.4`,
         `İkinci kısıt: 0.8 + 1.5x<sub>3</sub> ≤ 2.5 ⇒ x<sub>3</sub> ≤ 1.13`,
         `Hiçbir kısıt; x<sub>3</sub> ≤ 1 sınırı bağlayıcıdır`,
       ],
       answer: 0,
-      explain: `x<sub>2</sub> = 1 sabitlenince kısıtların RHS'si azalır: 3. kısıtta 0.4 − 0.2 = 0.2 ⇒ 0.3x<sub>3</sub> ≤ 0.2 ⇒ x<sub>3</sub> ≤ 2/3 (en sıkı). 1. ve 2. kısıtlar x<sub>3</sub> ≤ 1.4 ve ≤ 1.13 verir (bağlayıcı değil). z = 0.3 + 0.5·(2/3) = 0.633.`,
+      explain: `x<sub>2</sub> = 1 sabitlenince kısıtların RHS'si azalır: 3. kısıtta 0.4 − 0.2 = 0.2 ⇒ 0.3x<sub>3</sub> ≤ 0.2 ⇒ x<sub>3</sub> ≤ 0.67 (en sıkı). 1. ve 2. kısıtlar x<sub>3</sub> ≤ 1.4 ve ≤ 1.13 verir (bağlayıcı değil). z = 0.3 + 0.5·0.67 ≈ 0.63.`,
     },
     {
       q: `Example 7'de P6 = P1 + x<sub>1</sub> = 1 (yani x<sub>2</sub> = 0, x<sub>1</sub> = 1 sabit): LP'nin çözümü hangisidir?`,
       options: [
-        `x<sub>3</sub> = 2/3, x<sub>4</sub> = 0, z = 0.2 + 0.5·(2/3) ≈ 0.53`,
+        `x<sub>3</sub> = 0.67, x<sub>4</sub> = 0, z = 0.2 + 0.5·0.67 ≈ 0.53`,
         `x<sub>3</sub> = 1, x<sub>4</sub> = 1, z = 0.8`,
         `x<sub>3</sub> = 0.5, x<sub>4</sub> = 1, z = 0.55`,
         `Infeasible`,
       ],
       answer: 0,
-      explain: `x<sub>1</sub> = 1, x<sub>2</sub> = 0: 3. kısıt 0.2 + 0.3x<sub>3</sub> + 0.1x<sub>4</sub> ≤ 0.4 ⇒ 0.3x<sub>3</sub> + 0.1x<sub>4</sub> ≤ 0.2. Amaç 0.5x<sub>3</sub> + 0.1x<sub>4</sub>: x<sub>3</sub> başına kaynak maliyeti 0.3'e 0.5 kazanç (1.67) x<sub>4</sub>'ün 0.1'e 0.1 (1.0)'ından iyi ⇒ x<sub>3</sub> = 2/3, x<sub>4</sub> = 0, z ≈ 0.533. Notlardaki 0.53 budur.`,
+      explain: `x<sub>1</sub> = 1, x<sub>2</sub> = 0: 3. kısıt 0.2 + 0.3x<sub>3</sub> + 0.1x<sub>4</sub> ≤ 0.4 ⇒ 0.3x<sub>3</sub> + 0.1x<sub>4</sub> ≤ 0.2. Amaç 0.5x<sub>3</sub> + 0.1x<sub>4</sub>: x<sub>3</sub> başına kaynak maliyeti 0.3'e 0.5 kazanç (1.67) x<sub>4</sub>'ün 0.1'e 0.1 (1.0)'ından iyi ⇒ x<sub>3</sub> = 0.67, x<sub>4</sub> = 0, z ≈ 0.533. Notlardaki 0.53 budur.`,
     },
     {
       q: `Binary B&amp;B'de bir değişken (örn. x<sub>2</sub>) bir kez x<sub>2</sub> = 0 veya 1 ile sabitlendikten sonra hakkında hangisi doğrudur?`,
@@ -801,26 +801,26 @@ P1 (22.35 &gt; 22) → x2: z = 20 ve z = 20.56 → ikisi de fathom.  Optimum z* 
       explain: `Sabitlenen değişken RHS'ye taşınır ve değeri 0 veya 1'dir. Dolayısıyla ağaç derinliği en fazla n'dir. Genel integer problemlerde ise (Example 5'te x<sub>1</sub>) aynı değişken tekrar dallanabilir.`,
     },
     {
-      q: `BI2: <b>max 12x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 10x<sub>4</sub></b> s.t. 7x<sub>1</sub> + 8x<sub>2</sub> + 2x<sub>3</sub> + 5x<sub>4</sub> ≤ 12; 2x<sub>1</sub> + 6x<sub>2</sub> + 8x<sub>3</sub> + 4x<sub>4</sub> ≤ 13; x binary. LR: z = 85/3 ≈ 28.33, x = (5/6, 0, 1, 5/6). <b>x<sub>1</sub> üzerinden</b> dallanınca: P1 (x<sub>1</sub> = 0): z = 581/26 ≈ 22.35; P2 (x<sub>1</sub> = 1): z = 28, x = (1, 0, 1, 3/5). Jumptracking'te branch edilecek node ve değişken?`,
+      q: `BI2: <b>max 12x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 10x<sub>4</sub></b> s.t. 7x<sub>1</sub> + 8x<sub>2</sub> + 2x<sub>3</sub> + 5x<sub>4</sub> ≤ 12; 2x<sub>1</sub> + 6x<sub>2</sub> + 8x<sub>3</sub> + 4x<sub>4</sub> ≤ 13; x binary. LR: z = 28.33, x = (0.83, 0, 1, 0.83). <b>x<sub>1</sub> üzerinden</b> dallanınca: P1 (x<sub>1</sub> = 0): z = 22.35; P2 (x<sub>1</sub> = 1): z = 28, x = (1, 0, 1, 0.60). Jumptracking'te branch edilecek node ve değişken?`,
       options: [
-        `P2, x<sub>4</sub> üzerinden (x<sub>4</sub> = 3/5 kesirli tek değişken)`,
+        `P2, x<sub>4</sub> üzerinden (x<sub>4</sub> = 0.60 kesirli tek değişken)`,
         `P1, x<sub>2</sub> üzerinden`,
         `P2, x<sub>3</sub> üzerinden`,
         `P2 fathom edilir çünkü z = 28 tam sayıdır`,
       ],
       answer: 0,
-      explain: `En iyi z: P2 (28 &gt; 22.35). P2'de x = (1, 0, 1, 3/5): tek kesirli değişken x<sub>4</sub> = 3/5 ⇒ P3: x<sub>4</sub> = 0, P4: x<sub>4</sub> = 1. z = 28 tam sayı olması çözümün integer olduğu anlamına gelmez (x<sub>4</sub> kesirli).`,
+      explain: `En iyi z: P2 (28 &gt; 22.35). P2'de x = (1, 0, 1, 0.60): tek kesirli değişken x<sub>4</sub> = 0.60 ⇒ P3: x<sub>4</sub> = 0, P4: x<sub>4</sub> = 1. z = 28 tam sayı olması çözümün integer olduğu anlamına gelmez (x<sub>4</sub> kesirli).`,
     },
     {
-      q: `BI2'de P2'yi x<sub>4</sub> ile dalladık: P3 (x<sub>4</sub> = 0): z = 203/8 ≈ 25.38, x = (1, 3/8, 1, 0); P4 (x<sub>4</sub> = 1): z = 22, x = (1, 0, 0, 1) (tüm integer). Şimdi LB ve sıradaki branch hangisidir? (Açık node'lar: P1 z ≈ 22.35 ve P3.)`,
+      q: `BI2'de P2'yi x<sub>4</sub> ile dalladık: P3 (x<sub>4</sub> = 0): z = 25.38, x = (1, 0.375, 1, 0); P4 (x<sub>4</sub> = 1): z = 22, x = (1, 0, 0, 1) (tüm integer). Şimdi LB ve sıradaki branch hangisidir? (Açık node'lar: P1 z ≈ 22.35 ve P3.)`,
       options: [
-        `LB = 22; sıradaki branch P3 (en iyi z = 25.38), x<sub>2</sub> = 3/8 üzerinden.`,
+        `LB = 22; sıradaki branch P3 (en iyi z = 25.38), x<sub>2</sub> = 0.375 üzerinden.`,
         `LB = 22; sıradaki branch P1 (z = 22.35, en eski).`,
         `LB = 28; P3 branch edilir.`,
         `LB = 25.38; P4 branch edilir.`,
       ],
       answer: 0,
-      explain: `P4 tüm-integer: candidate, LB = 22. P4'ün (1,0,0,1) kontrolü: 7 + 5 = 12 ≤ 12 ✓, 2 + 4 = 6 ≤ 13 ✓, z = 22. Açık node'lar P1 (22.35) ve P3 (25.38) ⇒ en iyi z: P3, kesirli değişken x<sub>2</sub> = 3/8. LB 28 veya 25.38 olamaz: bunlar kesirli çözümlerin değerleridir.`,
+      explain: `P4 tüm-integer: candidate, LB = 22. P4'ün (1,0,0,1) kontrolü: 7 + 5 = 12 ≤ 12 ✓, 2 + 4 = 6 ≤ 13 ✓, z = 22. Açık node'lar P1 (22.35) ve P3 (25.38) ⇒ en iyi z: P3, kesirli değişken x<sub>2</sub> = 0.375. LB 28 veya 25.38 olamaz: bunlar kesirli çözümlerin değerleridir.`,
     },
     {
       q: `BI2'de LB = 22 iken P3'ün çocukları çözülür: P5 (x<sub>2</sub> = 0): x = (1, 0, 1, 0), z = 22 (tüm integer); P6 (x<sub>2</sub> = 1): infeasible. Sonrasında P1 (z ≈ 22.35) iki çocuğu (z = 20 ve z = 20.56) verir. Nihai sonuç ve P5'in durumu?`,
@@ -877,19 +877,19 @@ P1 (22.35 &gt; 22) → x2: z = 20 ve z = 20.56 → ikisi de fathom.  Optimum z* 
 <h3>Example 8</h3>
 <div class="model">max z = 8x<sub>1</sub> + 11x<sub>2</sub> + 6x<sub>3</sub> + 4x<sub>4</sub>
 s.t.  5x<sub>1</sub> + 7x<sub>2</sub> + 4x<sub>3</sub> + 3x<sub>4</sub> ≤ 14;   x<sub>j</sub> = 0 or 1</div>
-<p>Oranlar: r<sub>1</sub> = 8/5 = <b>1.6</b>, r<sub>2</sub> = 11/7 ≈ <b>1.57</b>, r<sub>3</sub> = 6/4 = <b>1.5</b>, r<sub>4</sub> = 4/3 ≈ <b>1.33</b> ⇒ sıra: 1, 2, 3, 4.</p>
+<p>Oranlar: r<sub>1</sub> = 8 / 5 = <b>1.6</b>, r<sub>2</sub> = 11 / 7 ≈ <b>1.57</b>, r<sub>3</sub> = 6 / 4 = <b>1.5</b>, r<sub>4</sub> = 4 / 3 ≈ <b>1.33</b> ⇒ sıra: 1, 2, 3, 4.</p>
 <ol>
-  <li><b>LR</b>: x<sub>1</sub> = 1 (5), x<sub>2</sub> = 1 (7) → 12 kullanıldı, kalan 2; x<sub>3</sub> = 2/4 = 0.5. <b>z = 8 + 11 + 3 = 22</b>, x = (1, 1, 0.5, 0). Branch x<sub>3</sub>.</li>
-  <li><b>P1 (x<sub>3</sub> = 0)</b>: x<sub>1</sub> = x<sub>2</sub> = 1 (12), kalan 2 → x<sub>4</sub> = 2/3; <b>z = 19 + 8/3 = 21.67</b>. <b>P2 (x<sub>3</sub> = 1)</b>: kalan 14 − 4 = 10; x<sub>1</sub> = 1 (5), kalan 5 → x<sub>2</sub> = 5/7; <b>z = 6 + 8 + 55/7 ≈ 21.85</b>. Jumptracking: en iyi z = P2.</li>
-  <li><b>Branch P2 üzerinden x<sub>2</sub></b>: <b>P3 (x<sub>2</sub> = 0)</b>: x = (1, 0, 1, 1), ağırlık 5 + 4 + 3 = 12 ≤ 14, <b>z = 18</b>, tüm integer → <b>candidate, LB = 18</b>. <b>P4 (x<sub>2</sub> = 1)</b>: x<sub>2</sub> = x<sub>3</sub> = 1 (11), kalan 3 → x<sub>1</sub> = 3/5; <b>z = 11 + 6 + 4.8 = 21.8</b>.</li>
+  <li><b>LR</b>: x<sub>1</sub> = 1 (5), x<sub>2</sub> = 1 (7) → 12 kullanıldı, kalan 2; x<sub>3</sub> = 2 / 4 = 0.5. <b>z = 8 + 11 + 3 = 22</b>, x = (1, 1, 0.5, 0). Branch x<sub>3</sub>.</li>
+  <li><b>P1 (x<sub>3</sub> = 0)</b>: x<sub>1</sub> = x<sub>2</sub> = 1 (12), kalan 2 → x<sub>4</sub> = 0.67; <b>z = 19 + 2.67 = 21.67</b>. <b>P2 (x<sub>3</sub> = 1)</b>: kalan 14 − 4 = 10; x<sub>1</sub> = 1 (5), kalan 5 → x<sub>2</sub> = 0.71; <b>z = 6 + 8 + 7.86 = 21.86</b>. Jumptracking: en iyi z = P2.</li>
+  <li><b>Branch P2 üzerinden x<sub>2</sub></b>: <b>P3 (x<sub>2</sub> = 0)</b>: x = (1, 0, 1, 1), ağırlık 5 + 4 + 3 = 12 ≤ 14, <b>z = 18</b>, tüm integer → <b>candidate, LB = 18</b>. <b>P4 (x<sub>2</sub> = 1)</b>: x<sub>2</sub> = x<sub>3</sub> = 1 (11), kalan 3 → x<sub>1</sub> = 0.60; <b>z = 11 + 6 + 4.8 = 21.8</b>.</li>
   <li>Açıklar: P1 (21.67), P4 (21.8) → <b>Branch P4 üzerinden x<sub>1</sub></b>: <b>P5 (x<sub>1</sub> = 0)</b>: x = (0, 1, 1, 1), ağırlık 7 + 4 + 3 = 14, <b>z = 21</b>, integer → <b>yeni candidate, LB = 21</b>. <b>P6 (x<sub>1</sub> = 1)</b>: x<sub>1</sub> = x<sub>2</sub> = x<sub>3</sub> = 1 ⇒ 5 + 7 + 4 = 16 &gt; 14 ⇒ <b>infeasible</b>.</li>
   <li>Kalan tek açık node P1: z = 21.67. Amaç katsayıları integer olduğundan bu bölgedeki integer çözümler en fazla 21 verebilir; LB = 21 zaten var ⇒ <b>P1 bounding argümanıyla fathom</b>.</li>
 </ol>
 <div class="model">LR            z = 22      x = (1, 1, 0.5, 0)                  → branch x3
-├─ P1  x3 = 0    z = 21.67   x = (1, 1, 0, 2/3)     açık; en sonda: integer z ≤ 21 = LB → FATHOM (bounding)
-└─ P2  x3 = 1    z ≈ 21.85   x = (1, 5/7, 1, 0)                          → branch x2
+├─ P1  x3 = 0    z = 21.67   x = (1, 1, 0, 0.67)     açık; en sonda: integer z ≤ 21 = LB → FATHOM (bounding)
+└─ P2  x3 = 1    z ≈ 21.86   x = (1, 0.71, 1, 0)                          → branch x2
     ├─ P3  x2 = 0    z = 18      x = (1, 0, 1, 1)   integer → candidate LB = 18 (sonra aşıldı)
-    └─ P4  x2 = 1    z = 21.8    x = (3/5, 1, 1, 0)                      → branch x1
+    └─ P4  x2 = 1    z = 21.8    x = (0.60, 1, 1, 0)                      → branch x1
         ├─ P5  x1 = 0    z = 21      x = (0, 1, 1, 1)  integer → LB = 21  ★ OPTIMAL
         └─ P6  x1 = 1    INFEASIBLE (5 + 7 + 4 = 16 &gt; 14)</div>
 <div class="box"><b>Sonuç:</b> z* = 21, x = (0, 1, 1, 1): item 2, 3, 4 sepete konur, toplam değer 21. Toplam 7 LP (LR + P1…P6).</div>
@@ -898,7 +898,7 @@ s.t.  5x<sub>1</sub> + 7x<sub>2</sub> + 4x<sub>3</sub> + 3x<sub>4</sub> ≤ 14; 
 <table>
   <tr><th>Adım</th><th>Çözülen</th><th>Sonuç</th><th>Karar</th><th>LB</th></tr>
   <tr><td>1</td><td>LR</td><td>22, x<sub>3</sub> = 0.5</td><td>branch x<sub>3</sub></td><td>–</td></tr>
-  <tr><td>2</td><td>P1, P2</td><td>21.67 ve 21.85</td><td>en iyi P2 → branch x<sub>2</sub></td><td>–</td></tr>
+  <tr><td>2</td><td>P1, P2</td><td>21.67 ve 21.86</td><td>en iyi P2 → branch x<sub>2</sub></td><td>–</td></tr>
   <tr><td>3</td><td>P3, P4</td><td>P3: 18 integer; P4: 21.8</td><td>P3 candidate; açıklar P1 (21.67), P4 (21.8) → P4 branch x<sub>1</sub></td><td>18</td></tr>
   <tr><td>4</td><td>P5, P6</td><td>P5: 21 integer; P6: infeasible</td><td>P5 yeni candidate</td><td>21</td></tr>
   <tr><td>5</td><td>P1</td><td>21.67 → integer çözüm ≤ 21</td><td>fathom (bounding)</td><td>21</td></tr>
@@ -908,13 +908,13 @@ s.t.  5x<sub>1</sub> + 7x<sub>2</sub> + 4x<sub>3</sub> + 3x<sub>4</sub> ≤ 14; 
 <div class="model">K1: max 12x<sub>1</sub> + 9x<sub>2</sub> + 8x<sub>3</sub> + 5x<sub>4</sub>;  7x<sub>1</sub> + 6x<sub>2</sub> + 5x<sub>3</sub> + 4x<sub>4</sub> ≤ 15
  oranlar: 1.714 | 1.5 | 1.6 | 1.25  ⇒ sıra 1, 3, 2, 4
  LR: x1 = 1 (7), x3 = 1 (5) → 12, kalan 3 → x2 = 0.5 ⇒ z = 12 + 8 + 4.5 = 24.5
- x2 = 1: (1, 1, 2/5, 0), z = 24.2     x2 = 0: (1, 0, 1, 3/4), z = 23.75
+ x2 = 1: (1, 1, 0.40, 0), z = 24.2     x2 = 0: (1, 0, 1, 0.75), z = 23.75
 
 K2: max 10x<sub>1</sub> + 7x<sub>2</sub> + 5x<sub>3</sub> + 3x<sub>4</sub>;  6x<sub>1</sub> + 5x<sub>2</sub> + 4x<sub>3</sub> + 3x<sub>4</sub> ≤ 12
  oranlar: 1.667 | 1.4 | 1.25 | 1.0
- LR: x1 = x2 = 1 (11), kalan 1 → x3 = 1/4 ⇒ z = 17 + 1.25 = 18.25
- P1 (x3 = 0): (1, 1, 0, 1/3), z = 18      P2 (x3 = 1): (1, 2/5, 1, 0), z = 17.8
- P1 → x4: (x4 = 0): (1, 1, 0, 0), z = 17 integer → LB = 17;  (x4 = 1): (1, 3/5, 0, 1), z = 17.2
+ LR: x1 = x2 = 1 (11), kalan 1 → x3 = 0.25 ⇒ z = 17 + 1.25 = 18.25
+ P1 (x3 = 0): (1, 1, 0, 0.33), z = 18      P2 (x3 = 1): (1, 0.40, 1, 0), z = 17.8
+ P1 → x4: (x4 = 0): (1, 1, 0, 0), z = 17 integer → LB = 17;  (x4 = 1): (1, 0.60, 0, 1), z = 17.2
  Katsayılar integer ⇒ ⌊17.8⌋ = 17 ≤ 17 ve ⌊17.2⌋ = 17 ≤ 17 ⇒ ikisi de fathom. z* = 17, x = (1, 1, 0, 0)
 
 K3: max 14x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 6x<sub>4</sub>;  7x<sub>1</sub> + 5x<sub>2</sub> + 8x<sub>3</sub> + 4x<sub>4</sub> ≤ 14
@@ -941,7 +941,7 @@ K3: max 14x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 6x<sub>4</sub>;  7x
         `r = (1.6, 1.57, 1.5, 1.33); sıra 4, 3, 2, 1`,
       ],
       answer: 0,
-      explain: `r<sub>1</sub> = 8/5 = 1.6, r<sub>2</sub> = 11/7 ≈ 1.57, r<sub>3</sub> = 6/4 = 1.5, r<sub>4</sub> = 4/3 ≈ 1.33. Kaynak başına kazancı en büyük item önce eklenir: 1, 2, 3, 4. Sıralamayı doğrudan c veya a'ya göre yapmak yanlıştır.`,
+      explain: `r<sub>1</sub> = 8 / 5 = 1.6, r<sub>2</sub> = 11 / 7 ≈ 1.57, r<sub>3</sub> = 6 / 4 = 1.5, r<sub>4</sub> = 4 / 3 ≈ 1.33. Kaynak başına kazancı en büyük item önce eklenir: 1, 2, 3, 4. Sıralamayı doğrudan c veya a'ya göre yapmak yanlıştır.`,
     },
     {
       q: `Example 8'in LR'sini inspection ile çözün. LR çözümü ve z-değeri nedir?`,
@@ -952,43 +952,43 @@ K3: max 14x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 6x<sub>4</sub>;  7x
         `x = (0, 1, 1, 1), z = 21`,
       ],
       answer: 0,
-      explain: `x<sub>1</sub> = 1 (5), x<sub>2</sub> = 1 (7) → kullanılan 12, kalan 2. x<sub>3</sub> tam sığmaz (4 &gt; 2), 2/4 = 0.5 konur. z = 8 + 11 + 0.5·6 = 22. (1,1,1,0) ağırlık 16 &gt; 14 infeasible. (0,1,1,1) bir IP çözümü (z = 21), LR optimumu değil.`,
+      explain: `x<sub>1</sub> = 1 (5), x<sub>2</sub> = 1 (7) → kullanılan 12, kalan 2. x<sub>3</sub> tam sığmaz (4 &gt; 2), 2 / 4 = 0.5 konur. z = 8 + 11 + 0.5·6 = 22. (1,1,1,0) ağırlık 16 &gt; 14 infeasible. (0,1,1,1) bir IP çözümü (z = 21), LR optimumu değil.`,
     },
     {
       q: `Example 8'de LR çözümü (1, 1, 0.5, 0). x<sub>3</sub> üzerinden dallanınca P1 (x<sub>3</sub> = 0) ve P2 (x<sub>3</sub> = 1) için LP z-değerleri nedir?`,
       options: [
-        `P1: x = (1, 1, 0, 2/3), z ≈ 21.67;  P2: x = (1, 5/7, 1, 0), z ≈ 21.86`,
+        `P1: x = (1, 1, 0, 0.67), z ≈ 21.67;  P2: x = (1, 0.71, 1, 0), z ≈ 21.86`,
         `P1: x = (1, 1, 0, 1), z = 23;  P2: x = (1, 0, 1, 1), z = 18`,
         `P1: z = 22;  P2: z = 22 (aynı)`,
-        `P1: x = (1, 1, 0, 2/3), z ≈ 21.67;  P2: infeasible`,
+        `P1: x = (1, 1, 0, 0.67), z ≈ 21.67;  P2: infeasible`,
       ],
       answer: 0,
-      explain: `P1: x<sub>3</sub> = 0 ⇒ x<sub>1</sub>, x<sub>2</sub> (12), kalan 2 → x<sub>4</sub> = 2/3, z = 19 + 8/3 = 21.67. P2: x<sub>3</sub> = 1 ⇒ kalan 10; x<sub>1</sub> = 1 (5), kalan 5 → x<sub>2</sub> = 5/7, z = 6 + 8 + 55/7 = 153/7 ≈ 21.857 (notlarda 21.85). (1,1,0,1) ağırlığı 15 &gt; 14.`,
+      explain: `P1: x<sub>3</sub> = 0 ⇒ x<sub>1</sub>, x<sub>2</sub> (12), kalan 2 → x<sub>4</sub> = 0.67, z = 19 + 2.67 = 21.67. P2: x<sub>3</sub> = 1 ⇒ kalan 10; x<sub>1</sub> = 1 (5), kalan 5 → x<sub>2</sub> = 0.71, z = 6 + 8 + 7.86 = 21.86 (notlarda 21.86). (1,1,0,1) ağırlığı 15 &gt; 14.`,
     },
     {
-      q: `Example 8'de P1 ≈ 21.67 ve P2 ≈ 21.85 çözüldü, LB henüz yok. <b>Jumptracking</b> ile hangisi hangi değişkenden branch edilir?`,
+      q: `Example 8'de P1 ≈ 21.67 ve P2 ≈ 21.86 çözüldü, LB henüz yok. <b>Jumptracking</b> ile hangisi hangi değişkenden branch edilir?`,
       options: [
-        `P2, x<sub>2</sub> üzerinden (x<sub>2</sub> = 5/7)`,
-        `P1, x<sub>4</sub> üzerinden (x<sub>4</sub> = 2/3)`,
+        `P2, x<sub>2</sub> üzerinden (x<sub>2</sub> = 0.71)`,
+        `P1, x<sub>4</sub> üzerinden (x<sub>4</sub> = 0.67)`,
         `P2, x<sub>1</sub> üzerinden`,
         `Her iki node de aynı anda`,
       ],
       answer: 0,
-      explain: `En iyi z: P2 (21.85 &gt; 21.67). P2'nin tek kesirli değişkeni x<sub>2</sub> = 5/7 ⇒ P3 (x<sub>2</sub> = 0), P4 (x<sub>2</sub> = 1). P1 bekler.`,
+      explain: `En iyi z: P2 (21.86 &gt; 21.67). P2'nin tek kesirli değişkeni x<sub>2</sub> = 0.71 ⇒ P3 (x<sub>2</sub> = 0), P4 (x<sub>2</sub> = 1). P1 bekler.`,
     },
     {
       q: `Example 8'de P2'yi x<sub>2</sub> ile dallayınca P3 (x<sub>2</sub> = 0) ve P4 (x<sub>2</sub> = 1) çözülür. P3 ve P4'ün sonuçları nedir? (P2: x<sub>3</sub> = 1 sabit)`,
       options: [
-        `P3: x = (1, 0, 1, 1), z = 18 (integer); P4: x = (3/5, 1, 1, 0), z = 21.8`,
+        `P3: x = (1, 0, 1, 1), z = 18 (integer); P4: x = (0.60, 1, 1, 0), z = 21.8`,
         `P3: x = (1, 0, 1, 1), z = 18; P4: x = (1, 1, 1, 0), z = 25`,
         `P3: z = 21.8; P4: z = 18`,
-        `P3: infeasible; P4: x = (3/5, 1, 1, 0), z = 21.8`,
+        `P3: infeasible; P4: x = (0.60, 1, 1, 0), z = 21.8`,
       ],
       answer: 0,
-      explain: `P3: x<sub>2</sub> = 0, x<sub>3</sub> = 1 ⇒ kalan 10: x<sub>1</sub> (5), x<sub>4</sub> (3) = 8 ≤ 10 hepsi sığar ⇒ (1,0,1,1), z = 8 + 6 + 4 = 18, integer. P4: x<sub>2</sub> = x<sub>3</sub> = 1 ⇒ 11, kalan 3 ⇒ x<sub>1</sub> = 3/5, z = 11 + 6 + 4.8 = 21.8. (1,1,1,0) ağırlık 16, infeasible.`,
+      explain: `P3: x<sub>2</sub> = 0, x<sub>3</sub> = 1 ⇒ kalan 10: x<sub>1</sub> (5), x<sub>4</sub> (3) = 8 ≤ 10 hepsi sığar ⇒ (1,0,1,1), z = 8 + 6 + 4 = 18, integer. P4: x<sub>2</sub> = x<sub>3</sub> = 1 ⇒ 11, kalan 3 ⇒ x<sub>1</sub> = 0.60, z = 11 + 6 + 4.8 = 21.8. (1,1,1,0) ağırlık 16, infeasible.`,
     },
     {
-      q: `Example 8'de P3 candidate (LB = 18); açık node'lar P1 (21.67) ve P4 (21.8). P4'ü x<sub>1</sub> = 3/5 ile dallayınca: P5 (x<sub>1</sub> = 0) ve P6 (x<sub>1</sub> = 1). Sonuçlar nelerdir?`,
+      q: `Example 8'de P3 candidate (LB = 18); açık node'lar P1 (21.67) ve P4 (21.8). P4'ü x<sub>1</sub> = 0.60 ile dallayınca: P5 (x<sub>1</sub> = 0) ve P6 (x<sub>1</sub> = 1). Sonuçlar nelerdir?`,
       options: [
         `P5: x = (0, 1, 1, 1), z = 21, integer (LB = 21); P6: x<sub>1</sub> = x<sub>2</sub> = x<sub>3</sub> = 1 ⇒ ağırlık 16 &gt; 14, infeasible`,
         `P5: infeasible; P6: x = (1, 1, 1, 0), z = 25`,
@@ -999,7 +999,7 @@ K3: max 14x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 6x<sub>4</sub>;  7x
       explain: `P5: x<sub>2</sub> = x<sub>3</sub> = 1, x<sub>1</sub> = 0 ⇒ 11, kalan 3 → x<sub>4</sub> = 1 (3) ⇒ ağırlık 14, z = 11 + 6 + 4 = 21, integer ⇒ yeni candidate (21 &gt; 18). P6: x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub> = 1 ⇒ 5 + 7 + 4 = 16 &gt; 14 ⇒ infeasible. (Notlarda: "Infeasible (x3=x2=x1=1: LHS=16)".)`,
     },
     {
-      q: `Example 8'de LB = 21 olduktan sonra tek açık node P1'dir (x = (1, 1, 0, 2/3), z = 21.67). Neden fathom edilir? Doğru gerekçeyi seçin.`,
+      q: `Example 8'de LB = 21 olduktan sonra tek açık node P1'dir (x = (1, 1, 0, 0.67), z = 21.67). Neden fathom edilir? Doğru gerekçeyi seçin.`,
       options: [
         `Amaç katsayıları integer olduğundan P1 bölgesindeki her integer çözümün z'si en fazla ⌊21.67⌋ = 21'dir; zaten LB = 21 var.`,
         `21.67 ≤ 21 olduğundan fathom edilir.`,
@@ -1007,18 +1007,18 @@ K3: max 14x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 6x<sub>4</sub>;  7x
         `P1'in çözümü tüm-integer olduğu için fathom edilir.`,
       ],
       answer: 0,
-      explain: `Temel kural "z ≤ LB" burada doğrudan sağlanmaz (21.67 &gt; 21). Notlar: "There is no better solution for this subproblem than 21. But we already have a solution with value 21." Bu, c<sub>i</sub> integer ve x<sub>i</sub> binary olduğu için z'nin integer olmasına dayanır. P1 feasible'dır ve çözümü kesirlidir (x<sub>4</sub> = 2/3).`,
+      explain: `Temel kural "z ≤ LB" burada doğrudan sağlanmaz (21.67 &gt; 21). Notlar: "There is no better solution for this subproblem than 21. But we already have a solution with value 21." Bu, c<sub>i</sub> integer ve x<sub>i</sub> binary olduğu için z'nin integer olmasına dayanır. P1 feasible'dır ve çözümü kesirlidir (x<sub>4</sub> = 0.67).`,
     },
     {
       q: `Example 8'in nihai sonucu nedir?`,
       options: [
         `z* = 21, x = (0, 1, 1, 1): item 2, 3, 4 sepete konur`,
         `z* = 22, x = (1, 1, 0.5, 0)`,
-        `z* = 21.85, x = (1, 5/7, 1, 0)`,
+        `z* = 21.86, x = (1, 0.71, 1, 0)`,
         `z* = 18, x = (1, 0, 1, 1)`,
       ],
       answer: 0,
-      explain: `Son candidate P5: (0, 1, 1, 1), ağırlık 7 + 4 + 3 = 14 ≤ 14, z = 11 + 6 + 4 = 21. 22 ve 21.85 kesirli LP değerleridir (UB'ler); 18 daha önceki, aşılmış candidate'tır (P3).`,
+      explain: `Son candidate P5: (0, 1, 1, 1), ağırlık 7 + 4 + 3 = 14 ≤ 14, z = 11 + 6 + 4 = 21. 22 ve 21.86 kesirli LP değerleridir (UB'ler); 18 daha önceki, aşılmış candidate'tır (P3).`,
     },
     {
       q: `K1: <b>max 12x<sub>1</sub> + 9x<sub>2</sub> + 8x<sub>3</sub> + 5x<sub>4</sub></b>, 7x<sub>1</sub> + 6x<sub>2</sub> + 5x<sub>3</sub> + 4x<sub>4</sub> ≤ 15, x binary. LR'yi inspection ile çözün: sıra ve çözüm?`,
@@ -1029,22 +1029,22 @@ K3: max 14x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 6x<sub>4</sub>;  7x
         `Sıra 4, 3, 2, 1; x = (0, 0, 1, 1), z = 13`,
       ],
       answer: 0,
-      hint: `r<sub>1</sub> = 12/7, r<sub>2</sub> = 9/6, r<sub>3</sub> = 8/5, r<sub>4</sub> = 5/4.`,
-      explain: `Oranlar: 1.714, 1.5, 1.6, 1.25 ⇒ sıra 1, 3, 2, 4. x<sub>1</sub> = 1 (7), x<sub>3</sub> = 1 (5) ⇒ 12, kalan 3 ⇒ x<sub>2</sub> = 3/6 = 0.5. z = 12 + 8 + 4.5 = 24.5. c'ye göre sıralayıp 24.2 bulmak yanlıştır: bu, LP optimumundan (24.5) küçüktür ve geçerli bir UB olmaz. Üçüncü seçenekte sıra yanlış verilmiş (ratio sırası 1,3,2,4'tür).`,
+      hint: `r<sub>1</sub> = 12 / 7 ≈ 1.71, r<sub>2</sub> = 9 / 6 = 1.5, r<sub>3</sub> = 8 / 5 = 1.6, r<sub>4</sub> = 5 / 4 = 1.25.`,
+      explain: `Oranlar: 1.71, 1.5, 1.6, 1.25 ⇒ sıra 1, 3, 2, 4. x<sub>1</sub> = 1 (7), x<sub>3</sub> = 1 (5) ⇒ 12, kalan 3 ⇒ x<sub>2</sub> = 3 / 6 = 0.5. z = 12 + 8 + 4.5 = 24.5. c'ye göre sıralayıp 24.2 bulmak yanlıştır: bu, LP optimumundan (24.5) küçüktür ve geçerli bir UB olmaz. Üçüncü seçenekte sıra yanlış verilmiş (ratio sırası 1,3,2,4'tür).`,
     },
     {
       q: `K1'de x<sub>2</sub> üzerinden dallanınca x<sub>2</sub> = 1 çocuğunun LR çözümü nedir?`,
       options: [
-        `x = (1, 1, 2/5, 0), z = 24.2`,
+        `x = (1, 1, 0.40, 0), z = 24.2`,
         `x = (1, 1, 1, 0), z = 29`,
-        `x = (1, 1, 0, 1/2), z = 23.5`,
-        `x = (4/7, 1, 1, 0), z ≈ 23.86`,
+        `x = (1, 1, 0, 0.50), z = 23.5`,
+        `x = (0.57, 1, 1, 0), z ≈ 23.86`,
       ],
       answer: 0,
-      explain: `x<sub>2</sub> = 1 ⇒ ağırlık 6, kalan 9, z'ye +9. Kalan item'lar oranlarına göre: x<sub>1</sub> (1.714) → 7, kalan 2; sıradaki x<sub>3</sub> (1.6): 2/5 = 0.4. z = 9 + 12 + 3.2 = 24.2. (1,1,1,0) ağırlık 18 &gt; 15. (1,1,0,1/2): x<sub>3</sub> yerine x<sub>4</sub> seçmek oran sırasına aykırıdır. (4/7,1,1,0) ise x<sub>2</sub> = 1 ve x<sub>3</sub> = 1 olan bir alt node'un (bir seviye aşağıda) çözümüdür: kalan 4, x<sub>1</sub> = 4/7.`,
+      explain: `x<sub>2</sub> = 1 ⇒ ağırlık 6, kalan 9, z'ye +9. Kalan item'lar oranlarına göre: x<sub>1</sub> (1.71) → 7, kalan 2; sıradaki x<sub>3</sub> (1.6): 2 / 5 = 0.4. z = 9 + 12 + 3.2 = 24.2. (1,1,1,0) ağırlık 18 &gt; 15. (1,1,0,0.50): x<sub>3</sub> yerine x<sub>4</sub> seçmek oran sırasına aykırıdır. (0.57,1,1,0) ise x<sub>2</sub> = 1 ve x<sub>3</sub> = 1 olan bir alt node'un (bir seviye aşağıda) çözümüdür: kalan 4, x<sub>1</sub> = 0.57.`,
     },
     {
-      q: `K2: <b>max 10x<sub>1</sub> + 7x<sub>2</sub> + 5x<sub>3</sub> + 3x<sub>4</sub></b>, 6x<sub>1</sub> + 5x<sub>2</sub> + 4x<sub>3</sub> + 3x<sub>4</sub> ≤ 12. LR: x = (1, 1, 1/4, 0), z = 18.25. Jumptracking: P1 (x<sub>3</sub> = 0): z = 18, x = (1, 1, 0, 1/3); P2 (x<sub>3</sub> = 1): z = 17.8, x = (1, 2/5, 1, 0). P1 branch edilip x<sub>4</sub> = 1/3 ile dallanınca (x<sub>4</sub> = 0): x = (1, 1, 0, 0), z = 17 (integer, LB = 17); (x<sub>4</sub> = 1): x = (1, 3/5, 0, 1), z = 17.2. Katsayılar integer olduğundan bu noktada <b>fathom edilebilecek</b> node'lar hangileridir?`,
+      q: `K2: <b>max 10x<sub>1</sub> + 7x<sub>2</sub> + 5x<sub>3</sub> + 3x<sub>4</sub></b>, 6x<sub>1</sub> + 5x<sub>2</sub> + 4x<sub>3</sub> + 3x<sub>4</sub> ≤ 12. LR: x = (1, 1, 0.25, 0), z = 18.25. Jumptracking: P1 (x<sub>3</sub> = 0): z = 18, x = (1, 1, 0, 0.33); P2 (x<sub>3</sub> = 1): z = 17.8, x = (1, 0.40, 1, 0). P1 branch edilip x<sub>4</sub> = 0.33 ile dallanınca (x<sub>4</sub> = 0): x = (1, 1, 0, 0), z = 17 (integer, LB = 17); (x<sub>4</sub> = 1): x = (1, 0.60, 0, 1), z = 17.2. Katsayılar integer olduğundan bu noktada <b>fathom edilebilecek</b> node'lar hangileridir?`,
       options: [
         `P2 (z = 17.8) ve x<sub>4</sub> = 1 çocuğu (z = 17.2): ⌊z⌋ = 17 ≤ LB = 17`,
         `Yalnızca x<sub>4</sub> = 0 çocuğu`,
@@ -1059,8 +1059,8 @@ K3: max 14x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 6x<sub>4</sub>;  7x
       q: `K2'de x<sub>1</sub> = 0 (sabit) olan bir subproblem'in LR'sini bulun (kalan item'lar 2, 3, 4; b = 12).`,
       options: [
         `x = (0, 1, 1, 1), z = 15; tamamı sığar (5 + 4 + 3 = 12) ⇒ tüm integer, candidate`,
-        `x = (0, 1, 1, 2/3), z = 14`,
-        `x = (0, 1, 1, 1/2), z = 13.5`,
+        `x = (0, 1, 1, 0.67), z = 14`,
+        `x = (0, 1, 1, 0.50), z = 13.5`,
         `x = (0, 1, 0.5, 0), z = 9.5`,
       ],
       answer: 0,
@@ -1092,8 +1092,8 @@ K3: max 14x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 6x<sub>4</sub>;  7x
       q: `K3: <b>max 14x<sub>1</sub> + 9x<sub>2</sub> + 10x<sub>3</sub> + 6x<sub>4</sub></b>, 7x<sub>1</sub> + 5x<sub>2</sub> + 8x<sub>3</sub> + 4x<sub>4</sub> ≤ 14. LR değerini (UB) bulun.`,
       options: [`z = 26, x = (1, 1, 0, 0.5)`, `z = 22.75, x = (1, 0, 0.875, 0)`, `z = 23, x = (1, 1, 0, 0)`, `z = 29, x = (1, 1, 0, 1)`],
       answer: 0,
-      hint: `Oranlar: 14/7, 9/5, 10/8, 6/4.`,
-      explain: `Oranlar: 2, 1.8, 1.25, 1.5 ⇒ sıra 1, 2, 4, 3. x<sub>1</sub> = 1 (7), x<sub>2</sub> = 1 (5) ⇒ 12, kalan 2 ⇒ x<sub>4</sub> = 2/4 = 0.5. z = 14 + 9 + 3 = 26. (1,0,0.875,0) c'ye göre sıralama sonucudur ve LP optimumundan küçüktür (22.75); (1,1,0,0) integer ama LP optimumu değildir; (1,1,0,1) ağırlık 16 &gt; 14.`,
+      hint: `Oranlar: 14 / 7 = 2, 9 / 5 = 1.8, 10 / 8 = 1.25, 6 / 4 = 1.5.`,
+      explain: `Oranlar: 2, 1.8, 1.25, 1.5 ⇒ sıra 1, 2, 4, 3. x<sub>1</sub> = 1 (7), x<sub>2</sub> = 1 (5) ⇒ 12, kalan 2 ⇒ x<sub>4</sub> = 2 / 4 = 0.5. z = 14 + 9 + 3 = 26. (1,0,0.875,0) c'ye göre sıralama sonucudur ve LP optimumundan küçüktür (22.75); (1,1,0,0) integer ama LP optimumu değildir; (1,1,0,1) ağırlık 16 &gt; 14.`,
     },
   ];
 })();

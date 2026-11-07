@@ -140,7 +140,7 @@ s.t. x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> ≤ 10
 s.t. 5x<sub>1</sub> + 7x<sub>2</sub> + 4x<sub>3</sub> + 3x<sub>4</sub> ≤ 14
      x<sub>j</sub> = 0 or 1   (j = 1,2,3,4)</div>
 <ul>
-  <li>"Bang for buck" oranları c/a: 8/5 = 1.6, 11/7 ≈ 1.57, 6/4 = 1.5, 4/3 ≈ 1.33 → yatırım 1 en iyi görünür.</li>
+  <li>"Bang for buck" oranları c/a: 8 / 5 = 1.6, 11 / 7 ≈ 1.57, 6 / 4 = 1.5, 4 / 3 ≈ 1.33 → yatırım 1 en iyi görünür.</li>
   <li><b>LR optimumu:</b> x<sub>1</sub> = x<sub>2</sub> = 1, x<sub>3</sub> = 0.5, x<sub>4</sub> = 0 → <b>22K</b> (kesirli).</li>
   <li>x<sub>3</sub>'ü 0'a yuvarlamak: (1,1,0,0) → <b>19K</b>.</li>
   <li><b>IP optimumu:</b> x<sub>1</sub> = 0, x<sub>2</sub> = x<sub>3</sub> = x<sub>4</sub> = 1 → <b>21K</b> (7+4+3 = 14).</li>
@@ -187,7 +187,7 @@ s.t. 0.5x<sub>1</sub> + 1x<sub>2</sub> + 1.5x<sub>3</sub> + 0.1x<sub>4</sub> ≤
         `En yüksek c/a oranına sahip yatırım (x<sub>1</sub>) optimal çözümde her zaman yer alır.`,
       ],
       answer: 0,
-      explain: `LR: önce oranı en iyi olanlar alınır, x<sub>1</sub> (5) + x<sub>2</sub> (7) = 12, kalan 2 birim ile x<sub>3</sub> = 2/4 = 0.5 → 8+11+3 = 22. Yuvarlama (1,1,0,0) = 19. Enumeration ile en iyisi (0,1,1,1): 7+4+3 = 14 ≤ 14, değer 11+6+4 = 21. En iyi oranlı x<sub>1</sub> optimumda yoktur, yani "bang for buck" sezgisi de yanıltır.`,
+      explain: `LR: önce oranı en iyi olanlar alınır, x<sub>1</sub> (5) + x<sub>2</sub> (7) = 12, kalan 2 birim ile x<sub>3</sub> = 2 / 4 = 0.5 → 8+11+3 = 22. Yuvarlama (1,1,0,0) = 19. Enumeration ile en iyisi (0,1,1,1): 7+4+3 = 14 ≤ 14, değer 11+6+4 = 21. En iyi oranlı x<sub>1</sub> optimumda yoktur, yani "bang for buck" sezgisi de yanıltır.`,
     },
     {
       q: `"Yatırım 2 yapılırsa yatırım 4 de yapılmalıdır" koşulu hangi kısıtla modellenir?`,
@@ -293,14 +293,14 @@ s.t. 5x<sub>1</sub> + 7x<sub>2</sub> + 4x<sub>3</sub> + 3x<sub>4</sub> ≤ 14
 <ul>
   <li>LR'de x<sub>i</sub> = 0 or 1 yerine <b>0 ≤ x<sub>i</sub> ≤ 1</b> yazılır.</li>
   <li>LR çözümü: eşyalar <b>c<sub>i</sub>/a<sub>i</sub></b> oranına göre büyükten küçüğe sıralanıp kapasite dolana kadar alınır; sığmayan son eşya <b>kesirli</b> alınır. Dolayısıyla LR çözümünde en fazla <b>bir</b> kesirli değişken vardır.</li>
-  <li>Örnek: oranlar 1.6 &gt; 1.57 &gt; 1.5 &gt; 1.33 → x<sub>1</sub> = x<sub>2</sub> = 1 (12 birim), kalan 2 birim ile x<sub>3</sub> = 2/4 = 0.5 → z<sub>LR</sub> = 22.</li>
+  <li>Örnek: oranlar 1.6 &gt; 1.57 &gt; 1.5 &gt; 1.33 → x<sub>1</sub> = x<sub>2</sub> = 1 (12 birim), kalan 2 birim ile x<sub>3</sub> = 2 / 4 = 0.5 → z<sub>LR</sub> = 22.</li>
   <li>Integer optimum: 21 (x<sub>2</sub> = x<sub>3</sub> = x<sub>4</sub> = 1). z<sub>LR</sub> ≥ z<sub>IP</sub> (max için upper bound).</li>
 </ul>
 
 <h3>Klasik küçük örnek</h3>
 <div class="model">max 60x<sub>1</sub> + 100x<sub>2</sub> + 120x<sub>3</sub>
 s.t. 10x<sub>1</sub> + 20x<sub>2</sub> + 30x<sub>3</sub> ≤ 50,  x<sub>j</sub> binary
-Oranlar: 6, 5, 4 → LR: x<sub>1</sub>=x<sub>2</sub>=1, x<sub>3</sub>=2/3 → z<sub>LR</sub> = 240
+Oranlar: 6, 5, 4 → LR: x<sub>1</sub>=x<sub>2</sub>=1, x<sub>3</sub>=0.67 → z<sub>LR</sub> = 240 (x<sub>3</sub> = 20 / 30 ≈ 0.67; 0.67·120 ≈ 80)
 IP optimumu: x<sub>2</sub>=x<sub>3</sub>=1 → z = 220   (oran-greedy tam sayı çözümü: x<sub>1</sub>=x<sub>2</sub>=1 → 160)</div>
 
 <div class="warnbox"><b>Sınav tuzakları (1.2):</b>
@@ -345,13 +345,13 @@ IP optimumu: x<sub>2</sub>=x<sub>3</sub>=1 → z = 220   (oran-greedy tam sayı 
         `x<sub>1</sub> = 1, x<sub>2</sub> = 1, x<sub>3</sub> = 0, x<sub>4</sub> = 0.67; z = 21.67`,
       ],
       answer: 0,
-      explain: `Oranlar c/a: 1.6, 1.57, 1.5, 1.33. x<sub>1</sub> ve x<sub>2</sub> tamamen alınır (5+7 = 12), kalan kapasite 2 → x<sub>3</sub> = 2/4 = 0.5. z = 8+11+3 = 22. İkinci seçenek IP optimumudur, üçüncüsü yuvarlanmış çözümdür. Son seçenekte x<sub>3</sub> (daha iyi oran) atlanıp x<sub>4</sub> kesirli alınıyor; bu LR'nin optimumu değildir (21.67 &lt; 22).`,
+      explain: `Oranlar c/a: 1.6, 1.57, 1.5, 1.33. x<sub>1</sub> ve x<sub>2</sub> tamamen alınır (5+7 = 12), kalan kapasite 2 → x<sub>3</sub> = 2 / 4 = 0.5. z = 8+11+3 = 22. İkinci seçenek IP optimumudur, üçüncüsü yuvarlanmış çözümdür. Son seçenekte x<sub>3</sub> (daha iyi oran) atlanıp x<sub>4</sub> kesirli alınıyor; bu LR'nin optimumu değildir (21.67 &lt; 22).`,
     },
     {
       q: `max 60x<sub>1</sub>+100x<sub>2</sub>+120x<sub>3</sub> s.t. 10x<sub>1</sub>+20x<sub>2</sub>+30x<sub>3</sub> ≤ 50, x<sub>j</sub> binary problemi için (z<sub>LR</sub>, z<sub>IP</sub>) çifti nedir?`,
       options: [`(220, 240)`, `(240, 220)`, `(240, 240)`, `(220, 220)`],
       answer: 1,
-      explain: `LR: oranlar 6, 5, 4. x<sub>1</sub> = x<sub>2</sub> = 1 (30 birim), kalan 20 birim ile x<sub>3</sub> = 20/30 = 2/3 → 60+100+80 = <b>240</b>. IP: x<sub>2</sub> = x<sub>3</sub> = 1 (20+30 = 50) → <b>220</b>. Max problemde z<sub>LR</sub> ≥ z<sub>IP</sub> olmalıdır, bu yüzden (220, 240) imkânsızdır.`,
+      explain: `LR: oranlar 6, 5, 4. x<sub>1</sub> = x<sub>2</sub> = 1 (30 birim), kalan 20 birim ile x<sub>3</sub> = 20 / 30 ≈ 0.67 → 60+100+0.67·120 ≈ 60+100+80 = <b>240</b>. IP: x<sub>2</sub> = x<sub>3</sub> = 1 (20+30 = 50) → <b>220</b>. Max problemde z<sub>LR</sub> ≥ z<sub>IP</sub> olmalıdır, bu yüzden (220, 240) imkânsızdır.`,
     },
     {
       q: `Aynı problemde (değerler 60, 100, 120; ağırlıklar 10, 20, 30; kapasite 50), oran sırasına göre eşyaları alıp sığmayanı atlayan greedy tam sayı çözümü kaç değer üretir ve optimumla ilişkisi nedir?`,
@@ -419,9 +419,9 @@ IP optimumu: x<sub>2</sub>=x<sub>3</sub>=1 → z = 220   (oran-greedy tam sayı 
 <p>x<sub>j</sub> = üretilen miktar, y<sub>j</sub> = 1 ise ürün j üretiliyor. Kâr = gelir − değişken maliyet − kira; birim kâr 12−6 = 6, 8−4 = 4, 15−8 = 7.</p>
 <p><b>M değerleri</b> (her ürünün tek başına alabileceği en yüksek miktar):</p>
 <ul>
-  <li>Shirts: cloth 160/4 = 40 (labor 150/3 = 50) → <b>M<sub>1</sub> = 40</b></li>
-  <li>Shorts: cloth 160/3 = 53.3 (labor 150/2 = 75) → integer olduğundan <b>M<sub>2</sub> = 53</b></li>
-  <li>Pants: labor 150/6 = 25 (cloth 160/4 = 40) → <b>M<sub>3</sub> = 25</b></li>
+  <li>Shirts: cloth 160 / 4 = 40 (labor 150 / 3 = 50) → <b>M<sub>1</sub> = 40</b></li>
+  <li>Shorts: cloth 160 / 3 = 53.33 (labor 150 / 2 = 75) → integer olduğundan <b>M<sub>2</sub> = 53</b></li>
+  <li>Pants: labor 150 / 6 = 25 (cloth 160 / 4 = 40) → <b>M<sub>3</sub> = 25</b></li>
 </ul>
 <div class="model">max 6x<sub>1</sub> + 4x<sub>2</sub> + 7x<sub>3</sub> − 200y<sub>1</sub> − 150y<sub>2</sub> − 100y<sub>3</sub>
 s.t. 3x<sub>1</sub> + 2x<sub>2</sub> + 6x<sub>3</sub> ≤ 150      (labor)
@@ -444,7 +444,7 @@ s.t. Σ<sub>j</sub> x<sub>ij</sub> ≤ K<sub>i</sub> y<sub>i</sub>     ∀ i   (
   <li>Doğru yön: <b>x ≤ M y</b>. "x ≥ M y" veya "y ≤ M x" ya da "x + y ≤ M" fixed charge'ı modellemez.</li>
   <li><b>M çok küçük</b> → feasible çözümler kesilir, optimum bozulabilir. <b>M çok büyük</b> → model doğru kalır ama LP relaxation zayıflar (y kesirli ve çok küçük olabilir), çözüm uzar. Mümkün olan en küçük geçerli M'i seç.</li>
   <li>x = 0 iken y = 1 teknik olarak feasible'dır; ancak sabit maliyet kâr/maliyete girdiğinden optimumda y = 0 olur. Zorlayan yön yalnızca x &gt; 0 ⇒ y = 1'dir.</li>
-  <li>Integer değişken için M'i hesaplarken kesirli sonucu <b>aşağı yuvarla</b> (160/3 = 53.3 → 53).</li>
+  <li>Integer değişken için M'i hesaplarken kesirli sonucu <b>aşağı yuvarla</b> (160 / 3 = 53.33 → 53).</li>
   <li>Birden çok kaynak varsa M, <b>tüm kaynak kısıtlarından gelen sınırların minimumu</b>dur (Gandhi'de shirts için min(40, 50) = 40).</li>
   <li>Warehouse'ta bağlantı kısıtı yazılmazsa kapalı depodan sevkiyat bedavaya yapılır (sabit maliyet ödenmez).</li>
 </ul></div>
@@ -466,19 +466,19 @@ s.t. Σ<sub>j</sub> x<sub>ij</sub> ≤ K<sub>i</sub> y<sub>i</sub>     ∀ i   (
       q: `Gandhi örneğinde (labor: 3, 2, 6 saat, toplam 150; cloth: 4, 3, 4 m², toplam 160) <b>shirts</b> için en uygun (sıkı) M<sub>1</sub> değeri nedir?`,
       options: [`40`, `50`, `53`, `25`],
       answer: 0,
-      explain: `Tek başına en fazla shirt sayısı: cloth ile 160/4 = 40, labor ile 150/3 = 50. Her iki kısıtı da sağlamak için min(40, 50) = <b>40</b>. 50 geçerli ama gevşektir, 53 shorts'un M'idir, 25 ise pants'inkidir.`,
+      explain: `Tek başına en fazla shirt sayısı: cloth ile 160 / 4 = 40, labor ile 150 / 3 = 50. Her iki kısıtı da sağlamak için min(40, 50) = <b>40</b>. 50 geçerli ama gevşektir, 53 shorts'un M'idir, 25 ise pants'inkidir.`,
     },
     {
       q: `Gandhi örneğinde <b>shorts</b> (labor 2 saat, cloth 3 m²) için M<sub>2</sub> kaçtır? (x<sub>j</sub> integer.)`,
       options: [`53`, `75`, `54`, `40`],
       answer: 0,
-      explain: `Labor: 150/2 = 75; cloth: 160/3 = 53.33. Minimum 53.33'tür ve x integer olduğundan aşağı yuvarlanır: <b>M<sub>2</sub> = 53</b> (notlardaki değer). 75 gevşek bir üst sınırdır, 54 ise cloth kısıtını aşar (54·3 = 162 &gt; 160).`,
+      explain: `Labor: 150 / 2 = 75; cloth: 160 / 3 = 53.33. Minimum 53.33'tür ve x integer olduğundan aşağı yuvarlanır: <b>M<sub>2</sub> = 53</b> (notlardaki değer). 75 gevşek bir üst sınırdır, 54 ise cloth kısıtını aşar (54·3 = 162 &gt; 160).`,
     },
     {
       q: `Gandhi örneğinde <b>pants</b> (labor 6 saat, cloth 4 m²) için M<sub>3</sub> kaçtır?`,
       options: [`25`, `40`, `37`, `53`],
       answer: 0,
-      explain: `Labor: 150/6 = 25; cloth: 160/4 = 40. Sıkı sınır labor'dan gelir: <b>M<sub>3</sub> = 25</b>. 40 geçerli olurdu ama gevşektir.`,
+      explain: `Labor: 150 / 6 = 25; cloth: 160 / 4 = 40. Sıkı sınır labor'dan gelir: <b>M<sub>3</sub> = 25</b>. 40 geçerli olurdu ama gevşektir.`,
     },
     {
       q: `Gandhi modelinde pants'in amaç fonksiyonuna katkısı nasıl yazılır? (satış 15, değişken maliyet 8, makine kirası 100)`,
@@ -569,7 +569,7 @@ g(x) = −(x<sub>12</sub>+x<sub>22</sub>+x<sub>32</sub>+x<sub>42</sub>+x<sub>52<
 <div class="model">x = 0  or  x ≥ 1000   ⇒   x ≤ 0  or  1000 − x ≤ 0       (f = x, g = 1000 − x)
 x ≤ M y
 1000 − x ≤ M (1 − y)         y = 0 or 1,  x ≥ 0 and integer
-M = min(6 000/1.5, 60 000/30) = min(4 000, 2 000) = 2 000</div>
+M = min(6 000 / 1.5, 60 000 / 30) = min(4 000, 2 000) = 2 000</div>
 <p>y = 0 ⇒ x ≤ 0 (x = 0), y = 1 ⇒ x ≥ 1000 (ve x ≤ 2000).</p>
 
 <h3>Genelleme (notlarda yok; aynı kalıp)</h3>
@@ -602,7 +602,7 @@ M = min(6 000/1.5, 60 000/30) = min(4 000, 2 000) = 2 000</div>
       q: `Compact Car'da 1 araç için 1.5 ton çelik ve 30 saat işgücü gerekir; mevcut: 6 000 ton çelik, 60 000 saat. M değeri nedir?`,
       options: [`2 000`, `4 000`, `1 000`, `3 000`],
       answer: 0,
-      explain: `Çelikle en fazla 6 000/1.5 = 4 000, işgücüyle 60 000/30 = 2 000 araç üretilebilir. İkisini de sağlamak için <b>M = min(4 000, 2 000) = 2 000</b>. 4 000 geçerli ama gevşektir; 1 000 ise alt sınırdır, x ≤ M y kısıtı için yetersizdir (x = 1 500 mümkün olmalı).`,
+      explain: `Çelikle en fazla 6 000 / 1.5 = 4 000, işgücüyle 60 000 / 30 = 2 000 araç üretilebilir. İkisini de sağlamak için <b>M = min(4 000, 2 000) = 2 000</b>. 4 000 geçerli ama gevşektir; 1 000 ise alt sınırdır, x ≤ M y kısıtı için yetersizdir (x = 1 500 mümkün olmalı).`,
     },
     {
       q: `Either-or kısıtlarında (f ≤ M y, g ≤ M (1 − y)) hangileri doğrudur?`,
@@ -1097,7 +1097,7 @@ Problem kısıtları:
  0.5x<sub>11</sub> − 0.5x<sub>21</sub> ≥ 0       (gas 1 ≥ %50 oil 1)
  0.4x<sub>12</sub> − 0.6x<sub>22</sub> ≥ 0       (gas 2 ≥ %60 oil 1)</div>
 <p><b>Sonuç:</b> z = 12 500 (¢) → kâr $125; x = 1000 gal oil 1 satın alınır (y<sub>2</sub> = z<sub>3</sub> = 1), toplam 2500 gal gas 2 üretilir (oil 1: 1500, oil 2: 1000).</p>
-<p><b>Neden çalışır? (x = 800 örneği):</b> 500 ≤ 800 ≤ 1000 ⇒ yalnızca y<sub>2</sub> = 1 mümkün. Bu durumda z<sub>1</sub> = z<sub>4</sub> = 0, 800 = 500z<sub>2</sub> + 1000z<sub>3</sub>, z<sub>2</sub> + z<sub>3</sub> = 1 ⇒ z<sub>2</sub> = 2/5, z<sub>3</sub> = 3/5 ve c(800) = (2/5)c(500) + (3/5)c(1000) = 5000 + 13 500 = 18 500 (= 20·800 + 2500).</p>
+<p><b>Neden çalışır? (x = 800 örneği):</b> 500 ≤ 800 ≤ 1000 ⇒ yalnızca y<sub>2</sub> = 1 mümkün. Bu durumda z<sub>1</sub> = z<sub>4</sub> = 0, 800 = 500z<sub>2</sub> + 1000z<sub>3</sub>, z<sub>2</sub> + z<sub>3</sub> = 1 ⇒ z<sub>2</sub> = 0.40, z<sub>3</sub> = 0.60 ve c(800) = 0.40·c(500) + 0.60·c(1000) = 5000 + 13 500 = 18 500 (= 20·800 + 2500).</p>
 
 <h3>Ne zaman binary'siz (basit) formülasyon yeter? — Dorian Auto</h3>
 <p>$20 000 bütçe; her tam sayfa reklam $1 000. Inside Jocks (IJ): ads 1–6 → 10 000, 7–10 → 3 000, 11–15 → 2 500, 16+ → 0 exposure. Family Square (FS): ads 1–4 → 8 000, 5–12 → 6 000, 13–15 → 2 000, 16+ → 0. Exposure'ı maksimize et.</p>
@@ -1123,7 +1123,7 @@ s.t. x<sub>1</sub>+x<sub>2</sub>+x<sub>3</sub>+y<sub>1</sub>+y<sub>2</sub>+y<sub
 x<sub>1</sub> = 600λ<sub>1</sub> + 650λ<sub>2</sub> + 700λ<sub>3</sub> + 750λ<sub>4</sub> + 800λ<sub>5</sub>
 λ<sub>1</sub>+…+λ<sub>5</sub> = 1;  λ<sub>1</sub> ≤ z<sub>1</sub>, λ<sub>2</sub> ≤ z<sub>1</sub>+z<sub>2</sub>, λ<sub>3</sub> ≤ z<sub>2</sub>+z<sub>3</sub>, λ<sub>4</sub> ≤ z<sub>3</sub>+z<sub>4</sub>, λ<sub>5</sub> ≤ z<sub>4</sub>
 z<sub>1</sub>+z<sub>2</sub>+z<sub>3</sub>+z<sub>4</sub> = 1,  z<sub>i</sub> ∈ {0,1},  λ<sub>i</sub> ≥ 0</div>
-<p>f<sub>2</sub> için x<sub>2</sub> ∈ [0, 2.26] (sıcaklık kısıtından [800/70]<sup>1/3</sup> ≈ 2.252) 4 parçaya bölünür ve aynı yapı α (ağırlık) ve k (binary) ile kurulur. Notlardaki f<sub>2</sub> tablosunda 4. nokta sırası (3.39 / 2727.08) bir baskı hatasına benziyor (tutarlı seri: 0, 0.565, 1.13, 1.695, 2.26). Daha fazla parça ⇒ daha iyi yaklaşıklık. Yorum olarak: max-min amaç da 36/(x<sub>2</sub>x<sub>3</sub>) ile aynı çözümü vermeyebilir (yalnızca bir yaklaşıklık).</p>
+<p>f<sub>2</sub> için x<sub>2</sub> ∈ [0, 2.26] (sıcaklık kısıtından ∛(800 / 70) ≈ 2.252) 4 parçaya bölünür ve aynı yapı α (ağırlık) ve k (binary) ile kurulur. Notlardaki f<sub>2</sub> tablosunda 4. nokta sırası (3.39 / 2727.08) bir baskı hatasına benziyor (tutarlı seri: 0, 0.565, 1.13, 1.695, 2.26). Daha fazla parça ⇒ daha iyi yaklaşıklık. Yorum olarak: max-min amaç da 36/(x<sub>2</sub>x<sub>3</sub>) ile aynı çözümü vermeyebilir (yalnızca bir yaklaşıklık).</p>
 <p>Not (notlarda yok): f<sub>1</sub>, f<sub>2</sub> konveks ve "≤ 800" kısıtında yer aldığı için (eğim daha az elverişli hale geliyor) binary'ler aslında gerekmeyebilir; notlar genel (güvenli) formülasyonu kullanır.</p>
 
 <div class="warnbox"><b>Sınav tuzakları (1.8):</b>
@@ -1159,13 +1159,13 @@ z<sub>1</sub>+z<sub>2</sub>+z<sub>3</sub>+z<sub>4</sub> = 1,  z<sub>i</sub> ∈ 
     {
       q: `Euing Gas'te x = 800 gal oil 1 satın alınıyorsa y, z değerleri ve c(800) ne olur? (c(500) = 12 500, c(1000) = 22 500)`,
       options: [
-        `y<sub>2</sub> = 1; z<sub>2</sub> = 2/5, z<sub>3</sub> = 3/5; c(800) = 18 500`,
-        `y<sub>1</sub> = 1; z<sub>1</sub> = 1/5, z<sub>2</sub> = 4/5; c(800) = 10 000`,
-        `y<sub>2</sub> = 1; z<sub>2</sub> = 3/5, z<sub>3</sub> = 2/5; c(800) = 16 500`,
-        `y<sub>3</sub> = 1; z<sub>3</sub> = 2/5, z<sub>4</sub> = 3/5; c(800) = 27 000`,
+        `y<sub>2</sub> = 1; z<sub>2</sub> = 0.40, z<sub>3</sub> = 0.60; c(800) = 18 500`,
+        `y<sub>1</sub> = 1; z<sub>1</sub> = 0.20, z<sub>2</sub> = 0.80; c(800) = 10 000`,
+        `y<sub>2</sub> = 1; z<sub>2</sub> = 0.60, z<sub>3</sub> = 0.40; c(800) = 16 500`,
+        `y<sub>3</sub> = 1; z<sub>3</sub> = 0.40, z<sub>4</sub> = 0.60; c(800) = 27 000`,
       ],
       answer: 0,
-      explain: `500 ≤ 800 ≤ 1000 ⇒ y<sub>2</sub> = 1. 800 = 500z<sub>2</sub> + 1000z<sub>3</sub>, z<sub>2</sub> + z<sub>3</sub> = 1 ⇒ z<sub>3</sub> = 0.6, z<sub>2</sub> = 0.4. c(800) = 0.4·12 500 + 0.6·22 500 = 5000 + 13 500 = 18 500 (= 20·800 + 2500). Ağırlıkları ters almak (3/5, 2/5) x'i 700 yapardı.`,
+      explain: `500 ≤ 800 ≤ 1000 ⇒ y<sub>2</sub> = 1. 800 = 500z<sub>2</sub> + 1000z<sub>3</sub>, z<sub>2</sub> + z<sub>3</sub> = 1 ⇒ z<sub>3</sub> = 0.60, z<sub>2</sub> = 0.40. c(800) = 0.40·12 500 + 0.60·22 500 = 5000 + 13 500 = 18 500 (= 20·800 + 2500). Ağırlıkları ters almak (0.60, 0.40) x'i 700 yapardı.`,
     },
     {
       q: `Euing Gas'te x = 1200 için hangi segment/binary seçilir ve c(1200) kaçtır? (c(1000) = 22 500, c(1500) = 30 000)`,

@@ -35,6 +35,8 @@
     if (v == null) return '';
     if (v instanceof OR.Frac) return v.show();
     if (typeof v === 'number') return Number.isInteger(v) ? String(v) : OR.F(v).show();
+    // a decimal string keeps its own precision (golden section asks for 4 places: "1.3263")
+    if (/^\s*[-−]?\d+(\.\d+)?\s*$/.test(v)) return String(v).trim();
     const p = OR.Frac.parse(v);
     return p ? p.show() : String(v);
   };
@@ -114,7 +116,7 @@
         const fields = step.fields || [];
         inputEl.innerHTML =
           `<div class="fields">${fields
-            .map((f, k) => `<label class="fld"><span>${f.label} =</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-k="${k}" placeholder="ör. 15/4"></label>`)
+            .map((f, k) => `<label class="fld"><span>${f.label} =</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-k="${k}" placeholder="ör. 3.75"></label>`)
             .join('')}</div>` +
           (step.offerInfeasible ? `<label class="infbox"><input type="checkbox" class="infchk"> Infeasible (uygun çözüm yok)</label>` : '');
         const ins = [...inputEl.querySelectorAll('input[data-k]')];
@@ -130,7 +132,7 @@
           let ok = true;
           for (let k = 0; k < fields.length; k++) {
             const r = OR.checkNum(ins[k].value, fields[k].answer, fields[k].tol);
-            if (!r.parsed) return { invalidMsg: `“${OR.util.esc(ins[k].value || ' ')}” geçerli bir sayı değil. Kesir (15/4) ya da ondalık (3.75) yaz.` };
+            if (!r.parsed) return { invalidMsg: `“${OR.util.esc(ins[k].value || ' ')}” geçerli bir sayı değil. Ondalık sayı yaz (ör. 3.75).` };
             ins[k].classList.toggle('bad', !r.ok);
             ins[k].classList.toggle('good', r.ok);
             ok = ok && r.ok;

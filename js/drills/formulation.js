@@ -100,9 +100,11 @@
     generate(rng) {
       const prods = ['Gömlek', 'Şort', 'Pantolon'];
       let a, b, M;
-      for (let t = 0; t < 200; t++) {
-        a = [OR.util.range(3).map(() => rng.int(2, 7)), OR.util.range(3).map(() => rng.int(2, 6))];
+      for (let t = 0; t < 300; t++) {
         b = [rng.int(12, 30) * 10, rng.int(12, 30) * 10];
+        // usage coefficients are drawn only from values for which b/a is a ≤2-decimal number (clean division)
+        const nice = (r, lo, hi) => rng.pick(OR.util.range(hi - lo + 1).map((i) => i + lo).filter((q) => F(b[r]).div(q).isNice(2)));
+        a = [OR.util.range(3).map(() => nice(0, 2, 7)), OR.util.range(3).map(() => nice(1, 2, 6))];
         M = OR.util.range(3).map((j) => Math.floor(Math.min(b[0] / a[0][j], b[1] / a[1][j])));
         // want the binding resource to differ across products and at least one non-integer ratio
         const binding = OR.util.range(3).map((j) => (b[0] / a[0][j] < b[1] / a[1][j] ? 0 : 1));
@@ -142,7 +144,7 @@
         prompt: `x<sub>j</sub> ≤ M<sub>j</sub>y<sub>j</sub> kısıtlarında üretimi gereksiz yere kısıtlamayan <b>en küçük</b> M<sub>j</sub> değerleri nedir? (Kaynak kısıtlarından üretilebilecek en fazla tamsayı miktar)`,
         fields: M.map((m, j) => ({ label: `M<sub>${j + 1}</sub>`, answer: m, tol: 0 })),
         hint: 'Her ürün için: sadece o ürün üretilse her kaynaktan en fazla kaç birim yapılabilir? Küçük olanı al, aşağı yuvarla (x tamsayı).',
-        explain: M.map((m, j) => `${prods[j]}: min(${b[0]}/${a[0][j]}, ${b[1]}/${a[1][j]}) = min(${F(b[0]).div(a[0][j]).show()}, ${F(b[1]).div(a[1][j]).show()}) → <b>${m}</b>`).join('<br>') + '<br>Notlarda: gömlek M<sub>1</sub> = 40 (kumaş: 160/4), şort M<sub>2</sub> = 53 (kumaş: 160/3 = 53.3), pantolon M<sub>3</sub> = 25 (işçilik: 150/6).',
+        explain: M.map((m, j) => `${prods[j]}: min(${b[0]} / ${a[0][j]}, ${b[1]} / ${a[1][j]}) = min(${F(b[0]).div(a[0][j]).show()}, ${F(b[1]).div(a[1][j]).show()}) → <b>${m}</b>`).join('<br>') + '<br>Notlarda: gömlek M<sub>1</sub> = 40 (kumaş: 160 / 4 = 40), şort M<sub>2</sub> = 53 (kumaş: 160 / 3 = 53.33 → aşağı yuvarla), pantolon M<sub>3</sub> = 25 (işçilik: 150 / 6 = 25).',
       });
       const small = Math.max(1, Math.floor(M[0] / 4));
       steps.push({
@@ -189,14 +191,15 @@
       const steps = [];
       // part A: compact car
       let s, l, S, Lh, L, M;
-      for (let t = 0; t < 200; t++) {
+      const clean = (q) => Math.abs(q * 100 - Math.round(q * 100)) < 1e-6; // ≤ 2 decimals
+      for (let t = 0; t < 400; t++) {
         s = rng.pick([1, 1.5, 2, 2.5, 3]);
         l = rng.pick([10, 20, 25, 30, 40]);
         S = rng.int(4, 12) * 1000;
         Lh = rng.int(4, 12) * 10000;
         L = rng.pick([500, 800, 1000, 1200]);
         M = Math.min(S / s, Lh / l);
-        if (Number.isInteger(M) && M > L && S / s !== Lh / l) break;
+        if (Number.isInteger(M) && M > L && S / s !== Lh / l && clean(S / s) && clean(Lh / l)) break;
       }
       steps.push({
         kind: 'choice',
@@ -213,7 +216,7 @@
         kind: 'number',
         prompt: `Bir araç ${s} ton çelik ve ${l} saat işçilik gerektiriyor; ${S.toLocaleString('en-US')} ton çelik ve ${Lh.toLocaleString('en-US')} saat işçilik var. Notlardaki gibi M = üretilebilecek en fazla araç sayısı ise M kaçtır?`,
         fields: [{ label: 'M', answer: M, tol: 0 }],
-        explain: `M = min(${S}/${s}, ${Lh}/${l}) = min(${S / s}, ${Lh / l}) = <b>${M}</b> (notlarda: min(6000/1.5, 60000/30) = 2000). x ≤ M y ile x hiçbir zaman M'yi aşamaz; ${L} − x ≤ M(1 − y) için de M ≥ ${L} yeterli.`,
+        explain: `M = min(${S} / ${s}, ${Lh} / ${l}) = min(${S / s}, ${Lh / l}) = <b>${M}</b> (notlarda: min(6000 / 1.5, 60000 / 30) = min(4000, 2000) = 2000). x ≤ M y ile x hiçbir zaman M'yi aşamaz; ${L} − x ≤ M(1 − y) için de M ≥ ${L} yeterli.`,
       });
       steps.push({
         kind: 'choice',
@@ -469,7 +472,7 @@
         kind: 'number',
         prompt: `x = ${bps.map((b, i) => `${b}${zName(i)}`).join(' + ')} ve z'lerin toplamı 1. x = ${x} için ${zName(seg)} ve ${zName(seg + 1)} nedir?`,
         fields: [{ label: zName(seg), answer: w1 }, { label: zName(seg + 1), answer: w2 }],
-        explain: `${bps[seg]}${zName(seg)} + ${bps[seg + 1]}${zName(seg + 1)} = ${x} ve ${zName(seg)} + ${zName(seg + 1)} = 1 → ${zName(seg + 1)} = (${x} − ${bps[seg]})/${step} = ${w2.show()}, ${zName(seg)} = ${w1.show()}. (Notlarda x = 800: z<sub>2</sub> = 2/5, z<sub>3</sub> = 3/5.)`,
+        explain: `${bps[seg]}${zName(seg)} + ${bps[seg + 1]}${zName(seg + 1)} = ${x} ve ${zName(seg)} + ${zName(seg + 1)} = 1 → ${zName(seg + 1)} = (${x} − ${bps[seg]}) / ${step} = ${w2.show()}, ${zName(seg)} = ${w1.show()}. (Notlarda x = 800: z<sub>2</sub> = 0.40, z<sub>3</sub> = 0.60.)`,
       });
       steps.push({
         kind: 'number',

@@ -41,7 +41,7 @@ tek değişkenli NLP, Hessian ile durağan nokta sınıflandırma, golden sectio
 DP: network, resource allocation, knapsack, inventory, equipment replacement, Wagner-Whitin, Silver-Meal.
 Çoğu alıştırmada "Ders notundaki örneği kullan" seçeneği notlardaki çözümlü örneği yükler.
 
-Tüm LP çözümleri tam kesirli aritmetikle hesaplanır (`js/core/lp.js`); B&B motoru (`js/core/bnb.js`) notlardaki
+Tüm LP çözümleri arka planda tam (rasyonel) aritmetikle hesaplanır (`js/core/lp.js`), ekranda ise sayılar her zaman ondalık gösterilir (1/2 yerine 0.50). Üretilen problemler, bölmeler temiz çıkacak şekilde seçilir: öğrencinin hesapladığı değerler en fazla 2 ondalık basamaklıdır. B&B motoru (`js/core/bnb.js`) notlardaki
 örnekleri birebir üretir (Example 5–8). Alternatif optimumu / eşitliği olan problemler üretimde elenir, böylece her
 sorunun tek doğru cevabı vardır.
 
@@ -54,6 +54,7 @@ Her problemin bir numarası (#seed) vardır; aynı bağlantı aynı problemi tek
 node tests/core.test.js        # LP + B&B motoru, notlardaki örneklerle
 node tests/drills.test.js all 60   # tüm üreticiler × tüm seçenekler × 60 seed, yapı kontrolü
 node tests/content.test.js     # özet / kavram sorusu / formül kartı kontrolü
+node tests/fraction-audit.js all 20   # ekranda kesir kalmış mı, cevaplar temiz ondalık mı
 ```
 
 Created in [T3 Code](https://t3.codes).

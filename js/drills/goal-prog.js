@@ -7,7 +7,8 @@
                            {s_i⁻, slacks}, entering rule of the notes (highest-priority unmet goal, most positive coefficient,
                            variables with a negative coefficient in a higher-priority Row 0 may not enter), ratio test, pivot.
    Instances are rejected unless every decision is unique (no ties in entering / ratio test, no degenerate pivots, unique
-   final point) and all numbers are small fractions.
+   final point) and every number shown (tableau entries, ratios, z_k, corner points, deviations) is a decimal with at most
+   2 places (Frac.isNice(2)), so divisions stay simple.
    Exposes OR.drills['gp-simplex'].gpSimplex, OR.drills['gp-graphical'].lexSolve (used by verification scripts). */
 (function () {
   const OR = window.OR;
@@ -19,19 +20,19 @@
   const fh = (v) => F(v).html().replace(/^-/, '−');
   const dv = (name, g, side) => `${name}<sub>${g + 1}</sub><sup>${side === '-' ? '−' : '+'}</sup>`;
   const Pk = (k) => `P<sub>${k + 1}</sub>`;
-  // coefficient c times P_k  ->  "7P₁", "−P₂", "0"
+  // coefficient c times P_k  ->  "7P₁", "−P₂", "2.25P₃", "0" (decimals, never a/b)
   const pm = (c, k) => {
     c = F(c);
     if (c.isZero()) return '0';
     if (c.eq(1)) return Pk(k);
     if (c.eq(-1)) return '−' + Pk(k);
-    if (!c.isInt()) return (c.lt(0) ? '−' : '') + `(${c.abs().html()})` + Pk(k);
     return fh(c) + Pk(k);
   };
   const lin = (a) => U.linExpr(a);
   const dot = (a, x) => F(a[0]).mul(x[0]).add(F(a[1]).mul(x[1]));
-  const maxDen = (arr) => arr.reduce((m, v) => Math.max(m, Number(F(v).d)), 1);
-  const goodFrac = (v, den, abs) => Number(F(v).d) <= den && F(v).abs().le(abs);
+  // "nice" = decimal with at most 2 places (denominator divides 100): 2.25, 0.5, 13.6 — never 20/7 or 13.33…
+  const nice = (v) => F(v).isNice(2);
+  const goodNum = (v, abs) => nice(v) && F(v).abs().le(abs);
   const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
   const optsList = (arr) => arr.map((o) => ({ html: o.html, correct: !!o.correct }));
   // unique options (by html), the correct one kept
@@ -279,13 +280,15 @@
 
   // ------------------------------------------------------------------ gp-simplex instance generation
   function genSimplex(rng) {
-    for (let tries = 0; tries < 4000; tries++) {
+    // every tableau number must be a ≤ 2-place decimal; goal coefficients without 7 / 9 make that ~3× more likely
+    // (they almost never survive the filter), the loop stops at the first accepted instance
+    for (let tries = 0; tries < 8000; tries++) {
       const m = 3;
       const hasHard = rng.chance(0.75);
       const goals = [];
       const prio = [];
       for (let g = 0; g < m; g++) {
-        const a = [rng.int(1, 9), rng.int(1, 9)];
+        const a = [rng.pick([1, 2, 3, 4, 5, 6, 8]), rng.pick([1, 2, 3, 4, 5, 6, 8])];
         const t = rng.int(2, 12) * rng.pick([1, 2, 5]);
         const side = g === 0 ? '-' : rng.chance(0.8) ? '-' : '+';
         goals.push({ a, t });
@@ -304,11 +307,12 @@
         S.row0.forEach((r) => r.forEach((c) => all.push(c)));
         S.z.forEach((c) => all.push(c));
       });
-      if (maxDen(all) > 20) continue;
+      if (!all.every(nice)) continue;
+      if (R.iters.some((itr) => !itr.ratios.every((q) => nice(q.r)))) continue; // ratio-test values are shown
       if (all.some((c) => c.abs().gt(200))) continue;
       const fin = R.final;
       const val = values(fin, R.N);
-      if (!goodFrac(val[0], 12, 100) || !goodFrac(val[1], 12, 100)) continue;
+      if (!goodNum(val[0], 100) || !goodNum(val[1], 100)) continue;
       // final status classification
       const unmet = [];
       for (let k = 0; k < R.K; k++) if (!fin.z[k].isZero()) unmet.push(k);
@@ -541,7 +545,7 @@
       <ul class="conv">
         <li>Amaç n parçaya ayrılır: min z<sub>k</sub> = P<sub>k</sub>·(sapma); her goal için ayrı bir <b>Row 0</b>: z<sub>k</sub> − P<sub>k</sub>·(sapma) = 0. Başlangıç BV = {s<sub>i</sub><sup>−</sup>${R.h ? `, s<sub>${R.m + 1}</sub>` : ''}}; basic değişkenler Row 0'lardan yok edilir.</li>
         <li>Entering: karşılanmayan en yüksek öncelikli goal i' → Row 0 (goal i')'de <b>en pozitif</b> katsayılı değişken; ama daha yüksek öncelikli bir Row 0'da <b>negatif</b> katsayısı olan değişken giremez. Hiçbiri giremiyorsa Row 0 (goal i'+1)'e geç.</li>
-        <li>Leaving: ratio test. Pivotta <b>tüm</b> Row 0'lar güncellenir. Tablo değerleri kesirlidir (ör. 20/7).</li>
+        <li>Leaving: ratio test. Pivotta <b>tüm</b> Row 0'lar güncellenir. Tablo değerleri ondalıklı olabilir (ör. 2.25).</li>
       </ul>`;
     return {
       title: 'Goal Programming Simplex (Preemptive)',
@@ -557,7 +561,7 @@
     topic: '3.2.2',
     title: 'Goal Programming Simplex',
     description:
-      'Küçük bir preemptive GP modelini notlardaki <b>goal programming simplex</b> ile çöz: her öncelik için ayrı Row 0, başlangıç BV {s<sub>i</sub><sup>−</sup>, slack} ve Row 0\'ların düzeltilmesi, entering variable kuralı (yüksek öncelikli satırda negatif katsayı → giremez), ratio test, pivot; optimalite gerekçesi ve sonuç. 2–3 pivot, tam kesirler.',
+      'Küçük bir preemptive GP modelini notlardaki <b>goal programming simplex</b> ile çöz: her öncelik için ayrı Row 0, başlangıç BV {s<sub>i</sub><sup>−</sup>, slack} ve Row 0\'ların düzeltilmesi, entering variable kuralı (yüksek öncelikli satırda negatif katsayı → giremez), ratio test, pivot; optimalite gerekçesi ve sonuç. 2–3 pivot, sade ondalıklı sayılar.',
     gpSimplex,
     values,
     genSimplex,
@@ -797,8 +801,11 @@
       if (!unmet.length) continue;
       if (L.steps.filter((s) => s.met).length < 2) continue;
       const pt = L.point;
-      if (!goodFrac(pt[0], 3, 40) || !goodFrac(pt[1], 3, 40)) continue;
-      if (unmet.some((s) => !goodFrac(s.dev, 3, 400))) continue;
+      if (!goodNum(pt[0], 40) || !goodNum(pt[1], 40)) continue;
+      if (unmet.some((s) => !goodNum(s.dev, 400))) continue;
+      // every corner point listed in the explanations (finite vertices of the region before priorities 2…K) is a
+      // ≤ 2-place decimal; goal values at them (integer coefficients) and deviations then are, too
+      if (L.steps.some((s, k) => k > 0 && s.before.some((q) => q[0].lt(BOX) && q[1].lt(BOX) && (!nice(q[0]) || !nice(q[1]))))) continue;
       // last step must matter (point not already fixed before the last priority)
       const prev = L.steps[L.steps.length - 1].before;
       if (prev.length < 2) continue;

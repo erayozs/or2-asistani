@@ -8,13 +8,16 @@
        firstChild: 'up' | 'down',    // LIFO: which new child is solved first (notes: "arbitrary")
        branchRule: 'first' | 'mostfrac', // which fractional variable to branch on
        floorRule: false,             // fathom if floor(z) ≤ LB (valid when obj coefs & vars integer; notes use it in knapsack P1)
-       maxNodes: 80
+       maxNodes: 80,
+       accept: null                  // optional (lp) => bool, called after every LP solve; false -> stop at once
+                                     // (returns aborted = rejected = true). Generators use it to reject instances early
+                                     // (e.g. an LP value that is not a short decimal) without finishing the whole tree.
      }
 
    Child numbering follows the notes: general integer -> (≥ ceil) child is created first (Subp.2: x1≥4, Subp.3: x1≤3);
    binary -> x=0 child first (P1: x2=0, P2: x2=1).
 
-   Returns { nodes, events, best, ambiguous, aborted, nSolved }
+   Returns { nodes, events, best, ambiguous, aborted, rejected, nSolved }
    node = { id, parent, depth, branch:{v,op,val}|null, lo, hi, lp, t, status, children, fracVars, branchVar,
             isInteger, lbAt, prunedLater, best }
    status ∈ 'branched' | 'active' | 'infeasible' | 'candidate' | 'superseded' | 'bound' | 'unsolved'
@@ -32,7 +35,7 @@
   const F = OR.F;
 
   function run(P, opts) {
-    opts = Object.assign({ order: 'lifo', firstChild: 'up', branchRule: 'first', floorRule: false, maxNodes: 80 }, opts || {});
+    opts = Object.assign({ order: 'lifo', firstChild: 'up', branchRule: 'first', floorRule: false, maxNodes: 80, accept: null }, opts || {});
     const n = P.c.length;
     const lo0 = (P.lo || P.c.map(() => 0)).map(F);
     const hi0 = (P.hi || P.c.map(() => null)).map((h) => (h == null ? null : F(h)));
@@ -45,6 +48,7 @@
     let bestId = null;
     let ambiguous = false;
     let aborted = false;
+    let rejected = false;
 
     const node = (id) => nodes[id - 1];
     const mk = (parent, branch, lo, hi) => {
@@ -68,6 +72,7 @@
       nd.t = ++t;
       nd.lp = OR.lp.solve({ c: P.c, A: P.A, b: P.b, sense: P.sense, lo: nd.lo, hi: nd.hi });
       if (nd.lp.status === 'optimal' && nd.lp.alternative) ambiguous = true;
+      if (opts.accept && !opts.accept(nd.lp)) rejected = aborted = true;
       events.push({ type: 'solve', id: nd.id, t: nd.t });
     };
     const cut = (z) => LB !== null && (opts.floorRule ? z.floor().le(LB) : z.le(LB));
@@ -150,7 +155,9 @@
     const root = mk(null, null, lo0, hi0);
     solve(root);
 
-    if (opts.order === 'lifo') {
+    if (rejected) {
+      // early exit (instance rejected by opts.accept)
+    } else if (opts.order === 'lifo') {
       const stack = [];
       const process = (nd) => {
         if (classify(nd) === 'branch') {
@@ -167,6 +174,7 @@
         const nd = stack.pop();
         events.push({ type: 'select', id: nd.id, rule: 'lifo', pool });
         solve(nd);
+        if (rejected) break;
         process(nd);
       }
     } else {
@@ -180,6 +188,7 @@
         events.push({ type: 'select', id: nd.id, rule: 'jump', pool });
         const { created } = branch(nd);
         created.forEach(solve);
+        if (rejected) break;
         created.forEach((ch) => { if (classify(ch) === 'branch') active.push(ch); });
         for (const a of active.slice()) {
           if (cut(a.lp.z)) {
@@ -202,6 +211,7 @@
       best: bestId ? { id: bestId, x: node(bestId).lp.x, z: node(bestId).lp.z } : null,
       ambiguous,
       aborted,
+      rejected,
       nSolved: t,
     };
   }
@@ -281,10 +291,18 @@
     return out;
   }
 
+  // true if every value of the LP result (z and all x) is "nice" for hand work: a decimal with at most p places
+  // (p = 2: 14/5 = 2.8 ok, 11/7 not). Infeasible LPs are trivially nice. Used by the generators (opts.accept) so that every
+  // LP value in a random instance can be computed and written exactly.
+  function niceLP(lp, p = 2) {
+    if (!lp || lp.status !== 'optimal') return true;
+    return lp.z.isNice(p) && lp.x.every((v) => v.isNice(p));
+  }
+
   // index of the first event matching pred (or -1)
   function evIndex(trace, pred) {
     return trace.events.findIndex(pred);
   }
 
-  OR.bnb = { run, branchLabel, branchText, treeAt, evIndex };
+  OR.bnb = { run, branchLabel, branchText, treeAt, evIndex, niceLP };
 })();

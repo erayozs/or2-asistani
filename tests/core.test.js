@@ -1,7 +1,7 @@
 const load = require('./load');
 const OR = load(['js/core/ns.js','js/core/rng.js','js/core/frac.js','js/core/lp.js','js/core/bnb.js']);
 const show = tr => tr.nodes.map(n => `#${n.id} t=${n.t} ${n.branch?OR.bnb.branchText(n.branch):'root'} | ${n.lp? (n.lp.status==='optimal'? 'z='+n.lp.z+' x=['+n.lp.x.join(', ')+']':'INF') : '-'} | ${n.status}${n.best?' ★':''}`).join('\n');
-let fails = 0; const eq=(a,b,m)=>{ if(String(a)!==String(b)){ fails++; console.log('FAIL',m,'got',String(a),'want',String(b)); } };
+let fails = 0; const ex=(v)=>v instanceof OR.Frac?v.exact():String(v); const eq=(a,b,m)=>{ if(ex(a)!==String(b)){ fails++; console.log('FAIL',m,'got',ex(a),'want',String(b)); } };
 
 // Example 5 Pure IP: max 8x1+5x2; x1+x2<=6; 9x1+5x2<=45 -> z=40 (5,0); LR 165/4
 let P = { c:[8,5], A:[[1,1],[9,5]], b:[6,45], intVars:[0,1] };

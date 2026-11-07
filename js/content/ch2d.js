@@ -60,7 +60,7 @@
 <ol>
   <li>IP'nin LR'si için <b>optimal tabloyu</b> bul.</li>
   <li>Optimal çözümde tüm değişkenler integer ise IP optimal bulundu. Değilse devam.</li>
-  <li>Optimal tabloda RHS'inin <b>kesirli kısmı ½'ye en yakın</b> olan kısıtı seç.</li>
+  <li>Optimal tabloda RHS'inin <b>kesirli kısmı 0.5'e en yakın</b> olan kısıtı seç.</li>
   <li>Bu kısıtta tüm <b>integer parçaları sola</b> (aşağı yuvarlayarak, round down), tüm <b>kesirli parçaları sağa</b> al.</li>
   <li>Cut'ı üret: <b>"değiştirilmiş kısıtın sağ tarafı" ≤ 0</b>.</li>
   <li>Cut ek kısıt olarak eklenmiş LR'yi <b>dual simplex</b> ile çöz.</li>
@@ -68,7 +68,7 @@
   <li>Değilse adım 3'ten devam.</li>
 </ol>
 <div class="box"><b>Kesirli kısım:</b> a = ⌊a⌋ + f, 0 ≤ f &lt; 1, yani f = a − ⌊a⌋. Negatif sayılarda dikkat:
-⌊−1.25⌋ = −2 ⇒ f(−1.25) = 0.75; ⌊−7/4⌋ = −2 ⇒ f(−7/4) = 1/4; ⌊−0.6⌋ = −1 ⇒ f(−0.6) = 0.4.<br>
+⌊−1.25⌋ = −2 ⇒ f(−1.25) = 0.75; ⌊−1.75⌋ = −2 ⇒ f(−1.75) = 0.25; ⌊−0.6⌋ = −1 ⇒ f(−0.6) = 0.4.<br>
 Satır x<sub>B</sub> + Σ a<sub>j</sub>N<sub>j</sub> = b için cut: <b>f<sub>0</sub> − Σ f<sub>j</sub> N<sub>j</sub> ≤ 0</b> (N<sub>j</sub>: nonbasic değişkenler, f<sub>0</sub> = f(b)).</div>
 
 <h3>Dual simplex (hatırlatma)</h3>
@@ -89,7 +89,7 @@ ${tab([x(1), x(2), s(1), s(2), 'RHS'], [
   [x(2), '0', '1', '2.25', '−0.25', '2.25'],
   [x(1), '1', '0', '−1.25', '0.25', '3.75'],
 ], [null, null, ['', '', '', '', 'hl']])}
-<p>RHS kesirleri 0.25 ve 0.75; ikisi de ½'ye 0.25 uzaklıkta (eşitlik) ⇒ notlar <b>keyfi olarak ikinci kısıtı</b> seçer:</p>
+<p>RHS kesirleri 0.25 ve 0.75; ikisi de 0.5'e 0.25 uzaklıkta (eşitlik) ⇒ notlar <b>keyfi olarak ikinci kısıtı</b> seçer:</p>
 <div class="model">x<sub>1</sub> − 1.25 s<sub>1</sub> + 0.25 s<sub>2</sub> = 3.75
 x<sub>1</sub> − 2 s<sub>1</sub> + 0 s<sub>2</sub> − 3 = 0.75 − 0.75 s<sub>1</sub> − 0.25 s<sub>2</sub>     (−1.25 = −2 + 0.75; 0.25 = 0 + 0.25; 3.75 = 3 + 0.75)
 Cut:  0.75 − 0.75 s<sub>1</sub> − 0.25 s<sub>2</sub> ≤ 0</div>
@@ -101,12 +101,12 @@ ${tab([x(1), x(2), s(1), s(2), s(3), 'RHS'], [
   [x(1), '1', '0', '−1.25', '0.25', '0', '3.75'],
   [s(3), '0', '0', '−0.75', '−0.25', '1', '−0.75'],
 ], [null, null, null, ['', '', 'sel', '', '', 'm']])}
-<p>Dual simplex: tek negatif RHS s<sub>3</sub> satırında ⇒ s<sub>3</sub> çıkar. Oranlar: s<sub>1</sub>: |1.25 / −0.75| = 5/3, s<sub>2</sub>: |0.75 / −0.25| = 3 ⇒ <b>s<sub>1</sub> girer</b>. Pivot sonrası:</p>
+<p>Dual simplex: tek negatif RHS s<sub>3</sub> satırında ⇒ s<sub>3</sub> çıkar. Oranlar: s<sub>1</sub>: |1.25 / −0.75| ≈ 1.67, s<sub>2</sub>: |0.75 / −0.25| = 3 ⇒ <b>s<sub>1</sub> girer</b>. Pivot sonrası:</p>
 ${tab([x(1), x(2), s(1), s(2), s(3), 'RHS'], [
-  ['z', '0', '0', '0', '1/3', '5/3', '40'],
+  ['z', '0', '0', '0', '0.33', '1.67', '40'],
   [x(2), '0', '1', '0', '−1', '3', '0'],
-  [x(1), '1', '0', '0', '2/3', '−5/3', '5'],
-  [s(1), '0', '0', '1', '1/3', '−4/3', '1'],
+  [x(1), '1', '0', '0', '0.67', '−1.67', '5'],
+  [s(1), '0', '0', '1', '0.33', '−1.33', '1'],
 ])}
 <p>Tüm değişkenler integer ⇒ IP optimal: <b>z = 40, x<sub>1</sub> = 5, x<sub>2</sub> = 0</b> (LR'de z = 41.25 idi). <i>(Pivot sonrası tablonun tamamı notlarda yok; yalnızca sonuç verilir, tablo bizim hesabımızdır.)</i></p>
 <p class="muted">(notlarda yok) Cut'ı x cinsinden yazmak için s<sub>1</sub> = 6 − x<sub>1</sub> − x<sub>2</sub>, s<sub>2</sub> = 45 − 9x<sub>1</sub> − 5x<sub>2</sub> yerine konursa: 0.75 − 0.75(6 − x<sub>1</sub> − x<sub>2</sub>) − 0.25(45 − 9x<sub>1</sub> − 5x<sub>2</sub>) ≤ 0 ⇔ <b>3x<sub>1</sub> + 2x<sub>2</sub> ≤ 15</b>. LR optimumu (3.75, 2.25) için 15.75 &gt; 15 (kesildi), (5, 0) için 15 ≤ 15.</p>
@@ -121,7 +121,7 @@ ${tab([x(1), x(2), e(1), e(2), 'RHS'], [
   [x(1), '1', '0', '−0.4', '0.2', '0.8'],
   [x(2), '0', '1', '0.2', '−0.6', '1.6'],
 ], [null, null, ['', '', '', '', 'hl']])}
-<p>Kesirler 0.8 (½'ye uzaklık 0.3) ve 0.6 (uzaklık 0.1) ⇒ <b>ikinci kısıt</b>:</p>
+<p>Kesirler 0.8 (0.5'e uzaklık 0.3) ve 0.6 (uzaklık 0.1) ⇒ <b>ikinci kısıt</b>:</p>
 <div class="model">x<sub>2</sub> + 0.2 e<sub>1</sub> − 0.6 e<sub>2</sub> = 1.6
 x<sub>2</sub> − e<sub>2</sub> − 1 = 0.6 − 0.2 e<sub>1</sub> − 0.4 e<sub>2</sub>      (⌊0.2⌋ = 0, ⌊−0.6⌋ = −1 ⇒ f = 0.4, ⌊1.6⌋ = 1)
 Cut:  0.6 − 0.2 e<sub>1</sub> − 0.4 e<sub>2</sub> ≤ 0      → tabloya: −0.2 e<sub>1</sub> − 0.4 e<sub>2</sub> + s<sub>3</sub> = −0.6</div>
@@ -129,7 +129,7 @@ Cut:  0.6 − 0.2 e<sub>1</sub> − 0.4 e<sub>2</sub> ≤ 0      → tabloya: �
 
 <div class="warnbox"><b>Sınavda dikkat:</b>
 <ul>
-  <li>Kaynak satır: RHS'in <b>kesirli kısmı ½'ye en yakın</b> olan (en büyük kesir değil!). Basic değişkeni integer olan satır aday değildir.</li>
+  <li>Kaynak satır: RHS'in <b>kesirli kısmı 0.5'e en yakın</b> olan (en büyük kesir değil!). Basic değişkeni integer olan satır aday değildir.</li>
   <li>Negatif katsayıların kesri: f(−1.25) = 0.75, <b>0.25 değil</b>. Her zaman 0 ≤ f &lt; 1.</li>
   <li>Cut yönü: f<sub>0</sub> − Σ f<sub>j</sub>N<sub>j</sub> <b>≤ 0</b>. Tabloya eklerken −Σ f<sub>j</sub>N<sub>j</sub> + s<sub>yeni</sub> = −f<sub>0</sub> (RHS negatif ⇒ dual simplex).</li>
   <li>Dual simplex: <b>önce çıkan</b> (en negatif RHS), sonra giren (pivot satırında negatif katsayılılar arasında en küçük |R0/katsayı|).</li>
@@ -180,15 +180,15 @@ Cut:  0.6 − 0.2 e<sub>1</sub> − 0.4 e<sub>2</sub> ≤ 0      → tabloya: �
       q: 'Gomory algoritmasının 3. adımında optimal tablodaki satırların RHS\'leri <b>2.2, 3.6, 1.9</b> (her satırın basic değişkeni kesirli). Hangi satır seçilir?',
       options: ['RHS = 3.6 olan satır', 'RHS = 1.9 olan satır', 'RHS = 2.2 olan satır', 'Herhangi biri; kural yalnızca RHS\'in kesirli olmasını ister'],
       answer: 0,
-      hint: 'Kesirli kısımlar 0.2, 0.6, 0.9; ½\'ye uzaklıklarına bakın.',
-      explain: 'Kesirler 0.2, 0.6, 0.9; ½\'ye uzaklıklar 0.3, 0.1, 0.4. En yakın: 0.6 ⇒ RHS = 3.6 satırı. Kural "RHS\'in kesirli kısmı ½\'ye en yakın" — en büyük RHS ya da en büyük kesir (0.9) değil.',
+      hint: 'Kesirli kısımlar 0.2, 0.6, 0.9; 0.5\'e uzaklıklarına bakın.',
+      explain: 'Kesirler 0.2, 0.6, 0.9; 0.5\'e uzaklıklar 0.3, 0.1, 0.4. En yakın: 0.6 ⇒ RHS = 3.6 satırı. Kural "RHS\'in kesirli kısmı 0.5\'e en yakın" — en büyük RHS ya da en büyük kesir (0.9) değil.',
     },
     {
-      q: 'f(a) = a − ⌊a⌋ ile <b>f(−7/4)</b> kaçtır?',
-      options: ['1/4', '3/4', '−3/4', '7/4'],
+      q: 'f(a) = a − ⌊a⌋ ile <b>f(−1.75)</b> kaçtır?',
+      options: ['0.25', '0.75', '−0.75', '1.75'],
       answer: 0,
-      hint: '⌊−7/4⌋ = ⌊−1.75⌋ = ?',
-      explain: '⌊−1.75⌋ = −2 (aşağı yuvarlama, sıfıra doğru değil) ⇒ f = −7/4 − (−2) = 1/4. 3/4, |−7/4|\'ün kesri olurdu; negatif sayılarda bu yanlıştır. Kesir her zaman 0 ≤ f < 1.',
+      hint: '⌊−1.75⌋ = ?',
+      explain: '⌊−1.75⌋ = −2 (aşağı yuvarlama, sıfıra doğru değil) ⇒ f = −1.75 − (−2) = 0.25. 0.75, |−1.75|\'ün kesri olurdu; negatif sayılarda bu yanlıştır. Kesir her zaman 0 ≤ f < 1.',
     },
     {
       q: 'Telfa optimal tablosundaki satır <b>x<sub>1</sub> − 1.25 s<sub>1</sub> + 0.25 s<sub>2</sub> = 3.75</b>. Integer parçalar sola alınınca hangi eşitlik elde edilir?',
@@ -213,16 +213,16 @@ Cut:  0.6 − 0.2 e<sub>1</sub> − 0.4 e<sub>2</sub> ≤ 0      → tabloya: �
       explain: 'f(0.2) = 0.2, f(−0.6) = −0.6 − (−1) = 0.4, f(1.6) = 0.6. Cut = "değiştirilmiş kısıtın sağ tarafı ≤ 0": 0.6 − 0.2e<sub>1</sub> − 0.4e<sub>2</sub> ≤ 0 (notlardaki cut). −0.6\'nın kesri 0.6 değil 0.4\'tür; yön ≥ değil ≤.',
     },
     {
-      q: 'Satır <b>x<sub>1</sub> − 7/4 s<sub>1</sub> + 1/2 s<sub>2</sub> = 13/4</b> kaynak satır olarak seçildi. Gomory cut nedir?',
+      q: 'Satır <b>x<sub>1</sub> − 1.75 s<sub>1</sub> + 0.50 s<sub>2</sub> = 3.25</b> kaynak satır olarak seçildi. Gomory cut nedir?',
       options: [
-        '1/4 − 1/4 s<sub>1</sub> − 1/2 s<sub>2</sub> ≤ 0',
-        '1/4 − 3/4 s<sub>1</sub> − 1/2 s<sub>2</sub> ≤ 0',
-        '3/4 − 1/4 s<sub>1</sub> − 1/2 s<sub>2</sub> ≤ 0',
-        '1/4 + 7/4 s<sub>1</sub> − 1/2 s<sub>2</sub> ≤ 0',
+        '0.25 − 0.25 s<sub>1</sub> − 0.50 s<sub>2</sub> ≤ 0',
+        '0.25 − 0.75 s<sub>1</sub> − 0.50 s<sub>2</sub> ≤ 0',
+        '0.75 − 0.25 s<sub>1</sub> − 0.50 s<sub>2</sub> ≤ 0',
+        '0.25 + 1.75 s<sub>1</sub> − 0.50 s<sub>2</sub> ≤ 0',
       ],
       answer: 0,
-      hint: '⌊−7/4⌋ = −2, ⌊13/4⌋ = 3.',
-      explain: 'f(−7/4) = 1/4, f(1/2) = 1/2, f(13/4) = 13/4 − 3 = 1/4 ⇒ 1/4 − 1/4 s<sub>1</sub> − 1/2 s<sub>2</sub> ≤ 0. 3/4 katsayısı |−7/4|\'ün kesri alınarak yapılan klasik hatadır.',
+      hint: '⌊−1.75⌋ = −2, ⌊3.25⌋ = 3.',
+      explain: 'f(−1.75) = 0.25, f(0.50) = 0.50, f(3.25) = 3.25 − 3 = 0.25 ⇒ 0.25 − 0.25 s<sub>1</sub> − 0.50 s<sub>2</sub> ≤ 0. 0.75 katsayısı |−1.75|\'ün kesri alınarak yapılan klasik hatadır.',
     },
     {
       q: 'Gomory cut f<sub>0</sub> − Σ f<sub>j</sub> N<sub>j</sub> ≤ 0 neden <b>mevcut LR optimumunu</b> keser?',
@@ -238,13 +238,13 @@ Cut:  0.6 − 0.2 e<sub>1</sub> − 0.4 e<sub>2</sub> ≤ 0      → tabloya: �
     {
       q: 'Telfa\'da cut eklenmiş tabloda s<sub>3</sub> satırı: −0.75 s<sub>1</sub> − 0.25 s<sub>2</sub> + s<sub>3</sub> = −0.75; R0: s<sub>1</sub> katsayısı 1.25, s<sub>2</sub> katsayısı 0.75. Dual simplex ratio test sonucu nedir?',
       options: [
-        'Oranlar 5/3 ve 3 ⇒ s<sub>1</sub> girer, s<sub>3</sub> çıkar',
-        'Oranlar 5/3 ve 3 ⇒ s<sub>2</sub> girer, s<sub>3</sub> çıkar',
-        'Oranlar 3/5 ve 1/3 ⇒ s<sub>2</sub> girer, s<sub>3</sub> çıkar',
+        'Oranlar 1.67 ve 3 ⇒ s<sub>1</sub> girer, s<sub>3</sub> çıkar',
+        'Oranlar 1.67 ve 3 ⇒ s<sub>2</sub> girer, s<sub>3</sub> çıkar',
+        'Oranlar 0.60 ve 0.33 ⇒ s<sub>2</sub> girer, s<sub>3</sub> çıkar',
         'Oranlar 1 ve 3 ⇒ s<sub>1</sub> girer, x<sub>1</sub> çıkar',
       ],
       answer: 0,
-      explain: 'En negatif RHS s<sub>3</sub> satırı ⇒ s<sub>3</sub> çıkar. Negatif katsayılar için |R0 / satır|: s<sub>1</sub>: 1.25/0.75 = 5/3, s<sub>2</sub>: 0.75/0.25 = 3. En küçük 5/3 ⇒ s<sub>1</sub> girer (notlar: "s1 should enter the basis instead of s3"). Oranı ters almak (satır / R0) yanlış değişkeni seçtirir.',
+      explain: 'En negatif RHS s<sub>3</sub> satırı ⇒ s<sub>3</sub> çıkar. Negatif katsayılar için |R0 / satır|: s<sub>1</sub>: 1.25 / 0.75 ≈ 1.67, s<sub>2</sub>: 0.75 / 0.25 = 3. En küçük 1.67 ⇒ s<sub>1</sub> girer (notlar: "s1 should enter the basis instead of s3"). Oranı ters almak (satır / R0) yanlış değişkeni seçtirir.',
     },
     {
       q: 'Dual simplex\'te <b>basis\'ten çıkan</b> değişken nasıl seçilir?',
@@ -266,7 +266,7 @@ Cut:  0.6 − 0.2 e<sub>1</sub> − 0.4 e<sub>2</sub> ≤ 0      → tabloya: �
     {
       q: 'Gomory cut eklenip dual simplex uygulandıktan sonra çözüm hâlâ kesirli. Notlara göre ne yapılır?',
       options: [
-        'Yeni optimal tablodan (cut satırları dahil) yine ½ kuralıyla bir satır seçip yeni cut üretilir',
+        'Yeni optimal tablodan (cut satırları dahil) yine 0.5 kuralıyla bir satır seçip yeni cut üretilir',
         'Kesirli değişken en yakın integer\'a yuvarlanır ve durulur',
         'Kesirli değişken üzerinde Branch & Bound\'a geçilmek zorunludur',
         'Cut yanlış türetilmiştir; LR baştan çözülür',
@@ -515,13 +515,13 @@ Cut:  0.6 − 0.2 e<sub>1</sub> − 0.4 e<sub>2</sub> ≤ 0      → tabloya: �
 </ul>
 <table>
   <tr><th>Gomory adımı</th><th>Kural</th></tr>
-  <tr><td>Kaynak satır</td><td>RHS'in kesirli kısmı <b>½'ye en yakın</b> satır</td></tr>
-  <tr><td>Ayırma</td><td>a = ⌊a⌋ + f, f = a − ⌊a⌋ ∈ [0, 1). f(−1.25) = 0.75, f(−7/4) = 1/4, f(−0.6) = 0.4</td></tr>
+  <tr><td>Kaynak satır</td><td>RHS'in kesirli kısmı <b>0.5'e en yakın</b> satır</td></tr>
+  <tr><td>Ayırma</td><td>a = ⌊a⌋ + f, f = a − ⌊a⌋ ∈ [0, 1). f(−1.25) = 0.75, f(−1.75) = 0.25, f(−0.6) = 0.4</td></tr>
   <tr><td>Cut</td><td><b>f<sub>0</sub> − Σ f<sub>j</sub> N<sub>j</sub> ≤ 0</b> → tabloya −Σ f<sub>j</sub>N<sub>j</sub> + s<sub>yeni</sub> = −f<sub>0</sub></td></tr>
   <tr><td>Dual simplex</td><td>En negatif RHS'in BV'si çıkar; pivot satırında negatif katsayılılar için |R0 / katsayı| en küçük olan girer</td></tr>
   <tr><td>Durma</td><td>Tüm değişkenler integer ⇒ IP optimal; değilse yeni tablodan yeni cut</td></tr>
 </table>
-<div class="tip">Telfa: max 8x<sub>1</sub> + 5x<sub>2</sub>; LR z = 41.25 (x = 3.75, 2.25). x<sub>1</sub> − 1.25s<sub>1</sub> + 0.25s<sub>2</sub> = 3.75 ⇒ cut 0.75 − 0.75s<sub>1</sub> − 0.25s<sub>2</sub> ≤ 0 (x cinsinden 3x<sub>1</sub> + 2x<sub>2</sub> ≤ 15); oranlar 5/3, 3 ⇒ s<sub>1</sub> girer ⇒ z = 40, x = (5, 0). Example 15 (min): cut 0.6 − 0.2e<sub>1</sub> − 0.4e<sub>2</sub> ≤ 0; oranlar 4, 9 ⇒ e<sub>1</sub> girer ⇒ z = 20, x = (2, 1).</div>
+<div class="tip">Telfa: max 8x<sub>1</sub> + 5x<sub>2</sub>; LR z = 41.25 (x = 3.75, 2.25). x<sub>1</sub> − 1.25s<sub>1</sub> + 0.25s<sub>2</sub> = 3.75 ⇒ cut 0.75 − 0.75s<sub>1</sub> − 0.25s<sub>2</sub> ≤ 0 (x cinsinden 3x<sub>1</sub> + 2x<sub>2</sub> ≤ 15); oranlar 1.67, 3 ⇒ s<sub>1</sub> girer ⇒ z = 40, x = (5, 0). Example 15 (min): cut 0.6 − 0.2e<sub>1</sub> − 0.4e<sub>2</sub> ≤ 0; oranlar 4, 9 ⇒ e<sub>1</sub> girer ⇒ z = 20, x = (2, 1).</div>
 <ul>
   <li><b>Branch &amp; Cut</b>: B&amp;B + valid inequality; <b>dallanmadan önce</b> relaxation'ı cut'larla güçlendir. Cut: tüm IP-feasible çözümleri sağlar, son LR optimumunu keser.</li>
   <li><b>Branch &amp; Price</b>: çok sayıda değişkenli IP; sütunlar LR dışında, <b>pricing problem</b> kârlı reduced cost'lu sütun arar → ekle, yeniden çöz; yoksa LP optimal; integer değilse dallan; column generation <b>her düğümde</b>.</li>

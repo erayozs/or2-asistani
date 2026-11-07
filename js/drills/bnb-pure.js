@@ -1,7 +1,7 @@
 /* 2.5 · B&B for a pure IP with 2 variables (like Winston 9.3 / notes Example 5).
    Reference implementation of a drill:
      - generate(rng, opts) must be deterministic for a given rng seed
-     - retry random instances until all quality checks pass (unique LP optima, sensible tree size, small denominators)
+     - retry random instances until all quality checks pass (unique LP optima, sensible tree size, every LP value a ≤ 2-place decimal)
      - build steps via OR.bnbSteps.build */
 (function () {
   const OR = window.OR;
@@ -30,14 +30,21 @@
     return count === 1;
   }
 
-  // Shared 2-variable instance generator (also used by the mixed-IP drill).
+  // Shared 2-variable instance generator (also used by the mixed-IP and tree-reading drills).
+  // Every LP value at every node (x and z) must be a decimal with at most 2 places (OR.bnb.niceLP), so the student never
+  // has to divide into a repeating decimal. A node's LP optimum is the intersection of two of: the constraint lines,
+  // the axes and the branching lines x_i = k, so x_j = (b_r − a_ri·k) / a_rj or (·) / det(A): coefficients are drawn
+  // mostly from divisors of 100 (1, 2, 4, 5, 10) to make that likely; opts.accept rejects the rest early.
   // Returns {P, trace} or null.
+  const A1 = [1, 1, 2, 2, 3, 4, 4, 5]; // "capacity" style constraint
+  const A2s = [4, 5, 5, 6, 8, 10];     // steeper constraint: big coefficient
+  const A2f = [2, 2, 3, 4, 4, 5, 5];   //                     small coefficient
   function gen2(rng, opts, intVars, check) {
-    for (let tries = 0; tries < 600; tries++) {
+    for (let tries = 0; tries < 3000; tries++) {
       const c = [rng.int(2, 9), rng.int(2, 9)];
       // constraint 1: "capacity" style, constraint 2: steeper
-      const a1 = [rng.int(1, 4), rng.int(1, 4)];
-      const a2 = [rng.int(3, 9), rng.int(2, 7)];
+      const a1 = [rng.pick(A1), rng.pick(A1)];
+      const a2 = [rng.pick(A2s), rng.pick(A2f)];
       if (rng.chance(0.5)) a2.reverse();
       const b1 = rng.int(4, 9) * Math.max(1, Math.min(a1[0], a1[1]));
       const b2 = rng.int(15, 60);
@@ -46,15 +53,19 @@
       const ints = [b1 / a1[0], b1 / a1[1], b2 / a2[0], b2 / a2[1]];
       if (Math.max(...ints) > 11 || Math.min(...ints) < 2) continue;
       const P = { c, A, b, intVars };
-      const root = OR.lp.solve(P);
-      if (root.status !== 'optimal' || root.alternative) continue;
-      const x = root.x;
-      if (intVars.every((i) => x[i].isInt())) continue;
-      if (x.some((v) => v.isZero())) continue; // want an interior "corner" optimum
-      if (x.some((v) => v.d > 12n)) continue;
-      const trace = OR.bnb.run(P, { order: opts.order, firstChild: opts.firstChild });
+      let first = true;
+      const accept = (lp) => {
+        if (lp.status === 'optimal' && lp.alternative) return false; // ambiguous trace: rejected anyway
+        if (first) {
+          first = false;
+          if (lp.status !== 'optimal') return false;
+          if (intVars.every((i) => lp.x[i].isInt())) return false;
+          if (lp.x.some((v) => v.isZero())) return false; // want an interior "corner" optimum
+        }
+        return OR.bnb.niceLP(lp, 2);
+      };
+      const trace = OR.bnb.run(P, { order: opts.order, firstChild: opts.firstChild, accept });
       if (trace.ambiguous || trace.aborted || !trace.best) continue;
-      if (trace.nodes.some((nd) => nd.lp && nd.lp.status === 'optimal' && (nd.lp.x.some((v) => v.d > 20n) || nd.lp.z.d > 40n))) continue;
       if (!check(trace, P)) continue;
       if (!uniqueIntOpt(P, intVars, trace.best.z)) continue;
       return { P, trace };
@@ -128,6 +139,7 @@
       const res = gen2(rng, opts, [0, 1], (tr) => {
         const solved = tr.nSolved;
         const kinds = new Set(tr.events.map((e) => e.type));
+        if (solved === 5 && rng.chance(0.3)) return false; // 5-LP trees are the most common: keep the size mix varied
         return solved >= 5 && solved <= 9 && (kinds.has('bound') || kinds.has('infeasible')) && tr.best.z.lt(tr.nodes[0].lp.z.floor().add(1));
       });
       if (!res) throw new Error('uygun problem bulunamadı');
@@ -141,7 +153,7 @@
         statement: `<p>Aşağıdaki IP'yi Branch &amp; Bound ile çöz:</p>
           ${OR.bnbSteps.modelHtml(P, { tail: 'x<sub>1</sub>, x<sub>2</sub> ≥ 0 and integer' })}
           <p><b>Kurallar:</b></p>${conventions(opts)}
-          <p class="muted">Sayıları kesir (15/4) veya ondalık (3.75) olarak girebilirsin.</p>`,
+          <p class="muted">Sayıları ondalık olarak gir (ör. 3.75).</p>`,
         viz: [{ type: 'tree', caption: 'B&B ağacı', nodes: [] }, plotFor(P)(trace.nodes[0], false)],
         steps,
         solution: `<b>Optimal:</b> z* = ${trace.best.z.show()}, x<sub>1</sub> = ${trace.best.x[0]}, x<sub>2</sub> = ${trace.best.x[1]} · ${trace.nSolved} LP çözüldü.`,

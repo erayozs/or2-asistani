@@ -58,7 +58,7 @@ s.t.  g<sub>i</sub>(x<sub>1</sub>, …, x<sub>n</sub>)  (≤, =, veya ≥)  b<su
 <p>LP'deki gibi iki karar değişkenli NLP grafikle çözülebilir: (1) feasible bölgeyi çiz, (2) amaç fonksiyonunun <b>isocontour</b>'larını çiz, (3) iyileşme yönünde isocontour'u kaydır, bölgeyi <b>son</b> (max için en uzak, min için en yakın) kez değdiği noktayı oku. Notlar uyarır: amaç fonksiyonu karmaşıksa her NLP bu şekilde analiz edilemeyebilir.</p>
 
 <h3>Example 4.1</h3>
-<div class="model">min  [(x − 14)² + (y − 15)²]<sup>1/2</sup>
+<div class="model">min  [(x − 14)² + (y − 15)²]<sup>0.5</sup>
 s.t. (x − 8)² + (y − 9)² ≤ 49
      x ≥ 2,  x ≤ 13,  x + y ≤ 24</div>
 <ol>
@@ -72,7 +72,7 @@ ${svgEx('a', [14, 15], [11.5, 12.5], 3.5355, '(14,15)', '(11.5, 12.5)')}
 <p>Notların yorumu: <b>optimal çözüm bir corner point değildir</b>; isocontour'un feasible bölgeye ilk değdiği yerdedir (sınır doğrusunun ortasında).</p>
 
 <h3>Example 4.2</h3>
-<div class="model">min  [(x − 8)² + (y − 8)²]<sup>1/2</sup>
+<div class="model">min  [(x − 8)² + (y − 8)²]<sup>0.5</sup>
 s.t. aynı kısıtlar: (x − 8)² + (y − 9)² ≤ 49,  2 ≤ x ≤ 13,  x + y ≤ 24</div>
 <ol>
   <li>Amaç: bölgenin <b>(8, 8)</b> noktasına uzaklığı. Eğer (8, 8) feasible ise z = 0 ve o noktadan iyisi olamaz (uzaklık ≥ 0).</li>
@@ -108,7 +108,7 @@ ${svgEx('b', [8, 8], [8, 8], 0, '', '(8, 8) = optimum')}
       explain: `Notlarda "An LP is a special case of nonlinear programming!" denir. NLP'de hem amaç fonksiyonuna hem kısıtlara doğrusal olmayan terimler girebilir ("An NLP is permitted to have non-linear objective and/or constraints"); tüm fonksiyonlar doğrusal olunca LP elde edilir.`,
     },
     {
-      q: `Example 4.1: <code>min [(x−14)² + (y−15)²]<sup>1/2</sup></code> s.t. (x−8)² + (y−9)² ≤ 49, 2 ≤ x ≤ 13, x + y ≤ 24. Optimal çözüm hangisidir?`,
+      q: `Example 4.1: <code>min [(x−14)² + (y−15)²]<sup>0.5</sup></code> s.t. (x−8)² + (y−9)² ≤ 49, 2 ≤ x ≤ 13, x + y ≤ 24. Optimal çözüm hangisidir?`,
       options: [`(11.5, 12.5)`, `(13, 11)`, `(14, 15)`, `(8, 9)`],
       answer: 0,
       hint: `(14, 15) feasible mi? 14 + 15 = 29 ile 24'ü karşılaştırın.`,
@@ -154,7 +154,7 @@ ${svgEx('b', [8, 8], [8, 8], 0, '', '(8, 8) = optimum')}
       explain: `Notlar: "A, B, and C are all local maxima, but C is the unique optimal solution (global maximum) to NLP". Local max, yakınındaki feasible noktalardan daha kötü olmayan noktadır; global max ise tüm feasible bölgede en iyi olandır.`,
     },
     {
-      q: `Ex 4.1'in amaç fonksiyonu <code>[(x−14)² + (y−15)²]<sup>1/2</sup></code> için <b>isocontour</b>'lar (eş-değer eğrileri) neye benzer?`,
+      q: `Ex 4.1'in amaç fonksiyonu <code>[(x−14)² + (y−15)²]<sup>0.5</sup></code> için <b>isocontour</b>'lar (eş-değer eğrileri) neye benzer?`,
       options: [
         `(14, 15) merkezli eş merkezli çemberler`,
         `Eğimi −1 olan paralel doğrular`,
@@ -182,10 +182,10 @@ ${svgEx('b', [8, 8], [8, 8], 0, '', '(8, 8) = optimum')}
 <p>Düzlemde istenen yere kurulabilecek tek bir depo. A, B, C, D noktaları (8, 2), (3, 10), (8, 15), (14, 13); günlük talepler 19, 7, 2, 5. Maliyet <b>uzaklıkla orantılı</b>. Depo nereye kurulmalı?</p>
 <ol>
   <li>Karar değişkenleri: (x, y) = deponun koordinatları.</li>
-  <li>Uzaklıklar (Euclidean): d(P, A) = [(x − 8)² + (y − 2)²]<sup>1/2</sup>, d(P, B) = [(x − 3)² + (y − 10)²]<sup>1/2</sup>, d(P, C) = [(x − 8)² + (y − 15)²]<sup>1/2</sup>, d(P, D) = [(x − 14)² + (y − 13)²]<sup>1/2</sup>.</li>
+  <li>Uzaklıklar (Euclidean): d(P, A) = [(x − 8)² + (y − 2)²]<sup>0.5</sup>, d(P, B) = [(x − 3)² + (y − 10)²]<sup>0.5</sup>, d(P, C) = [(x − 8)² + (y − 15)²]<sup>0.5</sup>, d(P, D) = [(x − 14)² + (y − 13)²]<sup>0.5</sup>.</li>
   <li>Amaç: talep ağırlıklı toplam uzaklığı minimize et.</li>
 </ol>
-<div class="model">min 19[(x−8)² + (y−2)²]<sup>1/2</sup> + 7[(x−3)² + (y−10)²]<sup>1/2</sup> + 2[(x−8)² + (y−15)²]<sup>1/2</sup> + 5[(x−14)² + (y−13)²]<sup>1/2</sup>
+<div class="model">min 19[(x−8)² + (y−2)²]<sup>0.5</sup> + 7[(x−3)² + (y−10)²]<sup>0.5</sup> + 2[(x−8)² + (y−15)²]<sup>0.5</sup> + 5[(x−14)² + (y−13)²]<sup>0.5</sup>
 s.t. P is unconstrained</div>
 <p>Küçük kontrol (bizim hesabımız): P = A = (8, 2) için amaç = 0 + 7·√89 + 2·13 + 5·√157 ≈ 66.04 + 26 + 62.65 = <b>154.69</b>; P = (8, 8) için ≈ 204.75. En büyük talep A'da (19) olduğundan optimum A'ya yakın çıkar.</p>
 
@@ -251,13 +251,13 @@ min Σ<sub>j</sub> c<sub>j</sub> x<sub>j</sub> + 10<sup>6</sup> Σ<sub>j</sub> x
     {
       q: `Example 4.3'te (tek depo, A=(8,2) talep 19) amaç fonksiyonunda A noktasına ait terim hangisidir?`,
       options: [
-        `19·[(x − 8)² + (y − 2)²]<sup>1/2</sup>`,
-        `19·[(x − 2)² + (y − 8)²]<sup>1/2</sup>`,
-        `[(x − 8)² + (y − 2)²]<sup>1/2</sup> / 19`,
+        `19·[(x − 8)² + (y − 2)²]<sup>0.5</sup>`,
+        `19·[(x − 2)² + (y − 8)²]<sup>0.5</sup>`,
+        `[(x − 8)² + (y − 2)²]<sup>0.5</sup> / 19`,
         `19·[(x − 8) + (y − 2)]`,
       ],
       answer: 0,
-      explain: `Maliyet uzaklıkla orantılı olduğundan terim = talep × Euclidean uzaklık = 19·d(P, A), d(P, A) = [(x − 8)² + (y − 2)²]<sup>1/2</sup>. Koordinatlar (x, y) ↔ (8, 2) sırasıyla eşleşir; talebe bölmek ya da karekök olmadan doğrusal fark yazmak yanlıştır.`,
+      explain: `Maliyet uzaklıkla orantılı olduğundan terim = talep × Euclidean uzaklık = 19·d(P, A), d(P, A) = [(x − 8)² + (y − 2)²]<sup>0.5</sup>. Koordinatlar (x, y) ↔ (8, 2) sırasıyla eşleşir; talebe bölmek ya da karekök olmadan doğrusal fark yazmak yanlıştır.`,
     },
     {
       q: `Example 4.3'te depo yerleşimi için verilen <b>kısıtlar</b> nelerdir? Example 4.4'te ne değişir?`,
@@ -305,7 +305,7 @@ min Σ<sub>j</sub> c<sub>j</sub> x<sub>j</sub> + 10<sup>6</sup> Σ<sub>j</sub> x
       ],
       answer: 0,
       hint: `Üst ve taban alanı πd²/4 = 9π/4, yan alan πdh = 9π.`,
-      explain: `Maliyet = 2(9π + 9π/4) + 8(9π/4) = 22.5π + 18π = 40.5π ≈ <b>127.23</b>. Hacim = π·h·d²/4 = π·3·9/4 = 21.2 ≥ 20 ✓; h = 3 ≤ 2d = 6 ✓ → feasible. 84.82 = 27π tabanı da $2 hesaplamaktan çıkar (yanlış), 254.47 ise sonucu iki katına çıkarır.`,
+      explain: `Maliyet = 2(9π + 2.25π) + 8(2.25π) = 22.5π + 18π = 40.5π ≈ <b>127.23</b>. Hacim = π·h·d²/4 = π · 3 · 9 / 4 = 21.2 ≥ 20 ✓; h = 3 ≤ 2d = 6 ✓ → feasible. 84.82 = 27π tabanı da $2 hesaplamaktan çıkar (yanlış), 254.47 ise sonucu iki katına çıkarır.`,
     },
     {
       q: `Ex 4.6'da amaç fonksiyonundaki <b>8(πd²/4)</b> terimi neyi temsil eder?`,
@@ -322,12 +322,12 @@ min Σ<sub>j</sub> c<sub>j</sub> x<sub>j</sub> + 10<sup>6</sup> Σ<sub>j</sub> x
       q: `0-1 IP'nin NLP olarak yazılışında amaca eklenen <b>10<sup>6</sup> Σ x<sub>j</sub>(1 − x<sub>j</sub>)</b> terimi ve 0 ≤ x<sub>j</sub> ≤ 1 neden kullanılır?`,
       options: [
         `x<sub>j</sub>(1 − x<sub>j</sub>) yalnızca x<sub>j</sub> = 0 veya 1'de sıfırdır; kesirli değerler çok büyük ceza alır, min problem x<sub>j</sub>'leri 0/1'e iter ("nearly equivalent").`,
-        `Terim tüm x<sub>j</sub> değerlerini 1/2'ye zorlar.`,
+        `Terim tüm x<sub>j</sub> değerlerini 0.50'ye zorlar.`,
         `Terim problemi LP'ye çevirir.`,
         `Terim yalnızca max problemlerde çalışır.`,
       ],
       answer: 0,
-      explain: `x(1 − x) ≥ 0, [0, 1]'de yalnızca uçlarda sıfır olur; kesirli x için pozitiftir ve 10<sup>6</sup> katsayısı bunu pahalı yapar. Bu yüzden minimizasyon 0/1 değerlerini seçer. Bu terim x² içerdiğinden problem LP olmaz; x = 1/2 en büyük cezayı verir, çözümü oraya çekmez.`,
+      explain: `x(1 − x) ≥ 0, [0, 1]'de yalnızca uçlarda sıfır olur; kesirli x için pozitiftir ve 10<sup>6</sup> katsayısı bunu pahalı yapar. Bu yüzden minimizasyon 0/1 değerlerini seçer. Bu terim x² içerdiğinden problem LP olmaz; x = 0.50 en büyük cezayı verir, çözümü oraya çekmez.`,
     },
     {
       q: `Notlara göre LINGO ve Excel Solver ile NLP çözerken hangi risk vardır?`,
@@ -361,7 +361,7 @@ min Σ<sub>j</sub> c<sub>j</sub> x<sub>j</sub> + 10<sup>6</sup> Σ<sub>j</sub> x
 <p>f<sup>(n+1)</sup>(x) [a, b] aralığının her noktasında varsa, 0 ≤ h ≤ b − a için <b>n. dereceden Taylor açılımı</b>:</p>
 <div class="model">f(a + h) = f(a) + h·f'(a) + (h²/2!)·f''(a) + … + (h<sup>n</sup>/n!)·f<sup>(n)</sup>(a) + (h<sup>n+1</sup>/(n+1)!)·f<sup>(n+1)</sup>(p)</div>
 <p>Eşitlik, a ile a + h arasında <b>bir p sayısı için</b> geçerlidir (son terim kalan terimdir). 1. dereceden kesme f(a + h) ≈ f(a) + h f'(a) verir (gradient search'ün temeli), 2. dereceden kesme f(a) + h f'(a) + h² f''(a)/2 verir (Newton yönteminin temeli).</p>
-<p><b>Mini örnek (bizim hesabımız):</b> f(x) = x³, a = 1, h = 0.1. 1. derece: 1 + 0.1·3 = 1.3. 2. derece: 1.3 + (0.01/2)·6 = <b>1.33</b>. Gerçek değer 1.1³ = 1.331.</p>
+<p><b>Mini örnek (bizim hesabımız):</b> f(x) = x³, a = 1, h = 0.1. 1. derece: 1 + 0.1·3 = 1.3. 2. derece: 1.3 + 0.005·6 = <b>1.33</b>. Gerçek değer 1.1³ = 1.331.</p>
 
 <h3>Kısmi türevler</h3>
 <ul>
@@ -427,7 +427,7 @@ ${mat([['6x<sub>1</sub>', '2'], ['2', '2']])}
       q: `f(x) = x³ için a = 1, h = 0.1 noktasında <b>2. dereceden Taylor</b> yaklaşımı f(a + h) ≈ f(a) + h f'(a) + (h²/2) f''(a) kaçtır?`,
       options: [`1.33`, `1.30`, `1.331`, `1.36`],
       answer: 0,
-      explain: `f(1) = 1, f'(1) = 3, f''(1) = 6. 1 + 0.1·3 + (0.01/2)·6 = 1 + 0.3 + 0.03 = <b>1.33</b>. 1.30 yalnızca 1. derece, 1.331 ise gerçek değerdir (3. terim h³/6·f'''= 0.001 eklenince tam değer çıkar).`,
+      explain: `f(1) = 1, f'(1) = 3, f''(1) = 6. 1 + 0.1·3 + 0.005·6 = 1 + 0.3 + 0.03 = <b>1.33</b>. 1.30 yalnızca 1. derece, 1.331 ise gerçek değerdir (3. terim h³/6·f'''= 0.001 eklenince tam değer çıkar).`,
     },
     {
       q: `Taylor açılımı hakkında hangileri doğrudur?`,
@@ -545,7 +545,7 @@ concave on S:  f[λx' + (1−λ)x''] ≥ λf(x') + (1−λ)f(x'')</div>
   <li>Concave için işaret kuralı (−1)<sup>k</sup>: 1. mertebe ≤ 0, 2. mertebe ≥ 0, 3. mertebe ≤ 0. "Tüm minor'lar negatif" yanlıştır (2 × 2 determinant pozitif olmalı).</li>
   <li>Bir minor 0 ise strict olmaz (Ex 4.11: convex, strictly convex değil).</li>
   <li>Hem 1. mertebe minor'lar pozitif hem determinant negatifse <b>neither</b> (Ex 4.14).</li>
-  <li>Hessian x'e bağlıysa (Ex 4.9) convexity yalnızca bazı bölgelerde olabilir: 6x<sub>1</sub> ≥ 0 ve 12x<sub>1</sub> − 4 ≥ 0 ⇒ x<sub>1</sub> ≥ 1/3 olan convex kümede f convex (bizim hesabımız).</li>
+  <li>Hessian x'e bağlıysa (Ex 4.9) convexity yalnızca bazı bölgelerde olabilir: 6x<sub>1</sub> ≥ 0 ve 12x<sub>1</sub> − 4 ≥ 0 ⇒ x<sub>1</sub> ≥ 4 / 12 ≈ 0.33 olan convex kümede f convex (bizim hesabımız).</li>
 </ul></div>
 `;
 
@@ -676,9 +676,9 @@ concave on S:  f[λx' + (1−λ)x''] ≥ λf(x') + (1−λ)f(x'')</div>
     },
     {
       q: `f(x<sub>1</sub>, x<sub>2</sub>) = x<sub>1</sub>³ + 2x<sub>1</sub>x<sub>2</sub> + x<sub>2</sub>² için H = [[6x<sub>1</sub>, 2], [2, 2]] (Ex 4.9). Hangi x<sub>1</sub> değerleri için H tüm principal minor'ları ≥ 0 yapar (yani f o bölgede convex)?`,
-      options: [`x<sub>1</sub> ≥ 1/3`, `x<sub>1</sub> ≥ 0`, `x<sub>1</sub> ≥ 3`, `Her x<sub>1</sub>`],
+      options: [`x<sub>1</sub> ≥ 0.33`, `x<sub>1</sub> ≥ 0`, `x<sub>1</sub> ≥ 3`, `Her x<sub>1</sub>`],
       answer: 0,
-      explain: `Minor'lar: 6x<sub>1</sub>, 2 ve 12x<sub>1</sub> − 4. 6x<sub>1</sub> ≥ 0 ⇒ x<sub>1</sub> ≥ 0; 12x<sub>1</sub> − 4 ≥ 0 ⇒ x<sub>1</sub> ≥ 1/3. İkisi birlikte x<sub>1</sub> ≥ <b>1/3</b>. x<sub>1</sub> ≥ 0 yetmez: x<sub>1</sub> = 0.2 için determinant 12(0.2) − 4 = −1.6 &lt; 0. (Convex küme x<sub>1</sub> ≥ 1/3 yarı düzlemidir; bu yorum bizimdir.)`,
+      explain: `Minor'lar: 6x<sub>1</sub>, 2 ve 12x<sub>1</sub> − 4. 6x<sub>1</sub> ≥ 0 ⇒ x<sub>1</sub> ≥ 0; 12x<sub>1</sub> − 4 ≥ 0 ⇒ x<sub>1</sub> ≥ 4 / 12 ≈ 0.33. İkisi birlikte x<sub>1</sub> ≥ <b>0.33</b>. x<sub>1</sub> ≥ 0 yetmez: x<sub>1</sub> = 0.2 için determinant 12(0.2) − 4 = −1.6 &lt; 0. (Convex küme x<sub>1</sub> ≥ 0.33 (tam: 4 / 12) yarı düzlemidir; bu yorum bizimdir.)`,
     },
     {
       q: `Ex 4.15: f(x<sub>1</sub>, x<sub>2</sub>) = x<sub>1</sub>² − 2x<sub>1</sub> − x<sub>2</sub>² için x = (1, 0) stationary point'i nasıl sınıflanır?`,
@@ -764,7 +764,7 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
 
 <h4>Example 4.17 (Winston 11.5)</h4>
 <div class="model">max −x² − 1   s.t. −1 ≤ x ≤ 0.75      son belirsizlik aralığı uzunluğu &lt; 0.25</div>
-<p>a = −1, b = 0.75, b − a = 1.75. İterasyon sayısı k: 1.75·(0.618)<sup>k</sup> &lt; 0.25 ⇒ k &gt; ln(1/7)/ln(0.618) ⇒ k &gt; 4.04 (notlarda 4.06 yazar; sonuç aynı) ⇒ <b>5 iterasyon</b>.</p>
+<p>a = −1, b = 0.75, b − a = 1.75. İterasyon sayısı k: 1.75·(0.618)<sup>k</sup> &lt; 0.25 ⇒ k &gt; ln(0.1429)/ln(0.618) ⇒ k &gt; 4.04 (notlarda 4.06 yazar; sonuç aynı) ⇒ <b>5 iterasyon</b>.</p>
 <table>
   <tr><th>It.</th><th>x<sub>LH</sub></th><th>x<sub>RH</sub></th><th>f(x<sub>LH</sub>)</th><th>f(x<sub>RH</sub>)</th><th>Karar</th><th>Yeni aralık</th><th>Uzunluk</th></tr>
   <tr><td>I</td><td>x<sub>1</sub> = 0.75 − 0.618·1.75 = −0.3315</td><td>x<sub>2</sub> = −1 + 0.618·1.75 = 0.0815</td><td>−1.1099</td><td>−1.0066</td><td>f(x<sub>1</sub>) &lt; f(x<sub>2</sub>)</td><td>(−0.3315, 0.75]</td><td>1.0815</td></tr>
@@ -842,7 +842,7 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
       q: `GSS'deki <b>r = 0.618</b> sayısı nereden gelir?`,
       options: [
         `r² + r = 1 denkleminin tek pozitif kökünden`,
-        `r² = 1/2'den`,
+        `r² = 0.50'den`,
         `r + 1 = 2'den`,
         `ln 2'den`,
       ],
@@ -889,7 +889,7 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
       options: [`5`, `4`, `6`, `7`],
       answer: 0,
       hint: `1.75·0.618<sup>k</sup> &lt; 0.25.`,
-      explain: `0.618<sup>k</sup> &lt; 0.25/1.75 = 1/7 ⇒ k &gt; ln(1/7)/ln(0.618) = 4.04 (notlarda 4.06) ⇒ k = <b>5</b>. Kontrol: k = 4 için 1.75·0.618⁴ = 0.2553 &gt; 0.25 (yetmez), k = 5 için 0.1577 &lt; 0.25 ✓. Uzunluklar tablosu: 1.0815, 0.6684, 0.4130, 0.2552, 0.1577.`,
+      explain: `0.618<sup>k</sup> &lt; 0.25 / 1.75 = 0.1429 ⇒ k &gt; ln(0.1429)/ln(0.618) = 4.04 (notlarda 4.06) ⇒ k = <b>5</b>. Kontrol: k = 4 için 1.75·0.618⁴ = 0.2553 &gt; 0.25 (yetmez), k = 5 için 0.1577 &lt; 0.25 ✓. Uzunluklar tablosu: 1.0815, 0.6684, 0.4130, 0.2552, 0.1577.`,
     },
     {
       q: `GSS ile ilk aralık uzunluğu 10 olan bir aralığı <b>1'den kısa</b> yapmak için en az kaç iterasyon gerekir?`,
@@ -963,7 +963,7 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
 <p>Müşteri 1 için fiyat 70 − 4q<sub>1</sub>, müşteri 2 için 150 − 15q<sub>2</sub>; q &gt; 0 için üretim maliyeti 100 + 15q. Kâr:</p>
 <div class="model">f(q<sub>1</sub>, q<sub>2</sub>) = q<sub>1</sub>(70 − 4q<sub>1</sub>) + q<sub>2</sub>(150 − 15q<sub>2</sub>) − 100 − 15q<sub>1</sub> − 15q<sub>2</sub></div>
 <ul>
-  <li>f<sub>q1</sub> = 70 − 8q<sub>1</sub> − 15 = 0 ⇒ <b>q<sub>1</sub> = 55/8</b>;  f<sub>q2</sub> = 150 − 30q<sub>2</sub> − 15 = 0 ⇒ <b>q<sub>2</sub> = 9/2</b>.</li>
+  <li>f<sub>q1</sub> = 70 − 8q<sub>1</sub> − 15 = 0 ⇒ <b>q<sub>1</sub> = 6.875</b>;  f<sub>q2</sub> = 150 − 30q<sub>2</sub> − 15 = 0 ⇒ <b>q<sub>2</sub> = 4.50</b>.</li>
   <li>H = [[−8, 0], [0, −30]]: 1. minor'lar −8, −30 &lt; 0; 2. minor 240 &gt; 0 ⇒ negative definite ⇒ <b>local max</b> (f concave olduğu için global).</li>
   <li>Kâr = 292.1875 + 371.25 − 100 − 103.125 − 67.5 = <b>$392.81</b>.</li>
 </ul>
@@ -971,7 +971,7 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
 <h3>4.6.2 Gradient Search (steepest ascent / descent)</h3>
 <ul>
   <li><b>Gradient:</b> ∇f(x) = (∂f/∂x<sub>1</sub>, …, ∂f/∂x<sub>n</sub>). ∇f(x) ≠ 0 iken <b>Δx = ∇f(x)</b> max için, <b>Δx = −∇f(x)</b> min için <b>improving direction</b>'dır (1. derece Taylor, yeterince küçük adımda iyileşmeyi garanti eder).</li>
-  <li>||x|| = (x<sub>1</sub>² + … + x<sub>n</sub>²)<sup>1/2</sup>; x/||x|| normalleştirilmiş vektör. Küçük bir δ mesafesinde f'nin en çok arttığı yön d = ∇f/||∇f||'dir (steepest ascent; min için steepest descent).</li>
+  <li>||x|| = (x<sub>1</sub>² + … + x<sub>n</sub>²)<sup>0.5</sup>; x/||x|| normalleştirilmiş vektör. Küçük bir δ mesafesinde f'nin en çok arttığı yön d = ∇f/||∇f||'dir (steepest ascent; min için steepest descent).</li>
   <li>Dezavantaj: stationary point'e yaklaşırken <b>zigzag</b> yapar, yavaş ve güvenilmez olabilir.</li>
 </ul>
 <div class="model">1. v<sub>0</sub>'dan başla.
@@ -986,7 +986,7 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
   <li>f'(t) = −8(−2 + 4t) − 4(−1 + 2t) = 20 − 40t = 0 ⇒ <b>t<sub>0</sub> = 0.5</b>.</li>
   <li>v<sub>1</sub> = (1, 1) + 0.5(4, 2) = <b>(3, 2)</b>; ∇f(3, 2) = (0, 0) ⇒ dur. f concave ⇒ <b>v* = (3, 2), z = 0</b>.</li>
 </ol>
-<p><b>Ek örnek (bizim, zigzag):</b> max −x<sub>1</sub>² − 2x<sub>2</sub>², v<sub>0</sub> = (2, 1). ∇f = (−2x<sub>1</sub>, −4x<sub>2</sub>) = (−4, −4). f(t) = −(2 − 4t)² − 2(1 − 4t)², f'(t) = 32 − 96t = 0 ⇒ t = 1/3 ⇒ v<sub>1</sub> = (2/3, −1/3). ∇f(v<sub>1</sub>) = (−4/3, 4/3) ≠ 0 ⇒ devam; v<sub>2</sub> = (2/9, 1/9): her adımda x<sub>2</sub> işaret değiştirir (zigzag), optimum (0, 0)'a yavaşça yaklaşır.</p>
+<p><b>Ek örnek (bizim, zigzag):</b> max −x<sub>1</sub>² − 2x<sub>2</sub>², v<sub>0</sub> = (2, 1). ∇f = (−2x<sub>1</sub>, −4x<sub>2</sub>) = (−4, −4). f(t) = −(2 − 4t)² − 2(1 − 4t)², f'(t) = 32 − 96t = 0 ⇒ t = 32 / 96 ≈ 0.33 ⇒ v<sub>1</sub> ≈ (0.67, −0.33). ∇f(v<sub>1</sub>) ≈ (−1.33, 1.33) ≠ 0 ⇒ devam; v<sub>2</sub> ≈ (0.22, 0.11): her adımda x<sub>2</sub> işaret değiştirir (zigzag), optimum (0, 0)'a yavaşça yaklaşır.</p>
 
 <h3>4.6.3 Newton's Method</h3>
 <ul>
@@ -1000,7 +1000,7 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
 <p>min f(x, y) = (x + 1)⁴ + xy + (y + 1)⁴, x<sup>0</sup> = (0, 1). Notlarda yalnızca problem verilir; aşağıdaki adımlar bizim hesabımızdır:</p>
 <ul>
   <li>∇f = (4(x + 1)³ + y, x + 4(y + 1)³);  H = [[12(x + 1)², 1], [1, 12(y + 1)²]].</li>
-  <li>x<sup>0</sup> = (0, 1): ∇f = (5, 32), H = [[12, 1], [1, 48]]; det = 575. 12Δ<sub>1</sub> + Δ<sub>2</sub> = −5, Δ<sub>1</sub> + 48Δ<sub>2</sub> = −32 ⇒ Δx = (−208/575, −379/575) ≈ (−0.3617, −0.6591) ⇒ <b>x<sup>1</sup> ≈ (−0.3617, 0.3409)</b>.</li>
+  <li>x<sup>0</sup> = (0, 1): ∇f = (5, 32), H = [[12, 1], [1, 48]]; det = 575. 12Δ<sub>1</sub> + Δ<sub>2</sub> = −5, Δ<sub>1</sub> + 48Δ<sub>2</sub> = −32 ⇒ Δx ≈ (−0.3617, −0.6591) ⇒ <b>x<sup>1</sup> ≈ (−0.3617, 0.3409)</b>.</li>
   <li>Devam: x<sup>2</sup> ≈ (−0.5581, −0.0802), x<sup>3</sup> ≈ (−0.5640, −0.3313), x<sup>4</sup> ≈ (−0.5079, −0.4595), x<sup>5</sup> ≈ (−0.5010, −0.4968), x<sup>6</sup> ≈ (−0.5, −0.5): ∇f(−0.5, −0.5) = (4·0.125 − 0.5, −0.5 + 4·0.125) = (0, 0), H = [[3, 1], [1, 3]] positive definite ⇒ <b>local min</b>, f = 0.375.</li>
 </ul>
 <div class="warnbox"><b>Sınavda dikkat</b>
@@ -1008,7 +1008,7 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
   <li><b>Necessary</b> ≠ <b>sufficient</b>: stationary olmak yetmez (saddle olabilir); H'nin definite olması gerekir. Semidefinite (minor'lar 0) ise bu testle karar verilemez.</li>
   <li>Local min için H <b>positive</b> definite, local max için <b>negative</b> definite. 2 değişkenli pratik kural: det H &gt; 0 ve f<sub>xx</sub> &gt; 0 ⇒ min; det H &gt; 0 ve f<sub>xx</sub> &lt; 0 ⇒ max; det H &lt; 0 ⇒ saddle (Ex 4.19).</li>
   <li>Gradient search: max için <b>+∇f</b>, min için <b>−∇f</b>; adım uzunluğu t line search ile (tek değişkenli problem) bulunur; ∇f(v<sub>1</sub>) ⊥ ∇f(v<sub>0</sub>) olduğundan zigzag görülür.</li>
-  <li>Newton step'te işarete dikkat: H Δx = <b>−</b>∇f. Kuadratik bir fonksiyonda Newton tek adımda stationary point'e gider (örn. f = (x − 3)² + 1, x<sup>0</sup> = 0: Δx = −(−6)/2 = 3).</li>
+  <li>Newton step'te işarete dikkat: H Δx = <b>−</b>∇f. Kuadratik bir fonksiyonda Newton tek adımda stationary point'e gider (örn. f = (x − 3)² + 1, x<sup>0</sup> = 0: Δx = −(−6) / 2 = 3).</li>
   <li>Gradient'in normu çok küçük çıkınca durulur (notlarda 0.01 eşiği); v* tam stationary point olmayabilir, yaklaşıktır.</li>
 </ul></div>
 `;
@@ -1118,14 +1118,14 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
     {
       q: `Ex 4.20 (Monopolistic Pricing): f = q<sub>1</sub>(70 − 4q<sub>1</sub>) + q<sub>2</sub>(150 − 15q<sub>2</sub>) − 100 − 15q<sub>1</sub> − 15q<sub>2</sub>. Optimal satış miktarları ve kâr nedir?`,
       options: [
-        `q<sub>1</sub> = 55/8, q<sub>2</sub> = 9/2, kâr ≈ $392.81`,
-        `q<sub>1</sub> = 70/8, q<sub>2</sub> = 5, kâr ≈ $400`,
-        `q<sub>1</sub> = 55/8, q<sub>2</sub> = 9/2, kâr ≈ $492.81`,
-        `q<sub>1</sub> = 9/2, q<sub>2</sub> = 55/8, kâr ≈ $392.81`,
+        `q<sub>1</sub> = 6.875, q<sub>2</sub> = 4.50, kâr ≈ $392.81`,
+        `q<sub>1</sub> = 8.75, q<sub>2</sub> = 5, kâr ≈ $400`,
+        `q<sub>1</sub> = 6.875, q<sub>2</sub> = 4.50, kâr ≈ $492.81`,
+        `q<sub>1</sub> = 4.50, q<sub>2</sub> = 6.875, kâr ≈ $392.81`,
       ],
       answer: 0,
       hint: `f<sub>q1</sub> = 70 − 8q<sub>1</sub> − 15 = 0, f<sub>q2</sub> = 150 − 30q<sub>2</sub> − 15 = 0.`,
-      explain: `q<sub>1</sub> = 55/8 = 6.875, q<sub>2</sub> = 135/30 = 4.5. H = [[−8, 0], [0, −30]]: 1. minor'lar −8, −30 &lt; 0; 2. minor 240 &gt; 0 ⇒ negative definite ⇒ local max (f concave). Kâr: 6.875·42.5 + 4.5·82.5 − 100 − 103.125 − 67.5 = 292.1875 + 371.25 − 270.625 = <b>392.81</b>. Müşteri sırası ters verilirse (9/2, 55/8) yanlış olur.`,
+      explain: `q<sub>1</sub> = 55 / 8 = 6.875, q<sub>2</sub> = 135 / 30 = 4.50. H = [[−8, 0], [0, −30]]: 1. minor'lar −8, −30 &lt; 0; 2. minor 240 &gt; 0 ⇒ negative definite ⇒ local max (f concave). Kâr: 6.875·42.5 + 4.5·82.5 − 100 − 103.125 − 67.5 = 292.1875 + 371.25 − 270.625 = <b>392.81</b>. Müşteri sırası ters verilirse (4.50, 6.875) yanlış olur.`,
     },
     {
       q: `<b>Gradient search</b> (steepest ascent/descent) için doğru ifadeler hangileridir?`,
@@ -1163,14 +1163,14 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
     {
       q: `Gradient search (max): f = −x<sub>1</sub>² − 2x<sub>2</sub>², v<sub>0</sub> = (2, 1). t<sub>0</sub> ve v<sub>1</sub> nedir? (Bizim örnek)`,
       options: [
-        `∇f = (−4, −4), t<sub>0</sub> = 1/3, v<sub>1</sub> = (2/3, −1/3)`,
-        `∇f = (−4, −4), t<sub>0</sub> = 1/2, v<sub>1</sub> = (0, −1)`,
-        `∇f = (4, 4), t<sub>0</sub> = 1/3, v<sub>1</sub> = (10/3, 7/3)`,
-        `∇f = (−4, −2), t<sub>0</sub> = 1/3, v<sub>1</sub> = (2/3, 1/3)`,
+        `∇f = (−4, −4), t<sub>0</sub> = 0.33, v<sub>1</sub> = (0.67, −0.33)`,
+        `∇f = (−4, −4), t<sub>0</sub> = 0.50, v<sub>1</sub> = (0, −1)`,
+        `∇f = (4, 4), t<sub>0</sub> = 0.33, v<sub>1</sub> = (3.33, 2.33)`,
+        `∇f = (−4, −2), t<sub>0</sub> = 0.33, v<sub>1</sub> = (0.67, 0.33)`,
       ],
       answer: 0,
       hint: `f(t) = −(2 − 4t)² − 2(1 − 4t)²; türevini sıfırlayın.`,
-      explain: `∇f = (−2x<sub>1</sub>, −4x<sub>2</sub>) = (−4, −4). f(t) = −(2 − 4t)² − 2(1 − 4t)², f'(t) = 8(2 − 4t) + 16(1 − 4t) = 32 − 96t = 0 ⇒ <b>t = 1/3</b>. v<sub>1</sub> = (2 − 4/3, 1 − 4/3) = (2/3, −1/3). ∇f(v<sub>1</sub>) = (−4/3, 4/3) ≠ 0 ⇒ devam; x<sub>2</sub> işaret değiştirdi: zigzag.`,
+      explain: `∇f = (−2x<sub>1</sub>, −4x<sub>2</sub>) = (−4, −4). f(t) = −(2 − 4t)² − 2(1 − 4t)², f'(t) = 8(2 − 4t) + 16(1 − 4t) = 32 − 96t = 0 ⇒ <b>t = 32 / 96 ≈ 0.33</b>. v<sub>1</sub> = (2 − 4 · 0.33, 1 − 4 · 0.33) ≈ (0.67, −0.33). ∇f(v<sub>1</sub>) ≈ (−1.33, 1.33) ≠ 0 ⇒ devam; x<sub>2</sub> işaret değiştirdi: zigzag.`,
     },
     {
       q: `<b>Newton step</b> hangi denklemin çözümüdür ve güncelleme nasıldır?`,
@@ -1185,21 +1185,21 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
     },
     {
       q: `Tek değişkenli <code>min f(x) = x⁴</code>, x<sup>(0)</sup> = 1 için ilk <b>Newton adımı</b> sonrası x<sup>(1)</sup> kaçtır?`,
-      options: [`2/3`, `1/3`, `0`, `4/3`],
+      options: [`0.67`, `0.33`, `0`, `1.33`],
       answer: 0,
       hint: `Δx = −f'/f'' ; f' = 4x³, f'' = 12x².`,
-      explain: `f'(1) = 4, f''(1) = 12 ⇒ Δx = −4/12 = −1/3 ⇒ x<sup>(1)</sup> = 1 − 1/3 = <b>2/3</b>. (Her adımda x → 2x/3: yavaş, çünkü x = 0'da f'' = 0.) 4/3 işaret hatası (Δx = +f'/f'') ile çıkar.`,
+      explain: `f'(1) = 4, f''(1) = 12 ⇒ Δx = −4 / 12 ≈ −0.33 ⇒ x<sup>(1)</sup> ≈ 1 − 0.33 = <b>0.67</b>. (Her adımda x → 0.67x: yavaş, çünkü x = 0'da f'' = 0.) 1.33 işaret hatası (Δx = +f'/f'') ile çıkar.`,
     },
     {
       q: `f(x) = (x − 3)² + 1, x<sup>(0)</sup> = 0 için Newton yöntemi kaç adımda stationary point'e ulaşır?`,
       options: [
-        `1 adımda: Δx = −(−6)/2 = 3 ⇒ x = 3 (kuadratik fonksiyon)`,
+        `1 adımda: Δx = −(−6) / 2 = 3 ⇒ x = 3 (kuadratik fonksiyon)`,
         `2 adımda`,
         `Hiç ulaşamaz`,
         `Sonsuz adımda yakınsar`,
       ],
       answer: 0,
-      explain: `f' = 2(x − 3) = −6 ve f'' = 2 ⇒ Δx = 6/2 = 3 ⇒ x<sup>(1)</sup> = 3, f'(3) = 0. 2. derece Taylor yaklaşımı kuadratik fonksiyon için tam eşit olduğundan Newton step tam stationary point'e gider.`,
+      explain: `f' = 2(x − 3) = −6 ve f'' = 2 ⇒ Δx = 6 / 2 = 3 ⇒ x<sup>(1)</sup> = 3, f'(3) = 0. 2. derece Taylor yaklaşımı kuadratik fonksiyon için tam eşit olduğundan Newton step tam stationary point'e gider.`,
     },
     {
       q: `Ex 4.22'de (min f = (x+1)⁴ + xy + (y+1)⁴, x<sup>0</sup> = (0, 1)) gradient ve Hessian x<sup>0</sup>'da nedir?`,
@@ -1211,7 +1211,7 @@ r = 0.618     [r² + r = 1'in tek pozitif kökü]</div>
       ],
       answer: 0,
       hint: `f<sub>x</sub> = 4(x+1)³ + y, f<sub>y</sub> = x + 4(y+1)³; f<sub>xx</sub> = 12(x+1)², f<sub>xy</sub> = 1, f<sub>yy</sub> = 12(y+1)².`,
-      explain: `f<sub>x</sub>(0, 1) = 4·1 + 1 = 5; f<sub>y</sub>(0, 1) = 0 + 4·8 = 32. f<sub>xx</sub> = 12·1 = 12, f<sub>yy</sub> = 12·4 = 48, f<sub>xy</sub> = f<sub>yx</sub> = 1 (xy teriminden). Newton: [[12,1],[1,48]]Δ = (−5, −32) ⇒ Δ = (−208/575, −379/575) ≈ (−0.3617, −0.6591) (bizim hesabımız; notlarda yalnızca problem verilir).`,
+      explain: `f<sub>x</sub>(0, 1) = 4·1 + 1 = 5; f<sub>y</sub>(0, 1) = 0 + 4·8 = 32. f<sub>xx</sub> = 12·1 = 12, f<sub>yy</sub> = 12·4 = 48, f<sub>xy</sub> = f<sub>yx</sub> = 1 (xy teriminden). Newton: [[12,1],[1,48]]Δ = (−5, −32) ⇒ Δ ≈ (−0.3617, −0.6591) (bizim hesabımız; notlarda yalnızca problem verilir).`,
     },
     {
       q: `Newton yöntemi gradient search ile karşılaştırıldığında hangisi doğrudur?`,
@@ -1255,13 +1255,13 @@ L(x, y, λ) = −2x² − y² + xy + 8x + 3y + λ(10 − 3x − y)</div>
   <li><b>L<sub>x</sub> = 0:</b> −4x + y + 8 − 3λ = 0  ⇒  y = 3λ − 8 + 4x</li>
   <li><b>L<sub>y</sub> = 0:</b> −2y + x + 3 − λ = 0  ⇒  x = λ − 3 + 2y</li>
   <li><b>L<sub>λ</sub> = 0:</b> 10 − 3x − y = 0 (kısıtı geri verir).</li>
-  <li>x'i y'de yerine koy: y = 3λ − 8 + 4(λ − 3 + 2y) ⇒ −7y = 7λ − 20 ⇒ <b>y = 20/7 − λ</b>. Sonra x = λ − 3 + 2(20/7 − λ) = <b>19/7 − λ</b>.</li>
-  <li>Kısıta koy: 10 − 3(19/7 − λ) − (20/7 − λ) = 0 ⇒ 10 − 77/7 + 4λ = 0 ⇒ 4λ = 1 ⇒ <b>λ = 1/4</b>.</li>
-  <li><b>x = 69/28 ≈ 2.464, y = 73/28 ≈ 2.607</b> (kontrol: 3·69/28 + 73/28 = 280/28 = 10 ✓).</li>
+  <li>x'i y'de yerine koy: y = 3λ − 8 + 4(λ − 3 + 2y) ⇒ −7y = 7λ − 20 ⇒ <b>y = 2.857 − λ</b> (20 / 7 = 2.857, yuvarlanmış). Sonra x = λ − 3 + 2(2.857 − λ) = <b>2.714 − λ</b>.</li>
+  <li>Kısıta koy: 10 − 3(2.714 − λ) − (2.857 − λ) = 0 ⇒ 10 − 11 + 4λ = 0 ⇒ 4λ = 1 ⇒ <b>λ = 0.25</b> (3 · 2.714 + 2.857 ≈ 11).</li>
+  <li><b>x = 2.714 − 0.25 ≈ 2.464, y = 2.857 − 0.25 ≈ 2.607</b> (kontrol: 3 · 2.464 + 2.607 ≈ 10 ✓).</li>
   <li>Hessian: H = [[−4, 1], [1, −2]] ⇒ 1. minor'lar −4, −2 &lt; 0; 2. minor (−4)(−2) − 1·1 = 7 &gt; 0 ⇒ f <b>concave</b>; kısıt doğrusal ⇒ Lagrange yöntemi <b>optimal</b> çözümü verir.</li>
-  <li><b>z = 15.017857</b> ⇒ gelir $15 017.86. Firma 69/28 dakika TV, 73/28 dakika radyo almalıdır.</li>
+  <li><b>z = 15.017857</b> ⇒ gelir $15 017.86. Firma 2.464 dakika TV, 2.607 dakika radyo almalıdır.</li>
 </ol>
-<div class="box"><b>λ = 1/4 yorumu (bizim ek):</b> bütçe (b = 10, bin $) küçük bir Δb kadar artarsa gelir yaklaşık Δb/4 artar. Örn. b = 10.1 ⇒ z ≈ 15.0179 + 0.025 = 15.043 (tam hesap 15.0416). Büyük değişimde (Δb = 1) gerçek artış 0.125'tir, λ·Δb = 0.25 değildir: λ bir <i>hız</i>dır ve f concave olduğundan z*(b) eğrisi aşağı doğru bükülür.</div>
+<div class="box"><b>λ = 0.25 yorumu (bizim ek):</b> bütçe (b = 10, bin $) küçük bir Δb kadar artarsa gelir yaklaşık 0.25·Δb artar. Örn. b = 10.1 ⇒ z ≈ 15.0179 + 0.025 = 15.043 (tam hesap 15.0416). Büyük değişimde (Δb = 1) gerçek artış 0.125'tir, λ·Δb = 0.25 değildir: λ bir <i>hız</i>dır ve f concave olduğundan z*(b) eğrisi aşağı doğru bükülür.</div>
 
 <h3>Bizim ek örnekler (notlarda yok)</h3>
 <table>
@@ -1361,14 +1361,14 @@ L(x, y, λ) = −2x² − y² + xy + 8x + 3y + λ(10 − 3x − y)</div>
     {
       q: `Ex 4.23'ün sonucu hangisidir?`,
       options: [
-        `λ = 1/4, x = 69/28 (TV), y = 73/28 (radyo), z ≈ 15.0179 (gelir ≈ $15 017.86)`,
-        `λ = 1/4, x = 73/28, y = 69/28, z ≈ 15.0179`,
-        `λ = 4, x = 69/28, y = 73/28, z ≈ 15.0179`,
-        `λ = 1/4, x = 10/3, y = 0, z = 22.2`,
+        `λ = 0.25, x = 2.464 (TV), y = 2.607 (radyo), z ≈ 15.0179 (gelir ≈ $15 017.86)`,
+        `λ = 0.25, x = 2.607, y = 2.464, z ≈ 15.0179`,
+        `λ = 4, x = 2.464, y = 2.607, z ≈ 15.0179`,
+        `λ = 0.25, x = 3.33, y = 0, z = 22.2`,
       ],
       answer: 0,
-      hint: `3x + y = 10 ile kontrol edin: 3(69/28) + 73/28 = ?`,
-      explain: `y = 20/7 − λ, x = 19/7 − λ ve kısıt ⇒ 4λ = 1 ⇒ λ = 1/4; x = 19/7 − 1/4 = 69/28, y = 20/7 − 1/4 = 73/28. 3·69/28 + 73/28 = 280/28 = 10 ✓. z = −2x² − y² + xy + 8x + 3y = 15.017857 (bin $). x ile y yer değiştirirse kısıt (3x + y = 10) bozulur: 3·73/28 + 69/28 = 288/28 ≠ 10.`,
+      hint: `3x + y = 10 ile kontrol edin: 3 · 2.464 + 2.607 = ?`,
+      explain: `y = 2.857 − λ, x = 2.714 − λ ve kısıt ⇒ 4λ = 1 ⇒ λ = 0.25; x = 2.714 − 0.25 = 2.464, y = 2.857 − 0.25 = 2.607. 3 · 2.464 + 2.607 ≈ 10 ✓. z = −2x² − y² + xy + 8x + 3y = 15.017857 (bin $). x ile y yer değiştirirse kısıt (3x + y = 10) bozulur: 3 · 2.607 + 2.464 ≈ 10.29 ≠ 10.`,
     },
     {
       q: `Ex 4.23'te Lagrange yöntemi bulunan noktanın neden <b>optimal</b> olduğunu garanti eder?`,
@@ -1454,8 +1454,8 @@ s.t. x<sub>1</sub> + x<sub>2</sub> − x<sub>3</sub> ≤ 0
   <tr><th>Durum</th><th>Sonuç</th></tr>
   <tr><td>1: λ<sub>1</sub> = λ<sub>2</sub> = 0</td><td>3. denklem −10 = 0 olur ⇒ <b>sağlanamaz</b></td></tr>
   <tr><td>2: λ<sub>1</sub> = 0, λ<sub>2</sub> &gt; 0</td><td>3. denklem: λ<sub>2</sub> = −10 ⇒ λ<sub>2</sub> ≥ 0'ı <b>ihlal</b> eder</td></tr>
-  <tr><td>3: λ<sub>1</sub> &gt; 0, λ<sub>2</sub> = 0</td><td>λ<sub>1</sub> = 10; x<sub>1</sub> = (27 − 10)/2 = <b>8.5</b>; x<sub>2</sub> = (45 − 10)/4 = <b>8.75</b>; kısıt 1 aktif ⇒ x<sub>3</sub> = x<sub>1</sub> + x<sub>2</sub> = <b>17.25</b> ≤ 20 ✓ ⇒ <b>KKT point = optimal</b></td></tr>
-  <tr><td>4: λ<sub>1</sub> &gt; 0, λ<sub>2</sub> &gt; 0</td><td>x<sub>3</sub> = 20, x<sub>1</sub> = 31/3, x<sub>2</sub> = 29/3, λ<sub>1</sub> = 19/3, λ<sub>2</sub> = −11/3 &lt; 0 ⇒ ihlal (notlar: "no need to consider")</td></tr>
+  <tr><td>3: λ<sub>1</sub> &gt; 0, λ<sub>2</sub> = 0</td><td>λ<sub>1</sub> = 10; x<sub>1</sub> = (27 − 10) / 2 = <b>8.5</b>; x<sub>2</sub> = (45 − 10) / 4 = <b>8.75</b>; kısıt 1 aktif ⇒ x<sub>3</sub> = x<sub>1</sub> + x<sub>2</sub> = <b>17.25</b> ≤ 20 ✓ ⇒ <b>KKT point = optimal</b></td></tr>
+  <tr><td>4: λ<sub>1</sub> &gt; 0, λ<sub>2</sub> &gt; 0</td><td>x<sub>3</sub> = 20, x<sub>1</sub> = 10.33, x<sub>2</sub> = 9.67, λ<sub>1</sub> = 6.33, λ<sub>2</sub> = −3.67 &lt; 0 ⇒ ihlal (notlar: "no need to consider")</td></tr>
 </table>
 <p>Optimal: x<sub>1</sub> = 8.5, x<sub>2</sub> = 8.75, x<sub>3</sub> = 17.25, z = 8.5·21.5 + 8.75·32.5 − 3·8.5 − 5·8.75 − 10·17.25 = <b>225.375</b> (bizim hesabımız). f concave (H = diag(−2, −4, 0)), kısıtlar doğrusal ⇒ convex program ⇒ KKT point <b>global</b> optimumdur. λ<sub>1</sub> = 10 = kimyasalın marjinal değeri ($10/oz); λ<sub>2</sub> = 0 ⇒ 20 oz kapasite bağlayıcı değil.</p>
 
@@ -1572,7 +1572,7 @@ s.t. x<sub>1</sub> + x<sub>2</sub> − x<sub>3</sub> ≤ 0
       options: [
         `λ<sub>1</sub> = 10, x<sub>1</sub> = 8.5, x<sub>2</sub> = 8.75, x<sub>3</sub> = 17.25`,
         `λ<sub>1</sub> = 10, x<sub>1</sub> = 8.75, x<sub>2</sub> = 8.5, x<sub>3</sub> = 17.25`,
-        `λ<sub>1</sub> = 19/3, x<sub>1</sub> = 31/3, x<sub>2</sub> = 29/3, x<sub>3</sub> = 20`,
+        `λ<sub>1</sub> = 6.33, x<sub>1</sub> = 10.33, x<sub>2</sub> = 9.67, x<sub>3</sub> = 20`,
         `λ<sub>1</sub> = 0, x<sub>1</sub> = 13.5, x<sub>2</sub> = 11.25, x<sub>3</sub> = 24.75`,
       ],
       answer: 0,
@@ -1580,7 +1580,7 @@ s.t. x<sub>1</sub> + x<sub>2</sub> − x<sub>3</sub> ≤ 0
       explain: `λ<sub>2</sub> = 0 ⇒ −10 + λ<sub>1</sub> = 0 ⇒ λ<sub>1</sub> = 10. 27 − 2x<sub>1</sub> = 10 ⇒ x<sub>1</sub> = 8.5; 45 − 4x<sub>2</sub> = 10 ⇒ x<sub>2</sub> = 8.75. λ<sub>1</sub> &gt; 0 ⇒ kısıt 1 aktif ⇒ x<sub>3</sub> = x<sub>1</sub> + x<sub>2</sub> = 17.25 ≤ 20 ✓ (λ<sub>2</sub> = 0 ile uyumlu: kısıt 2 inaktif). 3. seçenek Case 4'ün ihlalli çözümüdür; 4. seçenek λ<sub>1</sub> = 0 (3. denklemle çelişir).`,
     },
     {
-      q: `Ex 4.24'te <b>Case 4</b> (x<sub>3</sub> = 20) için λ<sub>1</sub> = 19/3, λ<sub>2</sub> = −11/3 bulunur. Sonuç nedir?`,
+      q: `Ex 4.24'te <b>Case 4</b> (x<sub>3</sub> = 20) için λ<sub>1</sub> = 6.33, λ<sub>2</sub> = −3.67 bulunur. Sonuç nedir?`,
       options: [
         `λ<sub>2</sub> &lt; 0 olduğundan λ<sub>2</sub> ≥ 0 işaret kısıtı ihlal edilir; bu durum KKT point vermez.`,
         `KKT point'tir; daha iyi bir çözüm bulunmuştur.`,
@@ -1589,7 +1589,7 @@ s.t. x<sub>1</sub> + x<sub>2</sub> − x<sub>3</sub> ≤ 0
       ],
       answer: 0,
       hint: `λ<sub>2</sub> = λ<sub>1</sub> − 10.`,
-      explain: `x<sub>3</sub> = 20 ve x<sub>1</sub> + x<sub>2</sub> = 20 iken x<sub>1</sub> = (27 − λ<sub>1</sub>)/2, x<sub>2</sub> = (45 − λ<sub>1</sub>)/4 toplamı 20 olacak şekilde λ<sub>1</sub> = 19/3; x<sub>1</sub> = 31/3, x<sub>2</sub> = 29/3. 3. denklemden λ<sub>2</sub> = λ<sub>1</sub> − 10 = −11/3 &lt; 0. Max/≤ için λ<sub>2</sub> ≥ 0 gerekir ⇒ ihlal. Complementary slackness (x<sub>3</sub> = 20 aktif) ve primal kısıtlar sağlanır; bozulan yalnızca işaret kısıtıdır.`,
+      explain: `x<sub>3</sub> = 20 ve x<sub>1</sub> + x<sub>2</sub> = 20 iken x<sub>1</sub> = (27 − λ<sub>1</sub>)/2, x<sub>2</sub> = (45 − λ<sub>1</sub>)/4 toplamı 20 olacak şekilde λ<sub>1</sub> ≈ 6.33; x<sub>1</sub> ≈ 10.33, x<sub>2</sub> ≈ 9.67. 3. denklemden λ<sub>2</sub> = λ<sub>1</sub> − 10 ≈ −3.67 &lt; 0. Max/≤ için λ<sub>2</sub> ≥ 0 gerekir ⇒ ihlal. Complementary slackness (x<sub>3</sub> = 20 aktif) ve primal kısıtlar sağlanır; bozulan yalnızca işaret kısıtıdır.`,
     },
     {
       q: `Ex 4.24'ün KKT point'i (8.5, 8.75, 17.25) neden <b>global</b> optimumdur ve z kaçtır?`,
@@ -1697,7 +1697,7 @@ s.t. x<sub>1</sub> + x<sub>2</sub> − x<sub>3</sub> ≤ 0
   <tr><td><b>Golden Section</b></td><td>r = 0.618 (r²+r=1); x<sub>1</sub> = b − r(b−a), x<sub>2</sub> = a + r(b−a). max: f(x<sub>1</sub>)&lt;f(x<sub>2</sub>) ⇒ (x<sub>1</sub>,b]; f(x<sub>1</sub>)&gt;f(x<sub>2</sub>) ⇒ [a,x<sub>2</sub>); eşit ⇒ [a,x<sub>2</sub>]. Uzunluk × 0.618/iterasyon; k: L<sub>0</sub>·0.618<sup>k</sup> &lt; ε. Bir nokta yeniden kullanılır (ilk iterasyon 2, sonra 1 yeni f). Ex 4.17: 5 iterasyon, (−0.0762, 0.0815].</td></tr>
   <tr><td><b>Gradient search</b></td><td>max: v<sub>k+1</sub> = v<sub>k</sub> + t∇f(v<sub>k</sub>), t = argmax f(v<sub>k</sub>+t∇f), t ≥ 0 (min: −∇f). Dur: ||∇f|| &lt; 0.01. Zigzag, yavaş. Ex 4.21: t<sub>0</sub> = 0.5 ⇒ (3,2).</td></tr>
   <tr><td><b>Newton</b></td><td>H(x<sup>t</sup>) Δx = −∇f(x<sup>t</sup>); x<sup>t+1</sup> = x<sup>t</sup> + Δx. 1 değişken: Δx = −f'/f''. Az adım, adım başına pahalı. Kuadratik f ⇒ 1 adım.</td></tr>
-  <tr><td><b>Lagrange</b></td><td>L = f + Σλ<sub>i</sub>[b<sub>i</sub> − g<sub>i</sub>(x)]; g<sub>i</sub> = b<sub>i</sub>, Σλ<sub>i</sub>∇g<sub>i</sub> = ∇f. λ<sub>i</sub> = ∂z*/∂b<sub>i</sub> (shadow price). Ex 4.23: λ = 1/4, (69/28, 73/28), z = 15.017857.</td></tr>
+  <tr><td><b>Lagrange</b></td><td>L = f + Σλ<sub>i</sub>[b<sub>i</sub> − g<sub>i</sub>(x)]; g<sub>i</sub> = b<sub>i</sub>, Σλ<sub>i</sub>∇g<sub>i</sub> = ∇f. λ<sub>i</sub> = ∂z*/∂b<sub>i</sub> (shadow price). Ex 4.23: λ = 0.25, (2.464, 2.607), z = 15.017857.</td></tr>
   <tr><td><b>KKT</b></td><td>(1) Σλ<sub>i</sub>∇g<sub>i</sub> = ∇f; (2) λ<sub>i</sub>[b<sub>i</sub> − g<sub>i</sub>(x)] = 0; (3) işaret: <b>Max</b>: ≤ ⇒ λ≥0, ≥ ⇒ λ≤0; <b>Min</b>: ≤ ⇒ λ≤0, ≥ ⇒ λ≥0; = ⇒ urs; (4) primal kısıtlar. Necessary: kısıtlar doğrusal veya LICQ. Sufficient: convex program (f convex-min / concave-max; ≥ için g concave; ≤ için g convex; = doğrusal) ⇒ KKT = global. k eşitsizlik ⇒ 2<sup>k</sup> durum. Ex 4.24: λ<sub>1</sub>=10, λ<sub>2</sub>=0, x=(8.5, 8.75, 17.25), z=225.375.</td></tr>
   <tr><td><b>PC</b></td><td>LINGO / Excel Solver calculus-based ⇒ local extremum'a takılabilir (global garanti yok).</td></tr>
 </table>

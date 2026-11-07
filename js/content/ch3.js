@@ -53,7 +53,7 @@ s.t. 7x<sub>1</sub> + 3x<sub>2</sub> + ${m('−', 1)} − ${m('+', 1)} = 40     
 <div class="model">min z = 200${m('−', 1)} + 100${m('−', 2)} + 50${m('−', 3)} + ${m('+', 4)}
 s.t. (HIM, LIP, HIW aynı)
      100x<sub>1</sub> + 60x<sub>2</sub> + ${m('−', 4)} − ${m('+', 4)} = 600   (Budget goal)</div>
-<p><b>Optimal:</b> z = 100/3, x<sub>1</sub> = 13/3, x<sub>2</sub> = 10/3, ${m('+', 1)} = 1/3, ${m('+', 4)} = 100/3, diğerleri 0. Üç reklam goal'ü de karşılanır, bütçe $100/3 bin aşılır. (Kontrol: 7·13/3 + 3·10/3 = 121/3 = 40 + 1/3; 10·13/3 + 5·10/3 = 60; 5·13/3 + 4·10/3 = 35; 100·13/3 + 60·10/3 = 1900/3 = 600 + 100/3.)</p>
+<p><b>Optimal:</b> z = 33.33, x<sub>1</sub> = 4.33, x<sub>2</sub> = 3.33, ${m('+', 1)} = 0.33, ${m('+', 4)} = 33.33, diğerleri 0. Üç reklam goal'ü de karşılanır, bütçe $33.33 bin aşılır. (Kontrol, yaklaşık: 7 · 4.33 + 3 · 3.33 ≈ 40.33 = 40 + 0.33; 10 · 4.33 + 5 · 3.33 ≈ 60; 5 · 4.33 + 4 · 3.33 ≈ 35; 100 · 4.33 + 60 · 3.33 ≈ 633.33 = 600 + 33.33.)</p>
 <div class="warnbox"><b>Sınavda dikkat:</b> goal constraint'te işaretler hep <b>+ s⁻ − s⁺</b>; goal'ün yönü (en az/en fazla/tam) kısıtta değil, <b>amaçta hangi sapmanın</b> cezalandırıldığında görünür. Hard constraint (bütçe, Örnek 1) sapma almaz. GP her zaman bir <b>min</b> problemidir. Ağırlıklı GP'de penalty'ler birim başınadır (milyon kişi başına bin $) — ceza = penalty × sapma.</div>
 `;
 
@@ -141,10 +141,10 @@ s.t. (HIM, LIP, HIW aynı)
       explain: `Bütçede kötü olan aşmaktır (değer hedeften büyük) → s<sub>4</sub><sup>+</sup> cezalandırılır: min z = 200s<sub>1</sub><sup>−</sup> + 100s<sub>2</sub><sup>−</sup> + 50s<sub>3</sub><sup>−</sup> + s<sub>4</sub><sup>+</sup>. Bütçenin altında kalmak (s<sub>4</sub><sup>−</sup>) cezasızdır.`,
     },
     {
-      q: `Modified Priceler'in optimal çözümü x<sub>1</sub> = 13/3, x<sub>2</sub> = 10/3. Amaç değeri z ve bütçe aşımı nedir?`,
-      options: [`z = 250, aşım yok`, `z = 100/3, ${m('+', 4)} = 100/3 (bin $)`, `z = 0, tüm goal'ler karşılanır`, `z = 100/3, ${m('−', 4)} = 100/3`],
+      q: `Modified Priceler'in optimal çözümü x<sub>1</sub> = 4.33, x<sub>2</sub> = 3.33. Amaç değeri z ve bütçe aşımı nedir?`,
+      options: [`z = 250, aşım yok`, `z = 33.33, ${m('+', 4)} = 33.33 (bin $)`, `z = 0, tüm goal'ler karşılanır`, `z = 33.33, ${m('−', 4)} = 33.33`],
       answer: 1,
-      explain: `100·13/3 + 60·10/3 = 1300/3 + 600/3 = 1900/3 = 600 + 100/3 → s<sub>4</sub><sup>+</sup> = 100/3. Üç reklam goal'ü de karşılanır (s<sub>i</sub><sup>−</sup> = 0), bu yüzden z = 1·100/3. Örnek 1'e göre ceza 250'den 100/3'e düşer çünkü bütçe artık esnek.`,
+      explain: `100 · 4.33 + 60 · 3.33 ≈ 433.33 + 200 = 633.33 = 600 + 33.33 → s<sub>4</sub><sup>+</sup> = 33.33. Üç reklam goal'ü de karşılanır (s<sub>i</sub><sup>−</sup> = 0), bu yüzden z = 1 · 33.33. Örnek 1'e göre ceza 250'den 33.33'e düşer çünkü bütçe artık esnek.`,
     },
     {
       q: `Bir goal constraint'in optimal çözümünde ${m('−', 'i')} ve ${m('+', 'i')} için aşağıdakilerden hangisi doğrudur?`,
@@ -314,24 +314,24 @@ s.t. x<sub>1</sub> + 2x<sub>2</sub> + ${d('−', 1)} − ${d('+', 1)} = 40
   const T1 = tbl(
     [
       ['Row 0 (goal 1)', 0, 0, `−${P(1)}`, 0, 0, 0, 0, 0, 0, '0'],
-      ['Row 0 (goal 2)', 0, `(5/7)${P(2)}`, `−(10/7)${P(2)}`, `(10/7)${P(2)}`, 0, `−${P(2)}`, 0, 0, 0, `(20/7)${P(2)}`],
-      ['Row 0 (goal 3)', 0, `(13/7)${P(3)}`, `−(5/7)${P(3)}`, `(5/7)${P(3)}`, 0, 0, 0, `−${P(3)}`, 0, `(45/7)${P(3)}`],
-      ['Row 1 · x<sub>1</sub>', 1, '3/7', '1/7', '−1/7', 0, 0, 0, 0, 0, '40/7'],
-      [`Row 2 · ${m('−', 2)}`, 0, '5/7', '−10/7', '10/7', 1, '−1', 0, 0, 0, '20/7'],
-      [`Row 3 · ${m('−', 3)}`, 0, '13/7', '−5/7', '5/7', 0, 0, 1, '−1', 0, '45/7'],
-      ['Row 4 · s<sub>4</sub>', 0, '120/7', '−100/7', '100/7', 0, 0, 0, 0, 1, '200/7'],
+      ['Row 0 (goal 2)', 0, `0.71${P(2)}`, `−1.43${P(2)}`, `1.43${P(2)}`, 0, `−${P(2)}`, 0, 0, 0, `2.86${P(2)}`],
+      ['Row 0 (goal 3)', 0, `1.86${P(3)}`, `−0.71${P(3)}`, `0.71${P(3)}`, 0, 0, 0, `−${P(3)}`, 0, `6.43${P(3)}`],
+      ['Row 1 · x<sub>1</sub>', 1, '0.43', '0.14', '−0.14', 0, 0, 0, 0, 0, '5.71'],
+      [`Row 2 · ${m('−', 2)}`, 0, '0.71', '−1.43', '1.43', 1, '−1', 0, 0, 0, '2.86'],
+      [`Row 3 · ${m('−', 3)}`, 0, '1.86', '−0.71', '0.71', 0, 0, 1, '−1', 0, '6.43'],
+      ['Row 4 · s<sub>4</sub>', 0, '17.14', '−14.29', '14.29', 0, 0, 0, 0, 1, '28.57'],
     ],
     H
   );
   const T2 = tbl(
     [
       ['Row 0 (goal 1)', 0, 0, `−${P(1)}`, 0, 0, 0, 0, 0, 0, '0'],
-      ['Row 0 (goal 2)', 0, `−${P(2)}`, 0, 0, 0, `−${P(2)}`, 0, 0, `−(1/10)${P(2)}`, '0'],
-      ['Row 0 (goal 3)', 0, `${P(3)}`, 0, 0, 0, 0, 0, `−${P(3)}`, `−(1/20)${P(3)}`, `5${P(3)}`],
-      ['Row 1 · x<sub>1</sub>', 1, '3/5', 0, 0, 0, 0, 0, 0, '1/100', '6'],
-      [`Row 2 · ${m('−', 2)}`, 0, '−1', 0, 0, 1, '−1', 0, 0, '−1/10', '0'],
-      [`Row 3 · ${m('−', 3)}`, 0, 1, 0, 0, 0, 0, 1, '−1', '−1/20', '5'],
-      [`Row 4 · ${m('+', 1)}`, 0, '6/5', '−1', 1, 0, 0, 0, 0, '7/100', '2'],
+      ['Row 0 (goal 2)', 0, `−${P(2)}`, 0, 0, 0, `−${P(2)}`, 0, 0, `−0.10${P(2)}`, '0'],
+      ['Row 0 (goal 3)', 0, `${P(3)}`, 0, 0, 0, 0, 0, `−${P(3)}`, `−0.05${P(3)}`, `5${P(3)}`],
+      ['Row 1 · x<sub>1</sub>', 1, '0.60', 0, 0, 0, 0, 0, 0, '0.01', '6'],
+      [`Row 2 · ${m('−', 2)}`, 0, '−1', 0, 0, 1, '−1', 0, 0, '−0.10', '0'],
+      [`Row 3 · ${m('−', 3)}`, 0, 1, 0, 0, 0, 0, 1, '−1', '−0.05', '5'],
+      [`Row 4 · ${m('+', 1)}`, 0, '1.20', '−1', 1, 0, 0, 0, 0, '0.07', '2'],
     ],
     H
   );
@@ -359,9 +359,9 @@ s.t. 7x<sub>1</sub> + 3x<sub>2</sub> + ${m('−', 1)} − ${m('+', 1)} = 40     
      100x<sub>1</sub> + 60x<sub>2</sub> + s<sub>4</sub> = 600              (Budget, s<sub>4</sub> slack)</div>
 <p>Üç Row 0: z<sub>1</sub> − P<sub>1</sub>${m('−', 1)} = 0, z<sub>2</sub> − P<sub>2</sub>${m('−', 2)} = 0, z<sub>3</sub> − P<sub>3</sub>${m('−', 3)} = 0. Başlangıç bfs: <b>BV = {${m('−', 1)}, ${m('−', 2)}, ${m('−', 3)}, s<sub>4</sub>}</b>. Basic değişkenler Row 0'lardan yok edilir: "P<sub>1</sub>×Row 1"i Row 0 (goal 1)'e, "P<sub>2</sub>×Row 2"yi Row 0 (goal 2)'ye, "P<sub>3</sub>×Row 3"ü Row 0 (goal 3)'e ekle:</p>
 <div style="overflow-x:auto">${T0}</div>
-<p><b>Pivot 1.</b> Goal 1 karşılanmıyor (z<sub>1</sub> = 40P<sub>1</sub>). Row 0 (goal 1)'de en pozitif: x<sub>1</sub> (7P<sub>1</sub>). Ratio test: 40/7, 60/10 = 6, 35/5 = 7, 600/100 = 6 → en küçük 40/7, <b>${m('−', 1)} çıkar</b>.</p>
+<p><b>Pivot 1.</b> Goal 1 karşılanmıyor (z<sub>1</sub> = 40P<sub>1</sub>). Row 0 (goal 1)'de en pozitif: x<sub>1</sub> (7P<sub>1</sub>). Ratio test: 40 / 7 = 5.71, 60 / 10 = 6.00, 35 / 5 = 7.00, 600 / 100 = 6.00 → en küçük 5.71, <b>${m('−', 1)} çıkar</b>.</p>
 <div style="overflow-x:auto">${T1}</div>
-<p><b>Pivot 2.</b> Goal 1 karşılandı (z<sub>1</sub> = 0). Goal 2: z<sub>2</sub> = (20/7)P<sub>2</sub>. Row 0 (goal 2)'de pozitif olanlar x<sub>2</sub> (5/7)P<sub>2</sub> ve ${m('+', 1)} (10/7)P<sub>2</sub>; ikisinin de Row 0 (goal 1)'deki katsayısı 0 (negatif değil) → en pozitif <b>${m('+', 1)} girer</b>. (${m('−', 1)}'in goal 1 satırındaki katsayısı −P<sub>1</sub> olduğundan o zaten aday olamaz.) Ratio test: Row 2: (20/7)/(10/7) = 2, Row 3: (45/7)/(5/7) = 9, Row 4: (200/7)/(100/7) = 2 → Row 2 ile Row 4 arasında <b>eşitlik</b>. Burada s<sub>4</sub> çıkarılır (Row 4):</p>
+<p><b>Pivot 2.</b> Goal 1 karşılandı (z<sub>1</sub> = 0). Goal 2: z<sub>2</sub> = 2.86P<sub>2</sub>. Row 0 (goal 2)'de pozitif olanlar x<sub>2</sub> 0.71P<sub>2</sub> ve ${m('+', 1)} 1.43P<sub>2</sub>; ikisinin de Row 0 (goal 1)'deki katsayısı 0 (negatif değil) → en pozitif <b>${m('+', 1)} girer</b>. (${m('−', 1)}'in goal 1 satırındaki katsayısı −P<sub>1</sub> olduğundan o zaten aday olamaz.) Ratio test (tablodaki yuvarlanmış değerlerle yaklaşık): Row 2: 2.86 / 1.43 ≈ 2, Row 3: 6.43 / 0.71 ≈ 9, Row 4: 28.57 / 14.29 ≈ 2 (tam değerlerle 2, 9, 2) → Row 2 ile Row 4 arasında <b>eşitlik</b>. Burada s<sub>4</sub> çıkarılır (Row 4):</p>
 <div style="overflow-x:auto">${T2}</div>
 <p><b>Optimallik.</b> z<sub>1</sub> = z<sub>2</sub> = 0, goal 3 karşılanmıyor (z<sub>3</sub> = 5P<sub>3</sub>). Row 0 (goal 3)'te pozitif katsayılı tek değişken x<sub>2</sub> (P<sub>3</sub>); ama x<sub>2</sub>'nin Row 0 (goal 2)'deki katsayısı <b>−P<sub>2</sub></b> → girerse goal 2'nin sapması artar, <b>giremez</b>. Tablo optimaldir.</p>
 <p><b>Sonuç (notlarla aynı):</b> z<sub>3</sub> = 5P<sub>3</sub>, x<sub>1</sub> = 6, x<sub>2</sub> = 0, ${m('+', 1)} = 2, ${m('−', 3)} = 5, diğer sapmalar 0. 6 dakika futbol reklamı; goal 1 ve 2 karşılanır, goal 3 karşılanmaz (30 milyon HIW).</p>
@@ -426,17 +426,17 @@ s.t. 7x<sub>1</sub> + 3x<sub>2</sub> + ${m('−', 1)} − ${m('+', 1)} = 40     
       explain: `Notlar: "If a variable has a negative coefficient in row 0 (goal i') associated with a goal having a higher priority than i', then the variable cannot enter the basis." Örnek 4'ün son tablosu tam olarak budur ve tablo optimaldir. (P<sub>2</sub> ⋙ P<sub>3</sub>.)`,
     },
     {
-      q: `Örnek 4'ün ilk pivotunda x<sub>1</sub> girer. Ratio test oranları 40/7, 6, 7, 6. Hangi değişken çıkar ve yeni z<sub>1</sub> nedir?`,
-      options: [`${m('−', 1)} çıkar, z<sub>1</sub> = 0`, `${m('−', 2)} çıkar, z<sub>1</sub> = 0`, `s<sub>4</sub> çıkar, z<sub>1</sub> = 40P<sub>1</sub>/7`, `${m('−', 1)} çıkar, z<sub>1</sub> = 40P<sub>1</sub>/7`],
+      q: `Örnek 4'ün ilk pivotunda x<sub>1</sub> girer. Ratio test oranları 5.71, 6, 7, 6. Hangi değişken çıkar ve yeni z<sub>1</sub> nedir?`,
+      options: [`${m('−', 1)} çıkar, z<sub>1</sub> = 0`, `${m('−', 2)} çıkar, z<sub>1</sub> = 0`, `s<sub>4</sub> çıkar, z<sub>1</sub> = 5.71P<sub>1</sub>`, `${m('−', 1)} çıkar, z<sub>1</sub> = 5.71P<sub>1</sub>`],
       answer: 0,
-      explain: `En küçük oran 40/7 (Row 1) → s<sub>1</sub><sup>−</sup> çıkar; x<sub>1</sub> = 40/7. z<sub>1</sub> = 40P<sub>1</sub> − 7P<sub>1</sub>·40/7 = 0 → goal 1 karşılandı (7·40/7 = 40 HIM).`,
+      explain: `En küçük oran 40 / 7 = 5.71 (Row 1) → s<sub>1</sub><sup>−</sup> çıkar; x<sub>1</sub> = 5.71. z<sub>1</sub> = 40P<sub>1</sub> − 7P<sub>1</sub> · 5.71 ≈ 0 → goal 1 karşılandı (7 · 5.71 ≈ 40 HIM; tam değerle 7 · 40 / 7 = 40).`,
     },
     {
-      q: `Örnek 4'te ilk pivottan sonra z<sub>1</sub> = 0 ve Row 0 (goal 2)'de x<sub>2</sub>: (5/7)P<sub>2</sub>, ${m('+', 1)}: (10/7)P<sub>2</sub>, ${m('−', 1)}: −(10/7)P<sub>2</sub>. Hangi değişken girer?`,
+      q: `Örnek 4'te ilk pivottan sonra z<sub>1</sub> = 0 ve Row 0 (goal 2)'de x<sub>2</sub>: 0.71P<sub>2</sub>, ${m('+', 1)}: 1.43P<sub>2</sub>, ${m('−', 1)}: −1.43P<sub>2</sub>. Hangi değişken girer?`,
       options: [`x<sub>2</sub>`, `${m('+', 1)}`, `${m('−', 1)}`, `Hiçbiri; tablo optimal`],
       answer: 1,
       keepOrder: true,
-      explain: `Goal 2 karşılanmıyor (z<sub>2</sub> = (20/7)P<sub>2</sub>). Pozitif katsayılılardan en büyüğü s<sub>1</sub><sup>+</sup> (10/7 &gt; 5/7); Row 0 (goal 1)'deki katsayısı 0 olduğu için engel yok. Fazla HIM gösterimi (s<sub>1</sub><sup>+</sup>) goal 1'i bozmaz.`,
+      explain: `Goal 2 karşılanmıyor (z<sub>2</sub> = 2.86P<sub>2</sub>). Pozitif katsayılılardan en büyüğü s<sub>1</sub><sup>+</sup> (1.43 &gt; 0.71); Row 0 (goal 1)'deki katsayısı 0 olduğu için engel yok. Fazla HIM gösterimi (s<sub>1</sub><sup>+</sup>) goal 1'i bozmaz.`,
     },
     {
       q: `GP simplex'te bir tablo ne zaman <b>optimaldir</b>?`,
@@ -460,12 +460,12 @@ s.t. 7x<sub>1</sub> + 3x<sub>2</sub> + ${m('−', 1)} − ${m('+', 1)} = 40     
       q: `Örnek 4'ün optimal tablosundan okunan çözüm hangisidir?`,
       options: [
         `x<sub>1</sub> = 6, x<sub>2</sub> = 0, ${m('+', 1)} = 2, ${m('−', 3)} = 5, z<sub>3</sub> = 5P<sub>3</sub>`,
-        `x<sub>1</sub> = 13/3, x<sub>2</sub> = 10/3, tüm goal'ler karşılanır`,
-        `x<sub>1</sub> = 40/7, x<sub>2</sub> = 0, z<sub>2</sub> = (20/7)P<sub>2</sub>`,
+        `x<sub>1</sub> = 4.33, x<sub>2</sub> = 3.33, tüm goal'ler karşılanır`,
+        `x<sub>1</sub> = 5.71, x<sub>2</sub> = 0, z<sub>2</sub> = 2.86P<sub>2</sub>`,
         `x<sub>1</sub> = 0, x<sub>2</sub> = 10, ${m('−', 1)} = 10`,
       ],
       answer: 0,
-      explain: `Son tablo: x<sub>1</sub> = 6, s<sub>1</sub><sup>+</sup> = 2, s<sub>3</sub><sup>−</sup> = 5, s<sub>2</sub><sup>−</sup> = 0 (basic, degenerate); z<sub>1</sub> = z<sub>2</sub> = 0, z<sub>3</sub> = 5P<sub>3</sub>. 13/3, 10/3 Modified Priceler'in (bütçe goal'ü) çözümüdür; 40/7 ilk pivottan sonraki ara çözümdür.`,
+      explain: `Son tablo: x<sub>1</sub> = 6, s<sub>1</sub><sup>+</sup> = 2, s<sub>3</sub><sup>−</sup> = 5, s<sub>2</sub><sup>−</sup> = 0 (basic, degenerate); z<sub>1</sub> = z<sub>2</sub> = 0, z<sub>3</sub> = 5P<sub>3</sub>. 4.33, 3.33 Modified Priceler'in (bütçe goal'ü) çözümüdür; 5.71 ilk pivottan sonraki ara çözümdür.`,
     },
   ];
 
@@ -477,7 +477,7 @@ s.t. 7x<sub>1</sub> + 3x<sub>2</sub> + ${m('−', 1)} − ${m('+', 1)} = 40     
   <tr><th>Kavram</th><th>Formül / kural</th></tr>
   <tr><td><b>Goal constraint</b></td><td>(ifade) + s<sub>i</sub><sup>−</sup> − s<sub>i</sub><sup>+</sup> = hedef; s<sub>i</sub><sup>+</sup> = aşım, s<sub>i</sub><sup>−</sup> = eksik; en az biri 0</td></tr>
   <tr><td><b>Amaçta hangi sapma?</b></td><td>"en az" → s<sup>−</sup> · "en fazla" → s<sup>+</sup> · "tam" → s<sup>−</sup> + s<sup>+</sup>. Hard constraint sapma almaz. Her zaman <b>min</b>.</td></tr>
-  <tr><td><b>Weighted GP</b></td><td>min Σ (penalty × istenmeyen sapma). Priceler: min 200s<sub>1</sub><sup>−</sup> + 100s<sub>2</sub><sup>−</sup> + 50s<sub>3</sub><sup>−</sup> → x = (6, 0), z = 250. Modified (bütçe goal'ü, + s<sub>4</sub><sup>+</sup>): x = (13/3, 10/3), z = 100/3</td></tr>
+  <tr><td><b>Weighted GP</b></td><td>min Σ (penalty × istenmeyen sapma). Priceler: min 200s<sub>1</sub><sup>−</sup> + 100s<sub>2</sub><sup>−</sup> + 50s<sub>3</sub><sup>−</sup> → x = (6, 0), z = 250. Modified (bütçe goal'ü, + s<sub>4</sub><sup>+</sup>): x = (4.33, 3.33), z = 33.33</td></tr>
   <tr><td><b>Preemptive GP</b></td><td>P<sub>1</sub> ⋙ P<sub>2</sub> ⋙ …: önce P<sub>1</sub>, onu bozmadan P<sub>2</sub>, … (lexicographic). Bir goal'e yaklaşmak üst önceliği bozuyorsa dur.</td></tr>
   <tr><td><b>Grafik (2 değişken)</b></td><td>min d<sup>−</sup> → "≥" yarı-düzlemi (orijinin karşısı); min d<sup>+</sup> → "≤" (orijin tarafı). Karşılanamazsa bölgedeki en iyi değer alınır, sapma = |hedef − değer|. Beaver Creek: (15, 20), d<sub>1</sub><sup>+</sup> = 15</td></tr>
   <tr><td><b>GP simplex</b></td><td>Her goal için Row 0: z<sub>i</sub> − P<sub>i</sub>·sapma = 0; başlangıç BV {s<sub>i</sub><sup>−</sup>, slack}; "P<sub>i</sub>×Row" ekleyerek düzelt. Entering: karşılanmamış en yüksek öncelikli goal'ün satırında <b>en pozitif</b>; daha yüksek öncelikli satırda <b>negatif</b> katsayılı değişken giremez. Ratio test olağan; tüm Row 0'lar güncellenir.</td></tr>

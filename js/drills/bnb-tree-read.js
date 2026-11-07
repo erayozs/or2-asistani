@@ -417,7 +417,7 @@
         statement: `<p>Aşağıdaki IP, Branch &amp; Bound ile çözülmüş ve ağaç tamamlanmıştır (her düğümde LP çözümü verilmiştir):</p>
           ${OR.bnbSteps.modelHtml(P, { tail: 'x<sub>1</sub>, x<sub>2</sub> ≥ 0 and integer' })}
           <p><b>Kurallar:</b></p>${conventions(o)}
-          <p class="muted">Soruları sağdaki ağaca bakarak cevapla. Sayıları kesir (15/4) veya ondalık (3.75) olarak girebilirsin.</p>`,
+          <p class="muted">Soruları sağdaki ağaca bakarak cevapla. Sayıları ondalık olarak gir (ör. 3.75).</p>`,
         viz: plainTree(tr),
         steps,
         solution: `<b>Optimal:</b> z* = ${tr.best.z.show()}, x<sub>1</sub> = ${tr.best.x[0]}, x<sub>2</sub> = ${tr.best.x[1]} · ${tr.nSolved} LP çözüldü · kural: ${o.order === 'lifo' ? `LIFO (önce ${o.firstChild === 'down' ? '≤' : '≥'} dalı)` : 'jumptracking'}.`,

@@ -212,7 +212,7 @@ s.t. x<sub>1</sub> + 2x<sub>2</sub> + x<sub>3</sub> ≤ 10
         `LR çözümünü en yakın tam sayılara yuvarlamak her zaman feasible bir IP çözümü verir.`,
       ],
       answer: [0, 2],
-      explain: `Max problemde LR daha az kısıtlı olduğu için z<sub>LR</sub> ≥ z<sub>IP</sub>: 41.3 bir <b>upper bound</b>'dur. LR çözümü tamamen integer çıkarsa (naturally integer LP) IP için de feasible ve optimaldir. "≥ 41.3" yanlıştır (yön ters). Yuvarlama feasibility'yi bozabilir (örn. 2.5'teki Example 5'te (15/4, 9/4) → (4, 2) infeasible'dır).`,
+      explain: `Max problemde LR daha az kısıtlı olduğu için z<sub>LR</sub> ≥ z<sub>IP</sub>: 41.3 bir <b>upper bound</b>'dur. LR çözümü tamamen integer çıkarsa (naturally integer LP) IP için de feasible ve optimaldir. "≥ 41.3" yanlıştır (yön ters). Yuvarlama feasibility'yi bozabilir (örn. 2.5'teki Example 5'te (3.75, 2.25) → (4, 2) infeasible'dır).`,
     },
     {
       q: `Bir <b>min</b> IP'nin LR'sinin optimal değeri z = 17.5'tir. IP'nin optimal değeri z* için ne söylenebilir?`,
@@ -308,7 +308,7 @@ s.t. x<sub>1</sub> + 2x<sub>2</sub> + x<sub>3</sub> ≤ 10
     },
     {
       q: `Complete enumeration kullanan bir çözümde binary değişken sayısı 20'den 21'e çıkarsa incelenecek çözüm sayısı nasıl değişir?`,
-      options: [`2 katına çıkar`, `1 artar`, `21/20 oranında artar`, `21 katına çıkar`],
+      options: [`2 katına çıkar`, `1 artar`, `1.05 katına çıkar`, `21 katına çıkar`],
       answer: 0,
       explain: `2<sup>21</sup> = 2 · 2<sup>20</sup>: her yeni binary değişken olasılık sayısını <b>iki katına</b> çıkarır. Bu üssel büyüme, enumeration'ın büyük problemlerde neden uygulanamadığının özüdür.`,
     },

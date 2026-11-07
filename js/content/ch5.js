@@ -34,7 +34,7 @@ s.t. Ax = b
   <li><b>Δx = Pd</b>, projection matrix <b>P = I − A<sup>T</sup>(AA<sup>T</sup>)<sup>−1</sup>A</b>.</li>
   <li>Max problemde <b>Δx = Pc</b>, min problemde <b>Δx = −Pc</b> (c ≠ 0 projeksiyonu) her x'te <b>improving direction</b>'dır.</li>
 </ul>
-<p>Küçük örnek (notlarda yok): A = [1 1 1] (x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = b), d = (3, 0, 0). AA<sup>T</sup> = 3, Ad = 3 → Pd = d − A<sup>T</sup>·(3/3) = (2, −1, −1); bileşenler toplamı 0, yani AΔx = 0 ✓.</p>
+<p>Küçük örnek (notlarda yok): A = [1 1 1] (x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = b), d = (3, 0, 0). AA<sup>T</sup> = 3, Ad = 3 → (AA<sup>T</sup>)<sup>−1</sup>Ad = 3 / 3 = 1 → Pd = d − A<sup>T</sup>·1 = (2, −1, −1); bileşenler toplamı 0, yani AΔx = 0 ✓.</p>
 
 <h3>Affine Scaling yaklaşımı</h3>
 <ol>
@@ -51,16 +51,16 @@ s.t. Ax = b
 <div class="model">max 90x<sub>1</sub> + 150x<sub>2</sub>
 s.t. 0.5x<sub>1</sub> + x<sub>2</sub> + s<sub>1</sub> = 3,   x<sub>1</sub>, x<sub>2</sub>, s<sub>1</sub> ≥ 0
 x<sup>(0)</sup> = (1, 0.5, 2)<sup>T</sup></div>
-<p>Notlar cevabı web sayfasına bırakır; aşağıdaki ilk iterasyon yukarıdaki formüllerle tam kesirlerle hesaplanmıştır (notlarda yok):</p>
+<p>Notlar cevabı web sayfasına bırakır; aşağıdaki ilk iterasyon yukarıdaki formüllerle hesaplanmıştır (notlarda yok; ara değerler tabloda yuvarlanmış gösterilir, hesap yuvarlanmamış değerlerle yapılmıştır):</p>
 <table>
   <tr><th>Adım</th><th>Değer</th></tr>
   <tr><td>D</td><td>diag(1, 0.5, 2) (x<sup>(0)</sup> interior: hepsi &gt; 0 ve 0.5 + 0.5 + 2 = 3)</td></tr>
   <tr><td>Ã = AD, c̃ = Dc</td><td>Ã = [0.5 0.5 2], c̃ = (90, 75, 0)</td></tr>
-  <tr><td>ÃÃ<sup>T</sup>, Ãc̃</td><td>0.25 + 0.25 + 4 = 4.5; 45 + 37.5 = 82.5 → oran 82.5/4.5 = 55/3</td></tr>
-  <tr><td>c<sub>p</sub> = c̃ − Ã<sup>T</sup>(55/3)</td><td>(485/6, 395/6, −110/3) ≈ (80.83, 65.83, −36.67)</td></tr>
-  <tr><td>v, α</td><td>v = 110/3 ≈ 36.67, α = 0.8 → α/v = 6/275</td></tr>
-  <tr><td>x̃<sub>new</sub> = 1 + (α/v)c<sub>p</sub></td><td>(152/55, 134/55, 0.2) ≈ (2.764, 2.436, 0.2)</td></tr>
-  <tr><td>x<sup>(1)</sup> = Dx̃<sub>new</sub></td><td>(152/55, 67/55, 0.4) ≈ (2.764, 1.218, 0.4); kontrol 0.5·2.764 + 1.218 + 0.4 = 3 ✓</td></tr>
+  <tr><td>ÃÃ<sup>T</sup>, Ãc̃</td><td>0.25 + 0.25 + 4 = 4.5; 45 + 37.5 = 82.5 → oran 82.5 / 4.5 ≈ 18.33</td></tr>
+  <tr><td>c<sub>p</sub> = c̃ − Ã<sup>T</sup>(18.33)</td><td>≈ (80.83, 65.83, −36.67)</td></tr>
+  <tr><td>v, α</td><td>v ≈ 36.67, α = 0.8 → α/v ≈ 0.0218</td></tr>
+  <tr><td>x̃<sub>new</sub> = 1 + (α/v)c<sub>p</sub></td><td>≈ (2.764, 2.436, 0.2)</td></tr>
+  <tr><td>x<sup>(1)</sup> = Dx̃<sub>new</sub></td><td>≈ (2.764, 1.218, 0.4); kontrol 0.5·2.764 + 1.218 + 0.4 = 3 ✓</td></tr>
 </table>
 <p>Amaç değeri 165 → 431.5; sonraki iterasyonlar ≈ 494.3, 526.1, … değerleriyle optimum x* = (6, 0, 0), z* = 540'a yaklaşır (sınıra yalnızca limitte varılır). Slack'in ölçeklenmiş değeri tam 1 − α = 0.2 olur: en negatif bileşen tam olarak α oranında ilerler.</p>
 <div class="warnbox"><b>Sınavda dikkat:</b> simplex = exponential (a·2<sup>n</sup>), IPM = polynomial (b·n<sup>c</sup>). Max'ta Pc, min'de −Pc. Feasible yön koşulu AΔx = 0 (Ax = b değil). v, c<sub>p</sub>'nin negatif bileşenlerinden mutlak değeri en büyük olanın mutlak değeridir; α = 0.8. Ölçekleme sonrası mevcut nokta (1, 1, 1)'dir.</div>
@@ -154,7 +154,7 @@ x<sup>(0)</sup> = (1, 0.5, 2)<sup>T</sup></div>
       q: `A = [1 1 1] ve d = (3, 0, 0) için projekte edilmiş yön Pd nedir?`,
       options: [`(2, −1, −1)`, `(3, 0, 0)`, `(1, 1, 1)`, `(1, −1, 0)`],
       answer: 0,
-      explain: `AA<sup>T</sup> = 3, Ad = 3 → Pd = d − A<sup>T</sup>(3/3) = (3, 0, 0) − (1, 1, 1) = (2, −1, −1). Bileşenler toplamı 0 → AΔx = 0 ✓. (Örnek notlarda yok; formül notlardaki P'dir.)`,
+      explain: `AA<sup>T</sup> = 3, Ad = 3 → (AA<sup>T</sup>)<sup>−1</sup>Ad = 3 / 3 = 1 → Pd = d − A<sup>T</sup>·1 = (3, 0, 0) − (1, 1, 1) = (2, −1, −1). Bileşenler toplamı 0 → AΔx = 0 ✓. (Örnek notlarda yok; formül notlardaki P'dir.)`,
     },
     {
       q: `Affine scaling'de x̃<sub>new</sub> = 1 + (α/v)c<sub>p</sub> güncellemesinde v nedir ve notlarda α kaç seçilir?`,
@@ -201,7 +201,7 @@ x<sup>(0)</sup> = (1, 0.5, 2)<sup>T</sup></div>
   <tr><td><b>Interior point</b></td><td>max cx, Ax = b, x ≥ 0; pozitif olabilen her bileşen &gt; 0</td></tr>
   <tr><td><b>Projeksiyon</b></td><td>Feasible yön: AΔx = 0. Δx = Pd, P = I − A<sup>T</sup>(AA<sup>T</sup>)<sup>−1</sup>A. Max: Pc, min: −Pc</td></tr>
   <tr><td><b>Affine scaling</b></td><td>D = diag(x'), Ã = AD, c̃ = Dc, c<sub>p</sub> = Pc̃ (P, Ã ile); x̃ = 1 + (α/v)c<sub>p</sub>, v = |en negatif c<sub>p</sub> bileşeni|, α = 0.8; x = Dx̃. Değer pek değişmeyince dur</td></tr>
-  <tr><td><b>Frannie (x<sup>(0)</sup> = (1, 0.5, 2))</b></td><td>c<sub>p</sub> = (485/6, 395/6, −110/3), x<sup>(1)</sup> ≈ (2.764, 1.218, 0.4), z: 165 → 431.5 (optimum (6, 0, 0), 540)</td></tr>
+  <tr><td><b>Frannie (x<sup>(0)</sup> = (1, 0.5, 2))</b></td><td>c<sub>p</sub> ≈ (80.83, 65.83, −36.67), x<sup>(1)</sup> ≈ (2.764, 1.218, 0.4), z: 165 → 431.5 (optimum (6, 0, 0), 540)</td></tr>
 </table>
 </section>
 `;

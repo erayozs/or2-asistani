@@ -122,19 +122,41 @@
       if (s === '-0') s = '0';
       return s;
     }
+    // Display form used everywhere on the site: integers as-is, everything else as a decimal with
+    // at least p places ("0.50", "41.25"). An exact 3-place decimal keeps its 3rd place ("1.125");
+    // anything longer is rounded half away from zero to p places ("0.33"). Exact BigInt rounding.
+    fixed(p = 2) {
+      if (this.isInt()) return this.n.toString();
+      let places = p;
+      if (p === 2 && 1000n % this.d === 0n && 100n % this.d !== 0n) places = 3;
+      const s = 10n ** BigInt(places);
+      const a = babs(this.n) * s;
+      let q = a / this.d;
+      if (2n * (a % this.d) >= this.d) q += 1n;
+      const ip = (q / s).toString();
+      const fp = places ? '.' + (q % s).toString().padStart(places, '0') : '';
+      return (this.n < 0n && q !== 0n ? '-' : '') + ip + fp;
+    }
     toString() {
+      return this.fixed();
+    }
+    // "41.25" or "41" (decimal; fractions are never shown as a/b)
+    show(p = 2) {
+      return this.fixed(p);
+    }
+    html() {
+      return this.fixed();
+    }
+    // exact "a/b" form — for keys, tests and debugging only, never for display
+    exact() {
       return this.d === 1n ? this.n.toString() : `${this.n}/${this.d}`;
     }
-    // "165/4 (≈41.25)" or "41"
-    show(p = 2) {
-      return this.isInt() ? this.n.toString() : `${this.n}/${this.d} (≈${this.dec(p)})`;
-    }
-    // compact HTML form, e.g. 165/4
-    html() {
-      return this.isInt() ? this.n.toString() : `${this.n}/${this.d}`;
+    // true if the value is a decimal with at most p places (den divides 10^p)
+    isNice(p = 2) {
+      return (10n ** BigInt(p)) % this.d === 0n;
     }
     key() {
-      return this.toString();
+      return this.exact();
     }
   }
 
@@ -142,7 +164,7 @@
   OR.F = (x) => Frac.of(x);
 
   /* Check a user-typed number against the correct value.
-     Accepts exact fractions ("165/4") and decimals ("41.25", "41,25", rounded to ~2 places).
+     Accepts decimals ("41.25", "41,25", rounded to ~2 places) and, silently, exact fractions ("165/4").
      Returns {ok, parsed:boolean} */
   OR.checkNum = function (userStr, correct, tol) {
     const u = Frac.parse(userStr);

@@ -1,5 +1,6 @@
 /* 2.5.2 · B&B for a binary IP (capital budgeting style, lecture notes Example 7).
    - 4 (or 5) binary variables, 2-3 "<=" constraints. Coefficients are small integers, or (option) one-decimal numbers like the notes.
+   - Every LP value at every node is a decimal with at most 2 places (constraint matrix with all minors dividing 100, see niceMatrix).
    - First question: how to build the LP relaxation (0 <= x_j <= 1).
    - 4-variable LPs are not solved by hand: LP results are given (askLP option turns the LP questions on),
      the student makes the B&B decisions (branch / fathom / which node next / which variable).
@@ -42,21 +43,87 @@
     return false;
   }
 
-  /* Instance generator. o = {n, order, firstChild, dec}. Works on integer data; "dec" only changes the
-     coefficient ranges (c: 1..6, a: 1..15, later shown divided by 10, like Example 7). */
+  // ---- "nice" constraint matrices ---------------------------------------
+  // An LP vertex solves B·y = r for a square submatrix B of A (binding rows × fractional columns; the other variables sit
+  // at their bounds 0/1), so with integer data every value is (integer) / det(B). If EVERY square minor of A is 0 or a
+  // divisor of D = 100, then every x and z at every B&B node is a decimal with at most 2 places (14/5 = 2.8, never 11/7).
+  const DET_D = 100;
+  function det(M) {
+    const k = M.length;
+    if (k === 1) return M[0][0];
+    if (k === 2) return M[0][0] * M[1][1] - M[0][1] * M[1][0];
+    let d = 0;
+    for (let j = 0; j < k; j++) d += (j % 2 ? -1 : 1) * M[0][j] * det(M.slice(1).map((r) => r.filter((_, jj) => jj !== j)));
+    return d;
+  }
+  function subsets(n, k, start = 0, acc = [], out = []) {
+    if (acc.length === k) { out.push(acc.slice()); return out; }
+    for (let i = start; i <= n - (k - acc.length); i++) { acc.push(i); subsets(n, k, i + 1, acc, out); acc.pop(); }
+    return out;
+  }
+  // Random m×n matrix with entries from S (weighted list) whose square minors all divide D (or are 0). Filled entry by
+  // entry: entry (r,j) only has to be checked against the minors that contain both row r and column j (rows ≤ r, cols ≤ j).
+  function niceMatrix(rng, m, n, S, D) {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const A = range(m).map(() => new Array(n).fill(0));
+      let ok = true;
+      for (let r = 0; r < m && ok; r++) {
+        for (let j = 0; j < n && ok; j++) {
+          const cand = rng.shuffle(S.slice());
+          let placed = false;
+          for (const v of cand) {
+            A[r][j] = v;
+            let good = D % v === 0;
+            for (let k = 2; k <= Math.min(r, j) + 1 && good; k++) {
+              for (const R of subsets(r, k - 1)) {
+                for (const C of subsets(j, k - 1)) {
+                  const rows = R.concat([r]), cols = C.concat([j]);
+                  const d = Math.abs(det(rows.map((x) => cols.map((y) => A[x][y]))));
+                  if (d !== 0 && D % d !== 0) { good = false; break; }
+                }
+                if (!good) break;
+              }
+            }
+            if (good) { placed = true; break; }
+          }
+          if (!placed) ok = false;
+        }
+      }
+      if (ok) return A;
+    }
+    return null;
+  }
+
+  /* Instance generator. o = {n, order, firstChild, dec}. Works on integer data; "dec" means the data is later shown
+     divided by 10 (like Example 7): c 1..6 → 0.1..0.6, a ∈ {1,2,4,5,10} → 0.1..1.
+     Constraint coefficients come from {1,2,4,5,10} with all minors dividing 100 (niceMatrix), so every LP value is a short
+     decimal; opts.accept double-checks it (and, in "dec" mode, that z / 10 is still a ≤ 2-place decimal) and stops a
+     B&B run as soon as an instance is hopeless (root not suitable, alternative LP optima). */
+  const COEF = [1, 1, 2, 2, 4, 4, 5, 5, 10]; // 10 a bit rarer
   function genBin(rng, o) {
     const n = o.n;
+    const nice = o.dec
+      ? (lp) => lp.status !== 'optimal' || (lp.z.div(10).isNice(2) && lp.x.every((v) => v.isNice(2)))
+      : (lp) => OR.bnb.niceLP(lp, 2);
     for (let tries = 0; tries < 2000; tries++) {
       const m = rng.int(2, 3);
+      const A = niceMatrix(rng, m, n, COEF, DET_D);
+      if (!A) continue;
       const c = range(n).map(() => (o.dec ? rng.int(1, 6) : rng.int(2, 12)));
-      const A = range(m).map(() => range(n).map(() => (o.dec ? rng.int(1, 15) : rng.int(1, 9))));
       const b = A.map((r) => Math.max(2, Math.round(r.reduce((s, x) => s + x, 0) * rng.pick([0.4, 0.5, 0.6]))));
       const P = { c, A, b, lo: c.map(() => 0), hi: c.map(() => 1), intVars: range(n) };
-      const root = OR.lp.solve(P);
-      if (root.status !== 'optimal' || root.alternative) continue;
-      const fr = root.x.filter((v) => !v.isInt()).length;
-      if (fr === 0 || fr > 2) continue;
-      const tr = OR.bnb.run(P, { order: o.order, firstChild: o.firstChild, maxNodes: 22 });
+      let first = true;
+      const accept = (lp) => {
+        if (lp.status === 'optimal' && lp.alternative) return false; // would be rejected as ambiguous anyway
+        if (first) {
+          first = false;
+          if (lp.status !== 'optimal') return false;
+          const fr = lp.x.filter((v) => !v.isInt()).length;
+          if (fr === 0 || fr > 2) return false;
+        }
+        return nice(lp);
+      };
+      const tr = OR.bnb.run(P, { order: o.order, firstChild: o.firstChild, maxNodes: 22, accept });
       if (tr.aborted || tr.ambiguous || !tr.best) continue;
       const minLP = tries < 120 ? 7 : 5;
       if (tr.nSolved < minLP || tr.nSolved > 11) continue;
@@ -65,7 +132,6 @@
       if (!kinds.has('candidate')) continue;
       if (ipOpt(P).count !== 1) continue;
       if (jumpTie(tr)) continue;
-      if (tr.nodes.some((nd) => nd.lp.status === 'optimal' && (nd.lp.z.d > 60n || nd.lp.x.some((v) => v.d > 30n)))) continue;
       if (rng() > { 5: 1, 7: 1, 9: 0.6, 11: 0.3 }[tr.nSolved]) continue;
       return { P, trace: tr };
     }
@@ -198,7 +264,8 @@
         .build(trace, { askLP: opts.askLP, title })
         .forEach((s) => {
           if (dec) {
-            // the core "binding constraints" sentence prints fractions (1/2) -> drop it for one-decimal data
+            // the core "binding constraints" sentence prints the scaled coefficients with two decimals (0.50x1), unlike the
+            // one-decimal model text -> drop it for one-decimal data
             if (s.explain) s.explain = s.explain.replace(/\s*Bağlayıcı \(binding\) kısıtlar:.*$/s, '');
           }
           steps.push(s);
@@ -219,7 +286,7 @@
         statement: `<p>Aşağıdaki binary IP'yi (x<sub>j</sub> = 1: j. proje seçilir) Branch &amp; Bound ile çöz:</p>
           ${dec ? modelDec(P, tail) : OR.bnbSteps.modelHtml(P, { tail })}
           <p><b>Kurallar:</b></p>${conventions(opts)}
-          <p class="muted">Sayıları kesir (13/20) veya ondalık (0.65) olarak girebilirsin.</p>`,
+          <p class="muted">Sayıları ondalık olarak gir (ör. 0.65).</p>`,
         viz: { type: 'tree', caption: 'B&B ağacı', nodes: [] },
         steps,
         solution: `<b>Optimal:</b> z* = ${best.z.show()}, x = (${best.x.map((v) => v.toString()).join(', ')})${chosen.length ? ` → projeler ${chosen.map((j) => j + 1).join(', ')} seçilir` : ''}. ${trace.nSolved} LP çözüldü (tam enumerasyon: ${total}).`,

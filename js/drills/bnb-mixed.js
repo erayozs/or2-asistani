@@ -2,7 +2,8 @@
    Reuses the instance generator / plot helper of the pure-IP drill (OR.drills['bnb-pure'], loaded before this file):
      - intVars = [i] -> only x_i is integer; the branching, candidate and fathom logic of OR.bnb only looks at it
      - a node whose integer variable is integral is a candidate even if the continuous variable is fractional
-   Rejected instances: ambiguous LP optima, several IP optima (uniqueIntOpt), aborted traces, big denominators, tiny/huge trees. */
+   Rejected instances: ambiguous LP optima, several IP optima (uniqueIntOpt), aborted traces, LP values that are not ≤ 2-place
+     decimals (gen2), tiny/huge trees. */
 (function () {
   const OR = window.OR;
   const bp = OR.drills['bnb-pure'];
@@ -127,7 +128,6 @@
           calls++;
           const strict = attempt === 0 && calls < 80;
           const mid = attempt <= 1;
-          if (tr.nodes.some((nd) => nd.lp.status === 'optimal' && nd.lp.x.some((v) => v.d > 12n))) return false;
           const root = tr.nodes[0].lp;
           if (root.x[cv].isInt()) return false; // both variables fractional at the root: the "which variable?" question is meaningful
           if (strict) {
@@ -171,7 +171,7 @@
         statement: `<p>Aşağıdaki <b>mixed</b> IP'yi Branch &amp; Bound ile çöz:</p>
           ${OR.bnbSteps.modelHtml(P, { tail })}
           <p><b>Kurallar:</b></p>${conventions(opts, iv)}
-          <p class="muted">Sayıları kesir (15/4) veya ondalık (3.75) olarak girebilirsin.</p>`,
+          <p class="muted">Sayıları ondalık olarak gir (ör. 3.75).</p>`,
         viz: [{ type: 'tree', caption: 'B&B ağacı', nodes: [] }, plot(trace.nodes[0], false)],
         steps,
         solution: `<b>Optimal:</b> z* = ${trace.best.z.show()}, x<sub>1</sub> = ${trace.best.x[0].show()}, x<sub>2</sub> = ${trace.best.x[1].show()} · ${trace.nSolved} LP çözüldü.`,

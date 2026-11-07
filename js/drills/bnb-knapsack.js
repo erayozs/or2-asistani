@@ -12,12 +12,14 @@
   // The notes call the LR "LR" and the subproblems P1, P2, ...
   const title = (nd) => (nd.id === 1 ? 'LR' : `P${nd.id - 1}`);
   const xs = (i) => `x<sub>${i + 1}</sub>`;
-  // "8/5 = 1.6" or "11/7 ≈ 1.57"
-  const ratioTxt = (c, a) => {
-    const q = F(c).div(a);
-    const d = q.dec(2);
-    return `${c}/${a} ${F(d).eq(q) ? '=' : '≈'} ${d}`;
+  // "=" if the displayed decimal is exact, "≈" otherwise (only the notes' Example 8 has such values, e.g. 11 / 7 ≈ 1.57)
+  const eqSym = (v) => (F(v.show()).eq(v) ? '=' : '≈');
+  // explicit division step: "8 / 5 = 1.60" (notes: "11 / 7 ≈ 1.57")
+  const divTxt = (p, q) => {
+    const v = F(p).div(q);
+    return `${p} / ${q} ${eqSym(v)} ${v.show()}`;
   };
+  const ratio = (c, a, i) => F(c[i]).div(a[i]).show();
   const range = OR.util.range;
 
   // item indices sorted by ratio c/a, best first (ties impossible in generated instances)
@@ -81,16 +83,22 @@
       } else parts.push(`Kalan kapasite b = ${b}`);
       if (outs.length) parts.push(`x = 0 sabit: ${outs.map(xs).join(', ')} çantaya girmez`);
       const fills = f.steps.map((s) => {
-        const r = F(c[s.i]).div(a[s.i]).dec(2);
+        const r = ratio(c, a, s.i);
         if (s.kind === 'full') return `${xs(s.i)} (r = ${r}, a = ${a[s.i]} ≤ ${s.before}) → 1, kalan ${s.after}`;
-        if (s.kind === 'frac') return `${xs(s.i)} (r = ${r}, a = ${a[s.i]} &gt; ${s.before}) → ${s.before}/${a[s.i]}${s.x.toString() === `${s.before}/${a[s.i]}` ? '' : ' = ' + s.x.toString()} (kesirli, son item), kalan 0`;
+        if (s.kind === 'frac') return `${xs(s.i)} (r = ${r}, a = ${a[s.i]} &gt; ${s.before}) → ${divTxt(s.before, a[s.i])} (kesirli, son item), kalan 0`;
         return `${xs(s.i)} → 0 (kapasite doldu)`;
       });
       if (fills.length) parts.push(`Serbest itemleri r sırasıyla doldur: ${fills.join('; ')}`);
+      // fractional item: c·x with x as a decimal (random instances), or c·(left / a) when x has no short decimal (notes)
+      const fs = f.steps.find((s) => s.kind === 'frac');
       const terms = range(c.length)
         .filter((i) => nd.lp.x[i].gt(0))
-        .map((i) => (nd.lp.x[i].eq(1) ? `${c[i]}` : `${c[i]}·(${nd.lp.x[i].toString()})`));
-      return `<b>Inspection:</b> ${parts.join('. ')}. z = ${terms.join(' + ')} = ${nd.lp.z.toString()}.`;
+        .map((i) => {
+          const x = nd.lp.x[i];
+          if (x.eq(1)) return `${c[i]}`;
+          return x.isNice(2) || !fs || fs.i !== i ? `${c[i]}·${x.show()}` : `${c[i]}·(${fs.before} / ${a[i]})`;
+        });
+      return `<b>Inspection:</b> ${parts.join('. ')}. z = ${terms.join(' + ')} ${eqSym(nd.lp.z)} ${nd.lp.z.show()}.`;
     };
   }
 
@@ -105,12 +113,12 @@
       ord.forEach((i) => {
         const fixed1 = nd.lo[i].eq(1);
         const fixed0 = nd.hi[i] != null && nd.hi[i].eq(0);
-        const row = [String(c[i]), String(a[i]), F(c[i]).div(a[i]).dec(2), fixed1 ? 'x = 1 (sabit)' : fixed0 ? 'x = 0 (sabit)' : 'serbest'];
+        const row = [String(c[i]), String(a[i]), ratio(c, a, i), fixed1 ? 'x = 1 (sabit)' : fixed0 ? 'x = 0 (sabit)' : 'serbest'];
         const rc = ['', '', '', fixed1 ? 'hl' : fixed0 ? 'dim' : ''];
         if (solved) {
           if (showX) {
             const x = nd.lp.x[i];
-            row.push(x.toString());
+            row.push(x.show());
             rc.push(x.eq(1) ? 'hl' : x.isZero() ? 'dim' : 'sel');
           } else { row.push('—'); rc.push('dim'); }
         }
@@ -119,10 +127,10 @@
       });
       return {
         type: 'matrix',
-        caption: `${title(nd)} · kapasite b = ${b}${showX ? ` · x* ile kullanılan kapasite = ${a.reduce((s, ai, i) => s.add(F(ai).mul(nd.lp.x[i])), F(0)).toString()}` : ''}${solved && !ok ? ' · infeasible' : ''}`,
+        caption: `${title(nd)} · kapasite b = ${b}${showX ? ` · x* ile kullanılan kapasite = ${a.reduce((s, ai, i) => s.add(F(ai).mul(nd.lp.x[i])), F(0)).show()}` : ''}${solved && !ok ? ' · infeasible' : ''}`,
         corner: 'item (r büyükten küçüğe)',
         rowLabels: ord.map((i) => `${i + 1}`),
-        colLabels: ['c', 'a', 'r = c/a', 'bu düğümde'].concat(solved ? ['x*'] : []),
+        colLabels: ['c', 'a', 'r = c / a', 'bu düğümde'].concat(solved ? ['x*'] : []),
         cells,
         cls,
       };
@@ -137,8 +145,8 @@
       caption: `Itemler · kapasite b = ${P.b[0]}`,
       corner: 'item',
       rowLabels: ord.map((i) => `${i + 1}`),
-      colLabels: ['c', 'a'].concat(withR ? ['r = c/a'] : []),
-      cells: ord.map((i) => [String(c[i]), String(a[i])].concat(withR ? [F(c[i]).div(a[i]).dec(2)] : [])),
+      colLabels: ['c', 'a'].concat(withR ? ['r = c / a'] : []),
+      cells: ord.map((i) => [String(c[i]), String(a[i])].concat(withR ? [ratio(c, a, i)] : [])),
     };
   }
 
@@ -146,23 +154,32 @@
     return { c, A: [a], b: [b], lo: c.map(() => 0), hi: c.map(() => 1), intVars: range(c.length) };
   }
 
+  // Weights (weighted list: mostly divisors of 100, so ratios and partial amounts divide evenly) and, per weight, the
+  // values c ∈ 3..14 whose ratio c / a is a decimal with at most 2 places (a = 3 → c ∈ {3, 6, 9, 12}, a = 8 → c even, …).
+  const WEIGHTS = [2, 2, 3, 4, 4, 4, 5, 5, 5, 6, 8, 8, 10];
+  const VALUES = {};
+  WEIGHTS.forEach((w) => { VALUES[w] = range(12).map((k) => k + 3).filter((v) => new OR.Frac(v, w).isNice(2)); });
+
   // Random instance + trace. o = {n, order, firstChild}. check(trace, P) optional extra filter.
+  // Every number the student computes is a decimal with at most 2 places: the ratios r = c / a (by construction) and every
+  // LP value at every node — the fractional item's amount (left / a) and z — (opts.accept, which also stops hopeless runs early).
   function genKnap(rng, o, check) {
     const n = o.n || 4;
-    for (let tries = 0; tries < 1500; tries++) {
-      const a = range(n).map(() => rng.int(2, 9));
-      const c = range(n).map(() => rng.int(3, 14));
+    for (let tries = 0; tries < 3000; tries++) {
+      const a = range(n).map(() => rng.pick(WEIGHTS));
+      const c = a.map((w) => rng.pick(VALUES[w]));
       const sa = a.reduce((s, x) => s + x, 0);
       const b = Math.round(sa * (0.45 + 0.3 * rng()));
       if (b < Math.max(...a) + 1 || b >= sa) continue;
-      // pairwise distinct ratios, at least 0.04 apart (so rounded ratios never tie)
+      // pairwise distinct ratios, at least 0.04 apart (a clear ordering)
       let okR = true;
       for (let i = 0; i < n && okR; i++) for (let j = i + 1; j < n; j++) {
         if (Math.abs(c[i] / a[i] - c[j] / a[j]) < 0.04) { okR = false; break; }
       }
       if (!okR) continue;
       const P = mkP(c, a, b);
-      const tr = OR.bnb.run(P, { order: o.order, firstChild: o.firstChild, floorRule: true, maxNodes: 24 });
+      const accept = (lp) => !(lp.status === 'optimal' && lp.alternative) && OR.bnb.niceLP(lp, 2);
+      const tr = OR.bnb.run(P, { order: o.order, firstChild: o.firstChild, floorRule: true, maxNodes: 24, accept });
       if (tr.aborted || tr.ambiguous || !tr.best) continue;
       const minLP = tries < 200 ? 7 : 5;
       if (tr.nSolved < minLP || tr.nSolved > 11) continue;
@@ -258,16 +275,16 @@
       steps.push({
         kind: 'number',
         prompt: 'Önce her item için <b>r<sub>i</sub> = c<sub>i</sub> / a<sub>i</sub></b> oranını hesapla (kaynağın her birimi başına kazanç).',
-        fields: range(N).map((i) => ({ label: `r<sub>${i + 1}</sub> = ${c[i]}/${a[i]}`, answer: F(c[i]).div(a[i]) })),
-        hint: 'Her oran c<sub>i</sub> ÷ a<sub>i</sub>; kesir ya da ondalık yazabilirsin.',
-        explain: `Oranlar: ${range(N).map((i) => `r<sub>${i + 1}</sub> = ${ratioTxt(c[i], a[i])}`).join(' · ')}.`,
+        fields: range(N).map((i) => ({ label: `r<sub>${i + 1}</sub> = ${c[i]} / ${a[i]}`, answer: F(c[i]).div(a[i]) })),
+        hint: `Her oran c<sub>i</sub> ÷ a<sub>i</sub>; sonucu ondalık olarak yaz (ör. 6 / 4 = 1.50).${opts.useNotes ? ' Bölme tam çıkmıyorsa 2 basamağa yuvarla.' : ''}`,
+        explain: `Oranlar: ${range(N).map((i) => `r<sub>${i + 1}</sub> = ${divTxt(c[i], a[i])}`).join(' · ')}.`,
         viz: baseTable(P, range(N), true),
       });
       steps.push({
         kind: 'sequence',
         prompt: 'Items\'ı orana göre <b>en iyiden (en büyük r) en kötüye</b> sırala. Item numaralarını tire ile yaz (ör. 2-1-3-4).',
         sequence: { answer: ord.map((i) => String(i + 1)), placeholder: 'ör. 2-1-3-4' },
-        explain: `Sıralama: ${ord.map((i) => `${i + 1} (r = ${F(c[i]).div(a[i]).dec(2)})`).join(' › ')}. En iyi item en büyük r\'ye sahip olandır; LR çözümünde itemler bu sırayla çantaya konur, sığmayan ilk item kısmen (kesirli) alınır.`,
+        explain: `Sıralama: ${ord.map((i) => `${i + 1} (r = ${ratio(c, a, i)})`).join(' › ')}. En iyi item en büyük r\'ye sahip olandır; LR çözümünde itemler bu sırayla çantaya konur, sığmayan ilk item kısmen (kesirli) alınır.`,
         viz: baseTable(P, ord, true),
       });
 
@@ -291,10 +308,10 @@
         statement: `<p>Aşağıdaki knapsack problemini Branch &amp; Bound ile çöz:</p>
           ${OR.bnbSteps.modelHtml(P, { tail: `x<sub>j</sub> = 0 or 1, j = 1, …, ${N}` })}
           <p><b>Kurallar:</b></p>${conventions(opts)}
-          <p class="muted">Sayıları kesir (153/7) veya ondalık (21.86) olarak girebilirsin.${opts.useNotes ? ' (Bu, ders notlarındaki Example 8\'in aynısıdır.)' : ''}</p>`,
+          <p class="muted">Sayıları ondalık olarak gir (ör. 1.25).${opts.useNotes ? ' (Bu, ders notlarındaki Example 8\'in aynısıdır; bölmesi tam çıkmayan değerleri 2 basamağa yuvarla, ör. 21.86.)' : ''}</p>`,
         viz: baseTable(P, range(N), false),
         steps,
-        solution: `<b>Optimal:</b> z* = ${best.z.show()}, x = (${best.x.map((v) => v.toString()).join(', ')}) → item ${chosen.map((i) => i + 1).join(', ')} çantaya girer (toplam ağırlık ${chosen.reduce((s, i) => s + a[i], 0)} ≤ ${b}). ${trace.nSolved} LP çözüldü (2<sup>${N}</sup> = ${1 << N} aday yerine).`,
+        solution: `<b>Optimal:</b> z* = ${best.z.show()}, x = (${best.x.map((v) => v.show()).join(', ')}) → item ${chosen.map((i) => i + 1).join(', ')} çantaya girer (toplam ağırlık ${chosen.reduce((s, i) => s + a[i], 0)} ≤ ${b}). ${trace.nSolved} LP çözüldü (2<sup>${N}</sup> = ${1 << N} aday yerine).`,
       };
     },
   });

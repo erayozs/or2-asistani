@@ -2,9 +2,11 @@
    - 'golden-section'  (4.5) : GSS exactly as Example 4.17 — r = 0.618, x_L = b − r(b − a), x_R = a + r(b − a), 4-decimal
                                rounding at every step, the kept point is re-used, k from L0·0.618^k < ε.
    - 'gradient-search' (4.6) : steepest ascent (max) / descent (min) on a quadratic (Example 4.21): ∇f(v), line search
-                               f(v + t·d) → t*, new point; exact fractions.
-   - 'newton-method'   (4.6) : Newton step H(x)Δx = −∇f(x), x(k+1) = x(k) + Δx (Example 4.22); 1–2 iterations, 2-var
-                               quadratic (exact in one step), the notes' quartic family, or 1 variable.
+                               f(v + t·d) → t*, new point; exact arithmetic, instances re-drawn until every value
+                               (∇f, α, β, γ, t*, v, f(v)) is a decimal with ≤ 2 places.
+   - 'newton-method'   (4.6) : Newton step H(x)Δx = −∇f(x), x(k+1) = x(k) + Δx (Example 4.22); 2-var quadratic (exact in
+                               one step), the notes' quartic family (1 iteration) or 1 variable (1–2 iterations); random
+                               instances are built so every value has ≤ 2 decimals (see genNewton).
    Exposes the solvers on the drill objects for verification scripts. */
 (function () {
   const OR = window.OR;
@@ -13,11 +15,17 @@
 
   // ------------------------------------------------------------------ helpers
   const mi = (s) => String(s).replace(/-/g, '−');
-  const nh = (q) => mi(F(q).html());
-  const dec = (x, p = 4) => mi(Number(x.toFixed(p)).toString());
-  const fdec = (q, p = 4) => dec(F(q).toNumber(), p); // decimal display of a Frac
-  const both = (q) => (F(q).isInt() || F(q).d <= 1000n ? nh(q) + (F(q).isInt() ? '' : ` ≈ ${fdec(q)}`) : `≈ ${fdec(q)}`);
-  const coefTxt = (q) => (q.d === 2n ? mi(q.dec(1)) : nh(q));
+  const nh = (q) => mi(F(q).html()); // decimal "2.25", "0.50" (random instances only produce ≤ 2-decimal values)
+  const dec = (x, p = 4) => mi(Number(x.toFixed(p)).toString()); // JS number → trimmed decimal (GSS: 4 places like Ex. 4.17)
+  const isN = (q) => F(q).isNice(2);
+  const r2 = (q) => F(F(q).toNumber().toFixed(2)); // round to 2 decimals (only for the notes' Ex. 4.22, whose numbers are not clean)
+  // ‖v‖: exact if it is a ≤2-decimal number, otherwise "≈" + 2 decimals
+  const normTxt = (v) => {
+    const s = v.reduce((a, q) => a.add(F(q).mul(q)), Z);
+    const r = r2(Math.sqrt(s.toNumber()));
+    return r.mul(r).eq(s) ? `= ${nh(r)}` : `≈ ${nh(r)}`;
+  };
+  const coefTxt = (q) => (q.isInt() ? nh(q) : mi(q.dec(4))); // polynomial coefficient, trimmed decimal ("0.5x", "13.5x²")
   const XY = ['x', 'y'];
   const X12 = ['x<sub>1</sub>', 'x<sub>2</sub>'];
 
@@ -65,13 +73,12 @@
       const neg = t.c.lt(0);
       const a = t.c.abs();
       const mono = t.e.map((k, j) => (k === 0 ? '' : names[j] + (k > 1 ? `<sup>${k}</sup>` : ''))).join('');
-      const cs = mono && a.eq(1) ? '' : mono && !a.isInt() && a.d !== 2n ? `(${coefTxt(a)})` : coefTxt(a);
+      const cs = mono && a.eq(1) ? '' : coefTxt(a);
       out += idx === 0 ? (neg ? '−' : '') + cs + mono : (neg ? ' − ' : ' + ') + cs + mono;
     });
     return out;
   }
   const vec = (v) => `(${v.map(nh).join(', ')})`;
-  const vecD = (v) => `(${v.map((q) => (F(q).d > 100n ? fdec(q) : nh(q))).join(', ')})`;
   const norm = (v) => Math.sqrt(v.reduce((s, q) => s + F(q).toNumber() ** 2, 0));
   const dot = (u, v) => u.reduce((s, q, i) => s.add(F(q).mul(v[i])), Z);
   const mv = (M, v) => M.map((r) => dot(r, v));
@@ -83,7 +90,6 @@
       [M[1][0].neg().div(d), M[0][0].div(d)],
     ];
   };
-  const smallDen = (q, D) => F(q).d <= BigInt(D);
 
   const SRC_OPT = {
     key: 'src',
@@ -300,7 +306,7 @@
       prompt: `Son interval of uncertainty'nin uzunluğu <b>ε = ${dec(eps)}</b> değerinden küçük olmalı. Kaç GSS iterasyonu (k) gerekir? (L<sub>0</sub> = b − a = ${dec(L0)}; ${dec(L0)}·(0.618)<sup>k</sup> < ${dec(eps)})`,
       fields: [{ label: 'k', answer: k }],
       hint: 'Her iterasyon aralığı 0.618 katına indirir. İki tarafın ln\'ini al; 0.618 < 1 olduğundan ln(0.618) < 0 ve eşitsizlik yön değiştirir.',
-      explain: `${dec(L0)}(0.618<sup>k</sup>) < ${dec(eps)} → k·ln(0.618) < ln(${dec(eps)}/${dec(L0)}) → k > ${dec(kr, 2)} → <b>k = ${k}</b> iterasyon.${inst.notes ? ' <span class="muted">(Notlarda k > 4.06 yazıyor; tam değer 4.04 — sonuç değişmez: 5 iterasyon.)</span>' : ''}`,
+      explain: `${dec(L0)}(0.618<sup>k</sup>) < ${dec(eps)} → k·ln(0.618) < ln(${dec(eps)} / ${dec(L0)}) = ${dec(Math.log(eps / L0), 4)} → k > ${dec(Math.log(eps / L0), 4)} / (${dec(Math.log(R), 4)}) = ${dec(kr, 2)} → <b>k = ${k}</b> iterasyon.${inst.notes ? ' <span class="muted">(Notlarda k > 4.06 yazıyor; tam değer 4.04 — sonuç değişmez: 5 iterasyon.)</span>' : ''}`,
       viz: table(0, 0),
     });
     its.forEach((it, i) => {
@@ -464,14 +470,12 @@
       const run = gradRun(H, c, F(c0), v0, sense, iso ? 1 : iters);
       if (!run.its.length) continue;
       const it0 = run.its[0];
-      if (!smallDen(it0.t, 12) || it0.nv.some((q) => !smallDen(q, 12))) continue;
       if (it0.g.some((q) => q.abs().gt(30)) || it0.alpha.abs().gt(150)) continue;
       if (it0.g.every((q) => !q.isZero()) === false && !iso && rng.chance(0.7)) continue; // prefer both components non-zero
       if (!iso && run.its.length < iters) continue;
-      if (!iso && iters === 2) {
-        const it1 = run.its[1];
-        if (!smallDen(it1.t, 30) || it1.nv.some((q) => !smallDen(q, 60))) continue;
-      }
+      // every number the student computes or reads (∇f, α, β, γ, t*, v_k+1, f(v_k+1), final ∇f) has ≤ 2 decimals
+      if (!run.its.every((it) => [...it.g, it.alpha, it.beta, it.gam, it.t, ...it.nv, it.fnv].every(isN))) continue;
+      if (!run.gEnd.every(isN)) continue;
       return { H, c, c0: F(c0), v0, sense, xs, run, iso };
     }
     return null;
@@ -518,14 +522,14 @@
           { label: 'β', answer: it.beta },
           { label: 'γ', answer: it.gam },
         ],
-        hint: `γ = f(${vi}); β = ∇f(${vi})·d (d = ${sense === 'max' ? '∇f' : '−∇f'}); α = ½ dᵀHd. (İstersen doğrudan açarak da bulabilirsin.)`,
+        hint: `γ = f(${vi}); β = ∇f(${vi})·d (d = ${sense === 'max' ? '∇f' : '−∇f'}); α = 0.5·dᵀHd. (İstersen doğrudan açarak da bulabilirsin.)`,
         explain: `f(t) = f${pt} = <b>${pshow(poly([[it.alpha, [2]], [it.beta, [1]], [it.gam, [0]]]), ['t'])}</b>. (β = ${sense === 'max' ? '‖∇f‖²' : '−‖∇f‖²'} = ${nh(it.beta)}.)`,
       });
       steps.push({
         kind: 'number',
         prompt: `${sense === 'max' ? 'max' : 'min'} f(t), t ≥ 0 → f′(t) = 0. t<sub>${i}</sub>* nedir?`,
         fields: [{ label: `t<sub>${i}</sub>*`, answer: it.t }],
-        explain: `f′(t) = ${nh(it.alpha.mul(2))}t ${it.beta.lt(0) ? '−' : '+'} ${nh(it.beta.abs())} = 0 → t<sub>${i}</sub>* = <b>${both(it.t)}</b> (> 0 ✓).`,
+        explain: `f′(t) = ${nh(it.alpha.mul(2))}t ${it.beta.lt(0) ? '−' : '+'} ${nh(it.beta.abs())} = 0 → t<sub>${i}</sub>* = ${nh(it.beta.abs())} / ${nh(it.alpha.mul(2).abs())} = <b>${nh(it.t)}</b> (> 0 ✓).`,
       });
       path.push(it.nv);
       steps.push({
@@ -535,7 +539,7 @@
           { label: `${vn} x<sub>1</sub>`, answer: it.nv[0] },
           { label: `${vn} x<sub>2</sub>`, answer: it.nv[1] },
         ],
-        explain: `${vn} = ${vec(it.v)} ${sgn} ${nh(it.t)}·${vec(it.g)} = <b>${vec(it.nv)}</b>; f(${vn}) = ${both(it.fnv)} (önce ${both(it.fv)} → ${sense === 'max' ? 'arttı' : 'azaldı'}).`,
+        explain: `${vn} = ${vec(it.v)} ${sgn} ${nh(it.t)}·${vec(it.g)} = <b>${vec(it.nv)}</b>; f(${vn}) = ${nh(it.fnv)} (önce ${nh(it.fv)} → ${sense === 'max' ? 'arttı' : 'azaldı'}).`,
         viz: pv(path.slice(), `${vn} = ${vec(it.nv)}`),
       });
     });
@@ -549,7 +553,7 @@
         { label: `∂f/∂x<sub>1</sub> (v<sub>${k}</sub>)`, answer: gEnd[0] },
         { label: `∂f/∂x<sub>2</sub> (v<sub>${k}</sub>)`, answer: gEnd[1] },
       ],
-      explain: `∇f${vec(run.vEnd)} = <b>${vec(gEnd)}</b>, ‖∇f‖ = ${dec(norm(gEnd), 4)}.${zero ? '' : ` (Not: ∇f(v<sub>${k - 1}</sub>)·∇f(v<sub>${k}</sub>) = ${nh(dot(run.its[k - 1].g, gEnd))} → ardışık arama yönleri birbirine dik; zigzag bundan — notlarda yok.)`}`,
+      explain: `∇f${vec(run.vEnd)} = <b>${vec(gEnd)}</b>, ‖∇f‖ ${normTxt(gEnd)}.${zero ? '' : ` (Not: ∇f(v<sub>${k - 1}</sub>)·∇f(v<sub>${k}</sub>) = ${nh(dot(run.its[k - 1].g, gEnd))} → ardışık arama yönleri birbirine dik; zigzag bundan — notlarda yok.)`}`,
     });
     steps.push({
       kind: 'choice',
@@ -560,13 +564,13 @@
         { html: `Devam et: v<sub>${k}</sub>'dan ${sense === 'max' ? '∇f' : '−∇f'} yönünde yeni line search`, correct: !zero },
       ],
       explain: zero
-        ? `∇f(v<sub>${k}</sub>) = (0, 0) → algoritma durur. f ${sense === 'max' ? 'concave' : 'convex'} (H ${sense === 'max' ? 'negative' : 'positive'} definite) olduğundan v* = ${vec(run.vEnd)} <b>global ${sense === 'max' ? 'maximum' : 'minimum'}</b>; z = ${both(pev(f, run.vEnd))}${inst.notes ? ' (notlardaki gibi v* = (3, 2), z = 0)' : ''}.`
-        : `‖∇f(v<sub>${k}</sub>)‖ = ${dec(norm(gEnd), 4)} ≥ 0.01 → devam edilir. (Gerçek stationary point x* = ${vec(xs)}; gradient search zigzag yaparak yaklaşır.)`,
+        ? `∇f(v<sub>${k}</sub>) = (0, 0) → algoritma durur. f ${sense === 'max' ? 'concave' : 'convex'} (H ${sense === 'max' ? 'negative' : 'positive'} definite) olduğundan v* = ${vec(run.vEnd)} <b>global ${sense === 'max' ? 'maximum' : 'minimum'}</b>; z = ${nh(pev(f, run.vEnd))}${inst.notes ? ' (notlardaki gibi v* = (3, 2), z = 0)' : ''}.`
+        : `‖∇f(v<sub>${k}</sub>)‖ ${normTxt(gEnd)} ≥ 0.01 → devam edilir. (Gerçek stationary point x* = ${vec(xs)}; gradient search zigzag yaparak yaklaşır.)`,
       viz: pv(path.slice(), zero ? 'v* bulundu' : `Gerçek optimum x* = ${vec(xs)}`),
     });
     return {
       title: `Gradient search · ${word}${inst.notes ? ' · Örnek 4.21' : ''}`,
-      statement: `${inst.notes ? '<b>Notlardaki Örnek 4.21.</b> ' : ''}Method of ${word} ile yaklaşık çöz:<div class="box"><b>${sense}</b> z = f(x<sub>1</sub>, x<sub>2</sub>) = ${fTxt}, &nbsp; (x<sub>1</sub>, x<sub>2</sub>) ∈ R<sup>2</sup></div>Başlangıç noktası <b>v<sub>0</sub> = ${vec(inst.v0)}</b>. Her iterasyonda v<sub>k+1</sub> = v<sub>k</sub> ${sgn} t<sub>k</sub>∇f(v<sub>k</sub>), t<sub>k</sub> ≥ 0 tek değişkenli ${sense} f(v<sub>k</sub> ${sgn} t∇f(v<sub>k</sub>)) probleminden. ${k > 1 ? `${k} iterasyon yap.` : ''} Cevaplar kesir olarak (ör. 3/4) girilebilir.`,
+      statement: `${inst.notes ? '<b>Notlardaki Örnek 4.21.</b> ' : ''}Method of ${word} ile yaklaşık çöz:<div class="box"><b>${sense}</b> z = f(x<sub>1</sub>, x<sub>2</sub>) = ${fTxt}, &nbsp; (x<sub>1</sub>, x<sub>2</sub>) ∈ R<sup>2</sup></div>Başlangıç noktası <b>v<sub>0</sub> = ${vec(inst.v0)}</b>. Her iterasyonda v<sub>k+1</sub> = v<sub>k</sub> ${sgn} t<sub>k</sub>∇f(v<sub>k</sub>), t<sub>k</sub> ≥ 0 tek değişkenli ${sense} f(v<sub>k</sub> ${sgn} t∇f(v<sub>k</sub>)) probleminden. ${k > 1 ? `${k} iterasyon yap.` : ''} Tüm ara sonuçlar en fazla 2 ondalık basamaklı çıkar; cevapları ondalık yaz (ör. 0.75).`,
       viz: pv([inst.v0], `Başlangıç v<sub>0</sub> = ${vec(inst.v0)}`),
       steps,
       solution: `Yol: ${[inst.v0].concat(run.its.map((it) => it.nv)).map(vec).join(' → ')}; x* = ${vec(xs)}.`,
@@ -617,30 +621,50 @@
   });
 
   // ================================================================== 3) NEWTON'S METHOD (4.6.3)
-  function newtonStep(f, x) {
+  /* Random instances are built so that every number the student computes (∇f, H, Δx, x(k+1), final ∇f) has ≤ 2 decimals:
+     - 'quad'   : 2-var quadratic, 1 step (lands exactly on x*); x* is rejected unless it is a ≤2-decimal point.
+     - 'quartic': (x+a)⁴ + kxy + (y+b)⁴ + c₁x + c₂y (Ex. 4.22 family + linear terms), 1 iteration. The step Δx ∈ ½ℤ² is
+                  chosen first and c is solved from H(x0)Δx = −∇f(x0) (integer c), so x(1) ∈ ½ℤ² and ∇f(x(1)) stays clean.
+                  (Two clean quartic iterations essentially do not exist: x(1) must be a half-integer point.)
+     - '1var'   : x⁴ + c₃x³ + c₂x² + c₁x, 1–2 iterations; the steps (∈ ½ℤ) are chosen first and c₁ (and c₂) solved.
+     The notes' Ex. 4.22 is not clean (Δx = −(208, 379) / 575): there ∇f, H and Δx are rounded to 2 decimals and the next
+     iteration starts from the rounded point (tolerant answers). */
+  // round = true (notes' Ex. 4.22): ∇f, H and Δx are rounded to 2 decimals (as a student does by hand) and the next
+  // iteration starts from x(k) + rounded Δx
+  function newtonStep(f, x, round = false) {
     const n = x.length;
-    const g = Array.from({ length: n }, (_, i) => pev(pdiff(f, i), x));
-    const H = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => pev(pdiff(pdiff(f, i), j), x)));
+    const rr = round ? r2 : (q) => q;
+    const g = Array.from({ length: n }, (_, i) => rr(pev(pdiff(f, i), x)));
+    const H = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => rr(pev(pdiff(pdiff(f, i), j), x))));
     let dx;
     if (n === 1) dx = [g[0].neg().div(H[0][0])];
     else dx = mv(inv2(H), g).map((q) => q.neg());
+    dx = dx.map(rr);
     return { x, g, H, dx, nx: x.map((q, i) => q.add(dx[i])) };
   }
-  function newtonRun(f, x0, k) {
+  function newtonRun(f, x0, k, round = false) {
     const its = [];
     let x = x0;
     for (let i = 0; i < k; i++) {
-      const st = newtonStep(f, x);
+      const st = newtonStep(f, x, round);
       its.push(st);
       x = st.nx;
     }
     const n = x0.length;
-    const gEnd = Array.from({ length: n }, (_, i) => pev(pdiff(f, i), x));
+    const gEnd = Array.from({ length: n }, (_, i) => pev(pdiff(f, i), x)).map(round ? r2 : (q) => q);
     return { its, xEnd: x, gEnd };
   }
+  const runClean = (run) => run.its.every((st) => [...st.g, ...st.H.flat(), ...st.dx, ...st.nx].every(isN)) && run.gEnd.every(isN);
+  const half = (rng, lo, hi) => {
+    let v;
+    do v = rng.int(lo, hi);
+    while (v === 0);
+    return F(v).div(2);
+  };
 
   function genNewton(rng, type, iters) {
-    for (let t = 0; t < 5000; t++) {
+    const X = plin(2, [1, 0]), Y = plin(2, [0, 1]);
+    for (let t = 0; t < 6000; t++) {
       if (type === 'quad') {
         const sense = rng.pick(['min', 'max']);
         const s = sense === 'max' ? -1 : 1;
@@ -653,44 +677,72 @@
         const run = newtonRun(f, x0, 1);
         const st = run.its[0];
         if (st.g.some((q) => q.isZero())) continue;
-        if (st.nx.some((q) => !smallDen(q, 8)) || st.dx.some((q) => !smallDen(q, 8))) continue;
+        if (!runClean(run)) continue; // x* = x(1) must be a ≤2-decimal point
+        if (st.nx.every((q) => q.isInt()) && rng.chance(0.5)) continue; // also decimal optima
         return { type, f, x0, run, sense, names: X12 };
       }
       if (type === 'quartic') {
-        const a = rng.int(-1, 1), b = rng.int(-1, 1), k = rng.pick([1, -1, 2, -2]);
-        const x = plin(2, [1, 0]), y = plin(2, [0, 1]);
-        const f = padd(ppow(padd(x, pconst(2, a)), 4, 2), pscale(pmul(x, y), k), ppow(padd(y, pconst(2, b)), 4, 2));
+        const a = rng.int(-1, 1), b = rng.int(-1, 1), k = rng.pick([1, -1, 2, -2, 3, -3]);
+        const base = padd(ppow(padd(X, pconst(2, a)), 4, 2), pscale(pmul(X, Y), k), ppow(padd(Y, pconst(2, b)), 4, 2));
         const x0 = [F(rng.int(-1, 1)), F(rng.int(-1, 2))];
-        let run;
-        try {
-          run = newtonRun(f, x0, iters);
-        } catch (e) {
-          continue; // singular Hessian
-        }
-        if (run.its.some((st) => det2(st.H).le(0) || st.H[0][0].le(0))) continue; // H positive definite at every iterate
+        if (x0[0].add(a).isZero() || x0[1].add(b).isZero()) continue; // 12(x+a)² = 0 → degenerate Hessian row
+        const d0 = [F(rng.int(-3, 3)).div(2), F(rng.int(-3, 3)).div(2)];
+        if (d0.every((q) => q.isZero())) continue;
+        if (d0.every((q) => q.isInt()) && rng.chance(0.6)) continue; // prefer half-integer steps
+        const g0 = [0, 1].map((i) => pev(pdiff(base, i), x0));
+        const H0 = [0, 1].map((i) => [0, 1].map((j) => pev(pdiff(pdiff(base, i), j), x0)));
+        if (det2(H0).le(0) || H0[0][0].le(0)) continue; // H(x0) positive definite
+        // H(x0)Δx = −(g̃(x0) + c)  →  c = −H(x0)Δx − g̃(x0)
+        const c = mv(H0, d0).map((q, i) => q.add(g0[i]).neg());
+        if (c.some((q) => !q.isInt() || q.abs().gt(30))) continue;
+        const f = padd(base, plin(2, c));
+        const run = newtonRun(f, x0, 1);
         const st = run.its[0];
         if (st.g.some((q) => q.isZero())) continue;
-        if (st.nx.some((q) => q.abs().gt(3))) continue;
-        // must actually make progress (gradient norm decreases)
-        if (!(norm(run.gEnd) < norm(st.g))) continue;
-        return { type, f, x0, run, sense: 'min', names: XY, a, b, k };
+        if (!st.nx.every((q, i) => q.eq(x0[i].add(d0[i])))) throw new Error('newton construct bug');
+        if (!runClean(run)) continue;
+        if (!(norm(run.gEnd) < norm(st.g) / 2)) continue; // real progress
+        return { type, f, x0, run, sense: 'min', names: XY, a, b, k, c };
       }
-      // 1 variable: f(x) = x⁴ + c3x³ + c2x² + c1x, min
-      const c3 = rng.int(-4, 4), c2 = rng.int(-6, 6), c1 = rng.int(-12, 12);
+      // 1 variable: f(x) = x⁴ + c3x³ + c2x² + c1x, min. Steps h0 (, h1) ∈ ½ℤ are chosen, c1 (, c2) solved.
+      const c3 = rng.int(iters === 2 ? -6 : -4, iters === 2 ? 6 : 4);
+      const x0 = F(rng.int(-3, 3));
+      const d1 = (x, c2, c1) => F(4).mul(x).mul(x).mul(x).add(F(3 * c3).mul(x).mul(x)).add(F(c2).mul(2).mul(x)).add(c1);
+      const d2 = (x, c2) => F(12).mul(x).mul(x).add(F(6 * c3).mul(x)).add(F(c2).mul(2));
+      let c2, c1;
+      const x1 = x0.add(half(rng, iters === 2 ? -8 : -6, iters === 2 ? 8 : 6));
+      if (iters === 1) {
+        c2 = F(rng.int(-6, 6));
+        // f′(x0) + h0 f″(x0) = 0  →  c1
+        c1 = d1(x0, c2, Z).add(x1.sub(x0).mul(d2(x0, c2))).neg();
+      } else {
+        const x2 = x1.add(half(rng, -4, 4));
+        // c1 + 2c2·x_{k+1} = −[4x_k³ + 3c3x_k² + h_k(12x_k² + 6c3x_k)]  (k = 0, 1)  →  2×2 linear system
+        const Rk = (xa, xb) => d1(xa, Z, Z).add(xb.sub(xa).mul(d2(xa, Z))).neg();
+        const R0 = Rk(x0, x1), R1 = Rk(x1, x2);
+        c2 = R0.sub(R1).div(x1.sub(x2).mul(2));
+        c1 = R0.sub(c2.mul(2).mul(x1));
+        if (!c2.mul(2).isInt() || !c1.mul(2).isInt()) continue;
+        if ((!c2.isInt() || !c1.isInt()) && rng.chance(0.6)) continue; // prefer integer coefficients
+        if (c2.abs().gt(15)) continue;
+      }
+      if (!c1.isInt() && iters === 1) continue;
+      if (c1.abs().gt(40)) continue;
       const f = poly([[1, [4]], [c3, [3]], [c2, [2]], [c1, [1]]]);
-      const x0 = [F(rng.int(-3, 3))];
       let run;
       try {
-        run = newtonRun(f, x0, iters);
+        run = newtonRun(f, [x0], iters);
       } catch (e) {
         continue; // f″ = 0 somewhere
       }
       if (run.its.some((st) => st.H[0][0].le(0))) continue;
       const st = run.its[0];
-      if (st.g[0].isZero() || !smallDen(st.dx[0], 40)) continue;
-      if (st.nx[0].abs().gt(5)) continue;
-      if (!(norm(run.gEnd) < norm(st.g) / 3)) continue;
-      return { type, f, x0, run, sense: 'min', names: ['x'] };
+      if (st.g[0].isZero() || !st.nx[0].eq(x1)) continue;
+      if (run.xEnd[0].abs().gt(5)) continue;
+      if (!runClean(run)) continue;
+      const gs = run.its.map((s) => Math.abs(s.g[0].toNumber())).concat([Math.abs(run.gEnd[0].toNumber())]);
+      if (iters === 1 ? !(gs[1] < gs[0] / 3) : !(gs[1] < gs[0] / 2.5 && gs[2] < gs[1] / 3)) continue;
+      return { type, f, x0: [x0], run, sense: 'min', names: ['x'] };
     }
     return null;
   }
@@ -699,29 +751,33 @@
     const x = plin(2, [1, 0]), y = plin(2, [0, 1]);
     const f = padd(ppow(padd(x, pconst(2, 1)), 4, 2), pmul(x, y), ppow(padd(y, pconst(2, 1)), 4, 2));
     const x0 = [F(0), F(1)];
-    return { type: 'quartic', f, x0, run: newtonRun(f, x0, iters), sense: 'min', names: XY, notes: true, a: 1, b: 1, k: 1 };
+    return { type: 'quartic', f, x0, run: newtonRun(f, x0, iters, true), sense: 'min', names: XY, notes: true, a: 1, b: 1, k: 1, c: [Z, Z] };
   }
 
   function newtonExercise(inst) {
     const { f, run, names, type } = inst;
     const n = inst.x0.length;
     const steps = [];
-    const exactOK = (q) => smallDen(q, 1000);
-    const fld = (label, q) => (exactOK(q) ? { label, answer: q } : { label, answer: F(q).toNumber().toFixed(6), tol: 0.003 + 0.001 * Math.abs(F(q).toNumber()) });
-    const showQ = (q) => (exactOK(q) ? both(q) : `≈ ${fdec(q)}`);
+    const rd = !!inst.notes; // notes' Ex. 4.22: values rounded to 2 decimals, tolerant answers
+    const fld = (label, q) => (rd ? { label, answer: r2(q), tol: 0.01 + 0.002 * Math.abs(F(q).toNumber()) } : { label, answer: q });
+    const showQ = (q) => nh(rd ? r2(q) : q);
+    const par = (q) => (F(q).lt(0) ? `(${showQ(q)})` : showQ(q));
+    const eq = (...qs) => (rd && qs.some((q) => !F(q).eq(r2(q))) ? '≈' : '='); // notes: rounded values are shown with ≈
+    const lin = (c, nm) => (c.isZero() ? '' : `${c.lt(0) ? ' − ' : ' + '}${c.abs().eq(1) ? '' : nh(c.abs())}${nm}`);
+    const shift = (nm, a) => (a === 0 ? nm : `(${nm} ${a < 0 ? '−' : '+'} ${Math.abs(a)})`);
     const fTxt =
       type === 'quartic'
-        ? `(x ${inst.a < 0 ? '−' : '+'} ${Math.abs(inst.a)})<sup>4</sup> ${inst.k < 0 ? '−' : '+'} ${Math.abs(inst.k) === 1 ? '' : Math.abs(inst.k)}xy + (y ${inst.b < 0 ? '−' : '+'} ${Math.abs(inst.b)})<sup>4</sup>`.replace(/\(x \+ 0\)/g, 'x').replace(/\(y \+ 0\)/g, 'y')
+        ? `${shift('x', inst.a)}<sup>4</sup> ${inst.k < 0 ? '−' : '+'} ${Math.abs(inst.k) === 1 ? '' : Math.abs(inst.k)}xy + ${shift('y', inst.b)}<sup>4</sup>${lin(inst.c[0], 'x')}${lin(inst.c[1], 'y')}`
         : pshow(f, names);
     const grad = names.map((_, i) => pdiff(f, i));
     const hess = names.map((_, i) => names.map((__, j) => pdiff(grad[i], j)));
-    const xk = (k) => (n === 1 ? `x<sup>(${k})</sup>` : `x<sup>(${k})</sup>`);
-    const lbl = (i) => (n === 1 ? 'x' : names[i]);
+    const xk = (k) => `x<sup>(${k})</sup>`;
     run.its.forEach((st, k) => {
+      const ex = [...grad.map((g) => pev(g, st.x)), ...hess.flat().map((h) => pev(h, st.x))]; // exact values at x(k)
       const P = n === 1 ? showQ(st.x[0]) : `(${st.x.map(showQ).join(', ')})`;
       steps.push({
         kind: 'number',
-        prompt: `<b>Iterasyon ${k + 1}.</b> ${xk(k)} = ${P}. ${n === 1 ? `f′(${xk(k)}) ve f″(${xk(k)})` : `∇f(${xk(k)}) ve H(${xk(k)})`} nedir?${exactOK(st.x[0]) ? '' : ' (4 ondalık yeterli)'}`,
+        prompt: `<b>Iterasyon ${k + 1}.</b> ${xk(k)} = ${P}. ${n === 1 ? `f′(${xk(k)}) ve f″(${xk(k)})` : `∇f(${xk(k)}) ve H(${xk(k)})`} nedir?${rd && k > 0 ? ' (2 ondalığa yuvarla)' : ''}`,
         fields:
           n === 1
             ? [fld(`f′(${xk(k)})`, st.g[0]), fld(`f″(${xk(k)})`, st.H[0][0])]
@@ -730,7 +786,7 @@
         explain:
           n === 1
             ? `f′(x) = ${pshow(grad[0], names)} → f′ = <b>${showQ(st.g[0])}</b>; f″(x) = ${pshow(hess[0][0], names)} → f″ = <b>${showQ(st.H[0][0])}</b>.`
-            : `∇f = (${grad.map((g) => pshow(g, names)).join(', ')}) → <b>(${st.g.map(showQ).join(', ')})</b>; H = <b>[${st.H.map((r) => r.map(showQ).join(', ')).join(' ; ')}]</b>.`,
+            : `∇f = (${grad.map((g) => pshow(g, names)).join(', ')}) → ${eq(...ex.slice(0, 2)) === '≈' ? '≈ ' : ''}<b>(${st.g.map(showQ).join(', ')})</b>; H ${eq(...ex.slice(2))} <b>[${st.H.map((r) => r.map(showQ).join(', ')).join(' ; ')}]</b>.`,
       });
       if (n === 1) {
         steps.push({
@@ -738,16 +794,18 @@
           prompt: `Newton adımı Δx = −f′(x)/f″(x) ve yeni nokta ${xk(k + 1)} = ${xk(k)} + Δx nedir?`,
           fields: [fld('Δx', st.dx[0]), fld(xk(k + 1), st.nx[0])],
           hint: 'H(x)Δx = −∇f(x) denkleminin tek değişkenli hâli: f″(x)Δx = −f′(x).',
-          explain: `Δx = −(${showQ(st.g[0])})/(${showQ(st.H[0][0])}) = <b>${showQ(st.dx[0])}</b> → ${xk(k + 1)} = <b>${showQ(st.nx[0])}</b>.${k === 0 ? ' <span class="muted">(Notlarda "Δx = f′(x)/f″(x)" yazıyor; notlarda baskı hatası: H(x)Δx = −∇f(x)\'ten doğrusu Δx = −f′(x)/f″(x).)</span>' : ''}`,
+          explain: `Δx = −(${showQ(st.g[0])}) / ${showQ(st.H[0][0])} ${eq(st.g[0].div(st.H[0][0]))} <b>${showQ(st.dx[0])}</b> → ${xk(k + 1)} = ${showQ(st.x[0])} + ${par(st.dx[0])} = <b>${showQ(st.nx[0])}</b>.${k === 0 ? ' <span class="muted">(Notlarda "Δx = f′(x)/f″(x)" yazıyor; notlarda baskı hatası: H(x)Δx = −∇f(x)\'ten doğrusu Δx = −f′(x)/f″(x).)</span>' : ''}`,
         });
       } else {
         const d = det2(st.H);
+        const [[h11, h12], [h21, h22]] = st.H;
+        const p = h22.mul(st.g[0]).sub(h12.mul(st.g[1])), q = h11.mul(st.g[1]).sub(h21.mul(st.g[0]));
         steps.push({
           kind: 'number',
-          prompt: `Newton adımını bul: H(${xk(k)})Δx = −∇f(${xk(k)}) doğrusal sistemini çöz.`,
+          prompt: `Newton adımını bul: H(${xk(k)})Δx = −∇f(${xk(k)}) doğrusal sistemini çöz.${rd ? ' (2 ondalığa yuvarla)' : ''}`,
           fields: [fld(`Δ${names[0]}`, st.dx[0]), fld(`Δ${names[1]}`, st.dx[1])],
-          hint: `2×2 için H⁻¹ = (1/det H)[h₂₂ −h₁₂; −h₂₁ h₁₁], det H = ${showQ(d)}. Δx = −H⁻¹∇f.`,
-          explain: `det H = ${showQ(d)}; Δx = −H⁻¹∇f = −(1/${showQ(d)})·[${showQ(st.H[1][1])}, ${showQ(st.H[0][1].neg())}; ${showQ(st.H[1][0].neg())}, ${showQ(st.H[0][0])}]·(${st.g.map(showQ).join(', ')}) = <b>(${st.dx.map(showQ).join(', ')})</b>.`,
+          hint: `2×2 için H⁻¹ = (1 / det H)·[h₂₂ −h₁₂; −h₂₁ h₁₁], det H = h₁₁h₂₂ − h₁₂h₂₁. Δx = −H⁻¹∇f.`,
+          explain: `det H = ${par(h11)}·${par(h22)} − ${par(h12)}·${par(h21)} ${eq(d)} ${showQ(d)}.<br>Δ${names[0]} = −(h₂₂·f<sub>${names[0]}</sub> − h₁₂·f<sub>${names[1]}</sub>) / det H = −(${par(h22)}·${par(st.g[0])} − ${par(h12)}·${par(st.g[1])}) / ${showQ(d)} = −${par(p)} / ${showQ(d)} ${eq(p.div(d))} <b>${showQ(st.dx[0])}</b><br>Δ${names[1]} = −(h₁₁·f<sub>${names[1]}</sub> − h₂₁·f<sub>${names[0]}</sub>) / det H = −(${par(h11)}·${par(st.g[1])} − ${par(h21)}·${par(st.g[0])}) / ${showQ(d)} = −${par(q)} / ${showQ(d)} ${eq(q.div(d))} <b>${showQ(st.dx[1])}</b>`,
         });
         steps.push({
           kind: 'number',
@@ -760,12 +818,24 @@
     const K = run.its.length;
     const gn = norm(run.gEnd);
     const stop = gn < 0.01;
+    const gEndEx = grad.map((g) => pev(g, run.xEnd));
+    const gEndTxt = n === 1 ? showQ(run.gEnd[0]) : `(${run.gEnd.map(showQ).join(', ')})`;
     steps.push({
       kind: 'number',
-      prompt: `Durma kontrolü: ‖∇f(${xk(K)})‖ nedir? (4 ondalık)`,
-      fields: [{ label: `‖∇f(${xk(K)})‖`, answer: gn.toFixed(6), tol: Math.max(0.002, gn * 0.002) }],
-      explain: `∇f(${xk(K)}) = (${run.gEnd.map(showQ).join(', ')}) → ‖∇f‖ = ${dec(gn, 4)}.`,
+      prompt:
+        n === 1
+          ? `Durma kontrolü: f′(${xk(K)}) nedir? (Tek değişkende ‖∇f‖ = |f′|.)`
+          : `Durma kontrolü: ∇f(${xk(K)}) ve ‖∇f(${xk(K)})‖ nedir? (‖∇f‖'yi 2 ondalığa yuvarla)`,
+      fields:
+        n === 1
+          ? [fld(`f′(${xk(K)})`, run.gEnd[0])]
+          : [fld(`∂f/∂${names[0]}`, run.gEnd[0]), fld(`∂f/∂${names[1]}`, run.gEnd[1]), { label: `‖∇f(${xk(K)})‖`, answer: r2(gn), tol: rd ? 0.01 + 0.002 * gn : undefined }],
+      explain:
+        n === 1
+          ? `f′(${xk(K)}) = <b>${gEndTxt}</b> → ‖∇f‖ = |f′| = ${showQ(F(run.gEnd[0]).abs())}.`
+          : `∇f(${xk(K)}) ${eq(...gEndEx)} <b>${gEndTxt}</b> → ‖∇f‖ = √(${run.gEnd.map((q) => `${par(q)}<sup>2</sup>`).join(' + ')}) ${normTxt(run.gEnd)}.`,
     });
+    const gnTxt = n === 1 ? `= ${showQ(F(run.gEnd[0]).abs())}` : normTxt(run.gEnd);
     steps.push({
       kind: 'choice',
       keepOrder: true,
@@ -775,8 +845,8 @@
         { html: `Devam: ${xk(K)}'den yeni bir Newton adımı`, correct: !stop },
       ],
       explain: stop
-        ? `‖∇f‖ = ${dec(gn, 4)} < 0.01 → dur.${type === 'quad' ? ` f quadratic olduğundan ikinci mertebe Taylor yaklaşımı f'nin kendisidir → Newton <b>tek adımda</b> tam stationary point'e gider. H ${inst.sense === 'min' ? 'positive' : 'negative'} definite → bu nokta global ${inst.sense === 'min' ? 'minimum' : 'maximum'}.` : ''}`
-        : `‖∇f‖ = ${dec(gn, 4)} ≥ 0.01 → bir Newton adımı daha gerekir (Newton genelde gradient search'ten çok daha az adımda yakınsar).`,
+        ? `‖∇f‖ ${gnTxt} < 0.01 → dur.${type === 'quad' ? ` f quadratic olduğundan ikinci mertebe Taylor yaklaşımı f'nin kendisidir → Newton <b>tek adımda</b> tam stationary point'e gider. H ${inst.sense === 'min' ? 'positive' : 'negative'} definite → bu nokta global ${inst.sense === 'min' ? 'minimum' : 'maximum'}.` : ''}`
+        : `‖∇f‖ ${gnTxt} ≥ 0.01 → bir Newton adımı daha gerekir (Newton genelde gradient search'ten çok daha az adımda yakınsar).`,
     });
     let xs = null;
     try {
@@ -787,15 +857,21 @@
     } catch (e) {
       xs = null;
     }
-    if (xs && !stop)
+    if (xs && !stop) {
+      const exactish = xs.every((q) => r2(q).sub(q).abs().lt(F('0.000001'))); // x* itself is a ≤2-decimal point
+      const pt = n === 1 ? nh(r2(xs[0])) : `(${xs.map((q) => nh(r2(q))).join(', ')})`;
       steps.push({
         kind: 'info',
-        prompt: `Bilgi: Newton iterasyonlarına devam edilirse ${n === 1 ? 'x' : '(x, y)'} ≈ ${n === 1 ? fdec(xs[0]) : `(${xs.map((q) => fdec(q)).join(', ')})`} noktasına (stationary point) yakınsar.`,
+        prompt: `Bilgi: Newton iterasyonlarına devam edilirse ${n === 1 ? 'x' : '(x, y)'} ${exactish ? '=' : '≈'} ${pt} noktasına (stationary point) yakınsar.`,
       });
+    }
     const quadViz = type === 'quad' ? pathViz(inst.sense === 'max' ? run.its[0].H.map((r) => r.map((q) => q.neg())) : run.its[0].H, run.xEnd, [inst.x0, run.xEnd], 'Newton adımı (quadratic → tek adımda x*)', ['x₁', 'x₂']) : null;
+    const rule = rd
+      ? 'Notlarda bu örneğin çözümü verilmemiş ve sayılar temiz çıkmaz: her sonucu <b>2 ondalığa yuvarla</b> ve sonraki iterasyonda yuvarlanmış noktayı kullan (küçük yuvarlama farkları kabul edilir).'
+      : `Tüm ara sonuçlar en fazla 2 ondalık basamaklı çıkar${n === 2 ? ' (yalnızca ‖∇f‖ 2 ondalığa yuvarlanır)' : ''}.`;
     return {
       title: `Newton's method${inst.notes ? ' · Örnek 4.22' : n === 1 ? ' · tek değişken' : ''}`,
-      statement: `${inst.notes ? '<b>Notlardaki Örnek 4.22</b> (notlarda çözümü verilmemiş; burada ilk ' + K + ' iterasyon). ' : ''}Newton's method ile çöz:<div class="box"><b>${inst.sense}</b> f(${names.join(', ')}) = ${fTxt}</div>Başlangıç noktası <b>${xk(0)} = ${n === 1 ? nh(inst.x0[0]) : vec(inst.x0)}</b>. Newton adımı: ${n === 1 ? 'f″(x)Δx = −f′(x)' : 'H(x<sup>(k)</sup>)Δx = −∇f(x<sup>(k)</sup>)'}, x<sup>(k+1)</sup> = x<sup>(k)</sup> + Δx. ${K} iterasyon yap. Cevapları kesir olarak (ör. −208/575) ya da en az 4 ondalıkla gir.`,
+      statement: `${inst.notes ? '<b>Notlardaki Örnek 4.22</b> (burada ilk ' + K + ' iterasyon). ' : ''}Newton's method ile çöz:<div class="box"><b>${inst.sense}</b> f(${names.join(', ')}) = ${fTxt}</div>Başlangıç noktası <b>${xk(0)} = ${n === 1 ? nh(inst.x0[0]) : vec(inst.x0)}</b>. Newton adımı: ${n === 1 ? 'f″(x)Δx = −f′(x)' : 'H(x<sup>(k)</sup>)Δx = −∇f(x<sup>(k)</sup>)'}, x<sup>(k+1)</sup> = x<sup>(k)</sup> + Δx. ${K} iterasyon yap. ${rule}`,
       viz: quadViz || undefined,
       steps,
       solution: `x<sup>(${K})</sup> = ${n === 1 ? showQ(run.xEnd[0]) : `(${run.xEnd.map(showQ).join(', ')})`}.`,
@@ -806,7 +882,7 @@
     id: 'newton-method',
     topic: '4.6',
     title: "Newton's method (H Δx = −∇f)",
-    description: 'Gradient ve Hessian\'ı noktada hesapla, H Δx = −∇f sistemini çöz, yeni noktaya geç; quadratic (tek adımda optimum), notlardaki (x+1)⁴ + xy + (y+1)⁴ ailesi veya tek değişken.',
+    description: 'Gradient ve Hessian\'ı noktada hesapla, H Δx = −∇f sistemini çöz, yeni noktaya geç; quadratic (tek adımda optimum), notlardaki (x+1)⁴ + xy + (y+1)⁴ ailesi veya tek değişken. Sayılar en fazla 2 ondalıklı çıkar.',
     options: [
       {
         key: 'type',
@@ -816,13 +892,13 @@
         choices: [
           { value: 'mix', label: 'Karışık' },
           { value: 'quad', label: '2 değişken quadratic' },
-          { value: 'quartic', label: '(x+a)⁴ + kxy + (y+b)⁴ (Örnek 4.22 gibi)' },
+          { value: 'quartic', label: '(x+a)⁴ + kxy + (y+b)⁴ + doğrusal terimler (Örnek 4.22 gibi)' },
           { value: '1var', label: 'Tek değişken (4. derece)' },
         ],
       },
       {
         key: 'iters',
-        label: 'İterasyon (quadratic hariç)',
+        label: 'İterasyon (tek değişken ve notlardaki örnek)',
         type: 'select',
         default: '1',
         choices: [
@@ -840,8 +916,9 @@
         const inst = newtonNotes(iters);
         return Object.assign(newtonExercise(inst), { _data: inst });
       }
-      const type = opts.type && opts.type !== 'mix' ? opts.type : rng.pick(['quad', 'quartic', '1var']);
-      const inst = genNewton(rng, type, iters);
+      // 2 clean iterations exist only for the 1-variable family → "Karışık" + 2 iterations means 1 variable
+      const type = opts.type && opts.type !== 'mix' ? opts.type : iters === 2 ? '1var' : rng.pick(['quad', 'quartic', '1var']);
+      const inst = genNewton(rng, type, type === '1var' ? iters : 1);
       if (!inst) throw new Error('newton instance yok');
       return Object.assign(newtonExercise(inst), { _data: inst });
     },

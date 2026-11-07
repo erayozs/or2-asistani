@@ -6,16 +6,24 @@
           (max: ≤ → λ ≥ 0, ≥ → λ ≤ 0; min: ≤ → λ ≤ 0, ≥ → λ ≥ 0; = → urs), primal feasibility. Cases enumerated as in
           Example 4.24 (Case 1: all λ = 0, Case 2: λ1 = 0, λ2 ≠ 0, Case 3: λ1 ≠ 0, λ2 = 0, Case 4: both ≠ 0).
    f is a concave (max) / convex (min) quadratic, constraints linear → convex program, so the stationary/KKT point is
-   the global optimum. Exact fractions throughout. */
+   the global optimum. Exact arithmetic (OR.F); random instances are re-drawn until every number shown or asked
+   (x̄, λ, z, Δz, every KKT case's x and λ) is a decimal with ≤ 2 places. The notes' examples keep their numbers
+   (shown rounded to 2 decimals with "≈" where they are not clean). */
 (function () {
   const OR = window.OR;
   const F = OR.F;
   const Z = F(0);
 
   const mi = (s) => String(s).replace(/-/g, '−');
-  const nh = (q) => mi(F(q).html());
-  const both = (q) => (F(q).isInt() ? nh(q) : `${nh(q)} ≈ ${mi(F(q).dec(4))}`);
-  const coefTxt = (q) => (q.d === 2n ? mi(q.dec(1)) : nh(q));
+  const nh = (q) => mi(F(q).html()); // decimal "2.25", "0.50"
+  const isN = (q) => F(q).isNice(2);
+  const r2 = (q) => F(F(q).toNumber().toFixed(2)); // 2-decimal rounding (notes' examples only)
+  const eqs = (q) => (isN(q) ? '=' : '≈'); // "x = 2.50" but "x ≈ 2.46" for a rounded (notes) value
+  const val = (q) => `${eqs(q)} ${nh(q)}`;
+  const vecTxt = (v) => `${v.every(isN) ? '=' : '≈'} (${v.map(nh).join(', ')})`;
+  // number field: exact answer; a non-clean (notes) value is asked rounded to 2 decimals with a tolerance
+  const fld = (label, q) => (isN(q) ? { label, answer: q } : { label, answer: r2(q), tol: 0.006 + 0.001 * Math.abs(F(q).toNumber()) });
+  const coefTxt = (q) => (q.isInt() ? nh(q) : mi(q.dec(4))); // polynomial coefficient, trimmed decimal ("0.5x")
   const LAM = (i, m) => (m === 1 ? 'λ' : `λ<sub>${i + 1}</sub>`);
 
   function poly(terms) {
@@ -52,7 +60,7 @@
       const neg = t.c.lt(0);
       const a = t.c.abs();
       const mono = t.e.map((k, j) => (k === 0 ? '' : names[j] + (k > 1 ? `<sup>${k}</sup>` : ''))).join('');
-      const cs = mono && a.eq(1) ? '' : mono && !a.isInt() && a.d !== 2n ? `(${coefTxt(a)})` : coefTxt(a);
+      const cs = mono && a.eq(1) ? '' : coefTxt(a);
       out += idx === 0 ? (neg ? '−' : '') + cs + mono : (neg ? ' − ' : ' + ') + cs + mono;
     });
     return out;
@@ -157,7 +165,6 @@
     }
     return null;
   }
-  const smallDen = (q, D) => F(q).d <= BigInt(D);
   const NAMES = (n) => Array.from({ length: n }, (_, i) => `x<sub>${i + 1}</sub>`);
   const SRC_OPT = {
     key: 'src',
@@ -212,14 +219,27 @@
       const b = A.map(() => F(rng.int(4, 16)));
       const sol = lagrangeSolve(H, c, A, b);
       if (!sol) continue;
-      if (sol.x.some((q) => !smallDen(q, 12) || q.le(0) || q.gt(15))) continue;
-      if (sol.lam.some((q) => q.isZero() || !smallDen(q, 12) || q.abs().gt(20))) continue;
+      if (sol.x.some((q) => q.le(0) || q.gt(15))) continue;
+      if (sol.lam.some((q) => q.isZero() || q.abs().gt(20))) continue;
+      if (![...sol.x, ...sol.lam].every(isN)) continue;
       const f = quadPoly(H, c, F(0));
       const z = pev(f, sol.x);
-      if (!smallDen(z, 200)) continue;
-      return { n, m, sense, H, c, A, b, f, sol, z, names: NAMES(n) };
+      if (!isN(z)) continue;
+      const deltas = lagrangeDeltas(H, c, A, b, f, sol);
+      if (!deltas.length) continue;
+      return { n, m, sense, H, c, A, b, f, sol, z, names: NAMES(n), deltas };
     }
     return null;
+  }
+
+  // changes Δ of b₁ for the sensitivity step: Δz ≈ λ₁Δ and the re-solved z must be clean (notes: only λ₁Δ)
+  function lagrangeDeltas(H, c, A, b, f, sol, notes) {
+    return [F(1), F(1), F('0.5'), F(2), F(-1)].filter((d) => {
+      if (!isN(sol.lam[0].mul(d))) return false;
+      if (notes) return true;
+      const ns = lagrangeSolve(H, c, A, b.map((v, i) => (i === 0 ? v.add(d) : v)));
+      return ns && isN(pev(f, ns.x));
+    });
   }
 
   function lagrangeNotes() {
@@ -229,7 +249,7 @@
     const b = [F(10)];
     const f = quadPoly(H, c, F(0));
     const sol = lagrangeSolve(H, c, A, b);
-    return { n: 2, m: 1, sense: 'max', H, c, A, b, f, sol, z: pev(f, sol.x), names: ['x', 'y'], notes: true };
+    return { n: 2, m: 1, sense: 'max', H, c, A, b, f, sol, z: pev(f, sol.x), names: ['x', 'y'], notes: true, deltas: lagrangeDeltas(H, c, A, b, f, sol, true) };
   }
 
   function lagrangeExercise(rng, inst) {
@@ -282,21 +302,21 @@
     };
     let elim = '';
     if (inst.notes)
-      elim = `Notlardaki gibi: −4x + y + 8 − 3λ = 0 → y = 3λ − 8 + 4x; −2y + x + 3 − λ = 0 → x = λ − 3 + 2y; yerine koyunca y = 20/7 − λ, x = 19/7 − λ; kısıttan 10 − 3(19/7 − λ) − (20/7 − λ) = 0 → λ = 1/4.<br>`;
+      elim = `Notlardaki gibi: −4x + y + 8 − 3λ = 0 → y = 3λ − 8 + 4x; −2y + x + 3 − λ = 0 → x = λ − 3 + 2y; yerine koyunca 7y = 20 − 7λ ve 7x = 19 − 7λ. Kısıtı 7 ile çarp: 70 − 3(19 − 7λ) − (20 − 7λ) = 0 → 28λ = 7 → λ = 7 / 28 = 0.25. Buradan 7x = 17.25, 7y = 18.25 → x = 17.25 / 7 ≈ 2.46, y = 18.25 / 7 ≈ 2.61 (notlarda kesir olarak verilmiş; burada 2 ondalığa yuvarlanmış).<br>`;
     steps.push({
       kind: 'number',
       prompt: `Denklem sistemini çöz: stationary point (x̄, λ̄) nedir?`,
-      fields: sol.x.map((q, j) => ({ label: names[j], answer: q })).concat(sol.lam.map((q, i) => ({ label: LAM(i, m), answer: q }))),
+      fields: sol.x.map((q, j) => fld(names[j], q)).concat(sol.lam.map((q, i) => fld(LAM(i, m), q))),
       hint: n === 2 && m === 1 ? 'İlk iki denklemden x ve y\'yi λ cinsinden yaz, kısıtta yerine koy (notlardaki gibi).' : 'Doğrusal sistem: yok etme (elimination) yöntemi ile çöz.',
-      explain: `${elim}Çözüm: ${sol.x.map((q, j) => `${names[j]} = <b>${both(q)}</b>`).join(', ')}; ${sol.lam.map((q, i) => `${LAM(i, m)} = <b>${both(q)}</b>`).join(', ')}.`,
+      explain: `${elim}Çözüm: ${sol.x.map((q, j) => `${names[j]} ${eqs(q)} <b>${nh(q)}</b>`).join(', ')}; ${sol.lam.map((q, i) => `${LAM(i, m)} ${eqs(q)} <b>${nh(q)}</b>`).join(', ')}.`,
       vizDuring: sysViz,
       viz: sysViz,
     });
     steps.push({
       kind: 'number',
       prompt: `Amaç fonksiyonunun bu noktadaki değeri z = f(x̄) nedir?`,
-      fields: [{ label: 'z', answer: z }],
-      explain: `z = f(${sol.x.map(nh).join(', ')}) = <b>${both(z)}</b>${inst.notes ? ' (notlarda z = 15.017857 → $15,017.86 gelir)' : ''}.`,
+      fields: [fld('z', z)],
+      explain: `z = f(${sol.x.map(nh).join(', ')}) ${eqs(z)} <b>${nh(z)}</b>${inst.notes ? ' (notlarda z = 15.017857 → $15,017.86 gelir)' : ''}.`,
     });
     const conc = sense === 'max';
     steps.push({
@@ -310,11 +330,11 @@
         { html: `Belirlenemez: H indefinite`, correct: false },
       ],
       hint: 'Hessian\'ın principal minor\'larını incele (notlarda Örnek 4.23\'teki gibi).',
-      explain: `H = [${H.map((r) => r.map(nh).join(', ')).join(' ; ')}]; ${pmText(H)} → H ${conc ? 'negative' : 'positive'} definite → f ${conc ? 'concave' : 'convex'}. Kısıt${m > 1 ? 'lar' : ''} linear → x̄ = (${sol.x.map(nh).join(', ')}) <b>global ${conc ? 'maximum' : 'minimum'}</b>.`,
+      explain: `H = [${H.map((r) => r.map(nh).join(', ')).join(' ; ')}]; ${pmText(H)} → H ${conc ? 'negative' : 'positive'} definite → f ${conc ? 'concave' : 'convex'}. Kısıt${m > 1 ? 'lar' : ''} linear → x̄ ${vecTxt(sol.x)} <b>global ${conc ? 'maximum' : 'minimum'}</b>.`,
     });
     // interpretation of λ
     const i0 = 0;
-    const delta = rng.pick([F(1), F(1), F('1/2'), F(2), F(-1)]);
+    const delta = rng.pick(inst.deltas); // Δz ≈ λΔ (and, for random instances, the re-solved z) stay clean
     const nb = b.map((v, i) => (i === i0 ? v.add(delta) : v));
     const nsol = lagrangeSolve(H, inst.c, A, nb);
     const nz = pev(f, nsol.x);
@@ -324,14 +344,14 @@
       prompt: `${m > 1 ? '1. kısıtın' : 'Kısıtın'} sağ tarafı b${m > 1 ? '<sub>1</sub>' : ''} = ${nh(b[i0])} değerinden ${nh(b[i0].add(delta))} değerine ${delta.gt(0) ? 'çıkarsa' : 'inerse'} (Δ = ${nh(delta)}), Lagrange çarpanı yorumuna göre optimal z yaklaşık ne kadar değişir (Δz)?`,
       fields: [{ label: 'Δz (yaklaşık)', answer: approx }],
       hint: `λ<sub>i</sub>* = b<sub>i</sub>'deki birim artışın optimal değerde yarattığı değişim oranı → Δz ≈ λ·Δ.`,
-      explain: `Δz ≈ ${LAM(i0, m)}·Δ = ${nh(sol.lam[i0])}·(${nh(delta)}) = <b>${both(approx)}</b> → z ≈ ${both(z.add(approx))}. (Kontrol: problemi b${m > 1 ? '<sub>1</sub>' : ''} = ${nh(nb[i0])} ile yeniden çözünce gerçek değer z = ${both(nz)}; fark ikinci mertebe etkidir.)${inst.notes ? ' Örnekte: bütçe $1000 artarsa gelir ≈ $250 artar.' : ''}`,
+      explain: `Δz ≈ ${LAM(i0, m)}·Δ = ${nh(sol.lam[i0])}·(${nh(delta)}) = <b>${nh(approx)}</b> → z ≈ ${nh(z.add(approx))}. (Kontrol: problemi b${m > 1 ? '<sub>1</sub>' : ''} = ${nh(nb[i0])} ile yeniden çözünce gerçek değer z ${val(nz)}; fark ikinci mertebe etkidir.)${inst.notes ? ' Örnekte: bütçe $1000 artarsa gelir ≈ $250 artar.' : ''}`,
     });
-    const statement = `${inst.notes ? '<b>Notlardaki Örnek 4.23</b> (reklam bütçesi: x = TV dakikası, y = radyo dakikası, gelir bin $). ' : ''}Lagrange multiplier yöntemiyle çöz:<div class="box"><b>${sense}</b> z = ${pshow(f, names)}<br>s.t. ${A.map((_, i) => `${gTxt(i)} = ${nh(b[i])}`).join('<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')}</div>Cevaplar kesir olarak girilebilir (ör. 69/28).`;
+    const statement = `${inst.notes ? '<b>Notlardaki Örnek 4.23</b> (reklam bütçesi: x = TV dakikası, y = radyo dakikası, gelir bin $). ' : ''}Lagrange multiplier yöntemiyle çöz:<div class="box"><b>${sense}</b> z = ${pshow(f, names)}<br>s.t. ${A.map((_, i) => `${gTxt(i)} = ${nh(b[i])}`).join('<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')}</div>${inst.notes ? 'Notlardaki x, y ve z temiz sayılar değil: bunları <b>2 ondalığa yuvarlayarak</b> gir.' : 'Tüm cevaplar en fazla 2 ondalık basamaklı çıkar; ondalık yaz (ör. 2.25).'}`;
     return {
       title: `Lagrange multipliers · ${n} değişken, ${m} kısıt${inst.notes ? ' · Örnek 4.23' : ''}`,
       statement,
       steps,
-      solution: `x̄ = (${sol.x.map(nh).join(', ')}), λ = (${sol.lam.map(nh).join(', ')}), z = ${both(z)}.`,
+      solution: `x̄ ${vecTxt(sol.x)}, λ ${vecTxt(sol.lam)}, z ${val(z)}.`,
     };
   }
 
@@ -444,11 +464,13 @@
       if (kk.length !== 1) continue;
       const K = kk[0];
       if (!K.act.length && rng.chance(0.85)) continue; // usually a binding constraint
-      if (K.x.some((q) => !smallDen(q, 12)) || K.lam.some((q) => !smallDen(q, 12))) continue;
-      if (cases.some((cs) => cs.x.some((q) => !smallDen(q, 24)) || cs.lam.some((q) => !smallDen(q, 24)))) continue;
+      // every case's x and λ is shown in the case analysis → all of them (and z) must be ≤2-decimal numbers
+      if (!cases.every((cs) => [...cs.x, ...cs.lam].every(isN))) continue;
       if (K.x.some((q) => q.abs().gt(15)) || K.lam.some((q) => q.abs().gt(30))) continue;
       const f = quadPoly(H, c, c0);
-      return Object.assign(P, { cases, K, f, z: pev(f, K.x), xs });
+      const z = pev(f, K.x);
+      if (!isN(z)) continue;
+      return Object.assign(P, { cases, K, f, z, xs });
     }
     return null;
   }
@@ -479,8 +501,8 @@
           ? `${names[j]} için gradient equation: ${gradEqTxt(f, A, j, names, false)}; bu case'de ${[...Array(m).keys()].filter((i) => !cs.act.includes(i)).map((i) => `${lam(i)} = 0`).join(', ')} → ${pshow(pdiff(f, j), names)} = 0 olur: <b>çelişki</b> (çözüm yok).`
           : 'Denklem sistemi çelişkili → çözüm yok.';
       }
-      const v = `x = (${cs.x.map(nh).join(', ')})${m ? `, ${[...Array(m).keys()].map((i) => `${lam(i)} = ${nh(cs.lam[i])}`).join(', ')}` : ''}`;
-      const bad = cs.signViol.map((i) => `${lam(i)} = ${nh(cs.lam[i])} sign restriction'ı (${signTxt(signReq(sense, types[i]), lam(i))}) ihlal eder`).concat(cs.primViol.map((i) => `${i + 1}. kısıt ihlal: ${gTxt(i)} = ${nh(dot(A[i], cs.x))} ${types[i] === '≤' ? '>' : '<'} ${nh(b[i])}`));
+      const v = `x ${vecTxt(cs.x)}${m ? `, ${[...Array(m).keys()].map((i) => `${lam(i)} ${val(cs.lam[i])}`).join(', ')}` : ''}`;
+      const bad = cs.signViol.map((i) => `${lam(i)} ${val(cs.lam[i])} sign restriction'ı (${signTxt(signReq(sense, types[i]), lam(i))}) ihlal eder`).concat(cs.primViol.map((i) => `${i + 1}. kısıt ihlal: ${gTxt(i)} = ${nh(dot(A[i], cs.x))} ${types[i] === '≤' ? '>' : '<'} ${nh(b[i])}`));
       return `${v}${bad.length ? ' → ' + bad.join('; ') : ' → tüm KKT koşulları sağlanır ✓'}`;
     };
     const tbl = (upto) => ({
@@ -568,8 +590,8 @@
     steps.push({
       kind: 'number',
       prompt: `KKT noktasını ve çarpanlarını yaz; amaç değeri z nedir?`,
-      fields: K.x.map((q, j) => ({ label: names[j], answer: q })).concat(K.lam.map((q, i) => ({ label: lam(i), answer: q })), [{ label: 'z', answer: P.z }]),
-      explain: `KKT noktası: ${K.x.map((q, j) => `${names[j]} = ${both(q)}`).join(', ')}; ${K.lam.map((q, i) => `${lam(i)} = ${both(q)}`).join(', ')}; z = <b>${both(P.z)}</b>.`,
+      fields: K.x.map((q, j) => fld(names[j], q)).concat(K.lam.map((q, i) => fld(lam(i), q)), [P.notes ? { label: 'z', answer: P.z } : fld('z', P.z)]),
+      explain: `KKT noktası: ${K.x.map((q, j) => `${names[j]} ${val(q)}`).join(', ')}; ${K.lam.map((q, i) => `${lam(i)} ${val(q)}`).join(', ')}; z = <b>${nh(P.z)}</b>.`,
     });
     // 6) optimality
     const concave = sense === 'max';
@@ -593,7 +615,7 @@
       statement: `${P.notes ? '<b>Notlardaki Örnek 4.24</b> (x<sub>1</sub>, x<sub>2</sub> = ürün 1, 2 miktarı; x<sub>3</sub> = işlenen kimyasal; z = x<sub>1</sub>(30 − x<sub>1</sub>) + x<sub>2</sub>(50 − 2x<sub>2</sub>) − 3x<sub>1</sub> − 5x<sub>2</sub> − 10x<sub>3</sub>). ' : ''}KKT koşullarıyla çöz:<div class="box"><b>${sense}</b> z = ${pshow(f, names)}<br>s.t. ${consTxt}</div>${P.notes ? '' : 'Değişkenler işaretsiz (ayrıca x ≥ 0 kısıtı yok). '}Notlardaki gösterim: g<sub>i</sub>(x) ${types.includes('≥') ? '≤ / ≥' : '≤'} b<sub>i</sub>, L = f + Σλ<sub>i</sub>[b<sub>i</sub> − g<sub>i</sub>(x)].`,
       viz: tbl(0),
       steps,
-      solution: `KKT noktası x = (${K.x.map(nh).join(', ')}), λ = (${K.lam.map(nh).join(', ')}), z = ${both(P.z)} (convex program → global optimum).`,
+      solution: `KKT noktası x ${vecTxt(K.x)}, λ ${vecTxt(K.lam)}, z = ${nh(P.z)} (convex program → global optimum).`,
     };
   }
 

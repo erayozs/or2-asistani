@@ -25,7 +25,7 @@
   const hl = (v) => ({ cls: 'hl', v });
 
   /* ------------------------------------------------------------------ solvers (for summary tables) */
-  // --- Inventory (Example 6.4): d = [1,3,2,4], c(x) = 3 + x (x>0), h = 1/2, x <= 5, ending inventory <= 4
+  // --- Inventory (Example 6.4): d = [1,3,2,4], c(x) = 3 + x (x>0), h = 0.5, x <= 5, ending inventory <= 4
   const INV = { d: [null, 1, 3, 2, 4], cap: 5, imax: 4, h: 0.5 };
   const cprod = (x) => (x === 0 ? 0 : 3 + x);
   const invF = { 5: [0, 0, 0, 0, 0] };
@@ -51,7 +51,7 @@
   }
   const invTable = (t) => {
     const nm = t === 3 ? 2 : t === 2 ? 3 : 1;
-    const head = ['i', 'x', `(½)(i+x−${nm}) + c(x)`, `f<sub>${t + 1}</sub>(i+x−${nm})`, `Total cost (months ${t}–4)`, `f<sub>${t}</sub>(i)`];
+    const head = ['i', 'x', `0.50(i+x−${nm}) + c(x)`, `f<sub>${t + 1}</sub>(i+x−${nm})`, `Total cost (months ${t}–4)`, `f<sub>${t}</sub>(i)`];
     const rows = invRows[t].map((r) => {
       const first = invRows[t].find((q) => q.i === r.i && q.min) === r;
       const own = `${INV.h * r.e} + ${cprod(r.x)} = ${r.own}`;
@@ -425,7 +425,7 @@ ${tbl(
     ['Stage', 'gün t (şehir katmanı)', 'ay t', 'yatırım t (t, …, 3 mevcut)'],
     ['State', 'bulunulan şehir i', 'başlangıç stok i', 'dağıtılabilir para d'],
     ['Decision', 'sonraki şehir j', 'üretim x', 'yatırım miktarı x<sub>t</sub>'],
-    ['Maliyet/getiri (stage t)', 'c<sub>ij</sub>', 'c(x) + ½(i+x−d<sub>t</sub>)', 'r<sub>t</sub>(x<sub>t</sub>)'],
+    ['Maliyet/getiri (stage t)', 'c<sub>ij</sub>', 'c(x) + 0.50(i+x−d<sub>t</sub>)', 'r<sub>t</sub>(x<sub>t</sub>)'],
     ['Sonraki state', 'j', 'i + x − d<sub>t</sub>', 'd − x<sub>t</sub>'],
   ],
   'mtx'
@@ -531,9 +531,9 @@ ${tbl(
   <li><b>Stage</b> = ay t. <b>State</b> = ayın başındaki stok i (= bir önceki ay sonu stoğu); mümkün state'ler 0, 1, 2, 3, 4.</li>
   <li><b>f<sub>t</sub>(i)</b> = ay t'nin başında i birim stok varken ay t, t+1, …, 4 talebini karşılamanın min maliyeti. <b>x<sub>t</sub>(i)</b> = bunu sağlayan üretim.</li>
   <li><b>c(x)</b> = x birim üretim maliyeti: c(0) = 0, x &gt; 0 için c(x) = 3 + x.</li>
-  <li><b>Recursion:</b> f<sub>t</sub>(i) = min<sub>x</sub> { (½)(i + x − d<sub>t</sub>) + c(x) + f<sub>t+1</sub>(i + x − d<sub>t</sub>) }, burada x ∈ {0, 1, …, 5} ve <b>0 ≤ i + x − d<sub>t</sub> ≤ 4</b> (talep karşılanmalı, ay sonu stok ≤ 4). Ay 4: f<sub>4</sub>(i) = c(4 − i).</li>
+  <li><b>Recursion:</b> f<sub>t</sub>(i) = min<sub>x</sub> { 0.50(i + x − d<sub>t</sub>) + c(x) + f<sub>t+1</sub>(i + x − d<sub>t</sub>) }, burada x ∈ {0, 1, …, 5} ve <b>0 ≤ i + x − d<sub>t</sub> ≤ 4</b> (talep karşılanmalı, ay sonu stok ≤ 4). Ay 4: f<sub>4</sub>(i) = c(4 − i).</li>
 </ul>
-<p>Terimlerin anlamı: (½)(i+x−d<sub>t</sub>) = ay t holding cost'u (ay sonu stoğu = i + x − d<sub>t</sub>), c(x) = ay t üretim maliyeti, f<sub>t+1</sub>(·) = <i>principle of optimality</i> gereği gelecekte optimal izlenen maliyet.</p>
+<p>Terimlerin anlamı: 0.50(i+x−d<sub>t</sub>) = ay t holding cost'u (ay sonu stoğu = i + x − d<sub>t</sub>), c(x) = ay t üretim maliyeti, f<sub>t+1</sub>(·) = <i>principle of optimality</i> gereği gelecekte optimal izlenen maliyet.</p>
 
 <h3>Month 4</h3>
 <p>Ay 4'te tam talep (4) kadar üretilir (ek stok gereksiz):</p>
@@ -551,10 +551,10 @@ ${invTable(2)}
 <h3>Month 1 (d<sub>1</sub> = 1), yalnızca başlangıç stoğu i = 0 gerekir</h3>
 ${(() => {
     const rows = invRows[1].filter((r) => r.i === 0).map((r, idx) => [r.i, r.x, `${INV.h * r.e} + ${cprod(r.x)} = ${r.own}`, r.nxt, r.min ? hl(r.tot + ' *') : r.tot, idx === 0 ? 'f<sub>1</sub>(0) = 20, x<sub>1</sub>(0) = 1' : '']);
-    return tbl(['i', 'x', '(½)(i+x−1) + c(x)', 'f<sub>2</sub>(i+x−1)', 'Total cost', 'f<sub>1</sub>(i)'], rows, 'mtx');
+    return tbl(['i', 'x', '0.50(i+x−1) + c(x)', 'f<sub>2</sub>(i+x−1)', 'Total cost', 'f<sub>1</sub>(i)'], rows, 'mtx');
   })()}
 <p>Not: x = 2, 4, 5 için toplam 20.5'tir (20'den büyük); tek optimum x<sub>1</sub>(0) = 1.</p>
-<div class="tip"><b>Optimal Solution and Report:</b> f<sub>1</sub>(0) = <b>$20</b>. x<sub>1</sub>(0) = 1 ⇒ ay 2 başı stok 0 + 1 − 1 = 0 ⇒ x<sub>2</sub>(0) = 5 ⇒ ay 3 başı stok 0 + 5 − 3 = 2 ⇒ x<sub>3</sub>(2) = 0 ⇒ ay 4 başı stok 2 − 2 = 0 ⇒ x<sub>4</sub>(0) = 4. Plan: <b>1, 5, 0, 4</b> birim; toplam 3 setup ($9) + 10 birim ($10) + holding ½·2 = $1 = <b>$20</b>.</div>
+<div class="tip"><b>Optimal Solution and Report:</b> f<sub>1</sub>(0) = <b>$20</b>. x<sub>1</sub>(0) = 1 ⇒ ay 2 başı stok 0 + 1 − 1 = 0 ⇒ x<sub>2</sub>(0) = 5 ⇒ ay 3 başı stok 0 + 5 − 3 = 2 ⇒ x<sub>3</sub>(2) = 0 ⇒ ay 4 başı stok 2 − 2 = 0 ⇒ x<sub>4</sub>(0) = 4. Plan: <b>1, 5, 0, 4</b> birim; toplam 3 setup ($9) + 10 birim ($10) + holding 0.50 · 2 = $1 = <b>$20</b>.</div>
 <div class="warnbox"><b>Sınavda dikkat:</b> (1) x'in feasible aralığı hem x ≤ 5 hem de 0 ≤ i+x−d<sub>t</sub> ≤ 4 ile belirlenir (ör. ay 3, i=0 ⇒ x ∈ {2,3,4,5}). (2) Holding cost <b>ay sonu</b> stoğuna uygulanır. (3) Setup cost yalnızca x &gt; 0 ise: c(0) = 0. (4) f<sub>1</sub>'de sadece i = 0 hesaplanır. (5) Yeni state = i + x − d<sub>t</sub> ve f<sub>t+1</sub>(bu state) kullanılır.</div>
 `;
 
@@ -592,7 +592,7 @@ ${(() => {
       q: 'f<sub>3</sub>(2) kaçtır ve optimal x<sub>3</sub>(2) nedir? (d<sub>3</sub> = 2; f<sub>4</sub> = 7, 6, 5, 4, 0)',
       options: ['f<sub>3</sub>(2) = 7, x<sub>3</sub>(2) = 0', 'f<sub>3</sub>(2) = 10.5, x<sub>3</sub>(2) = 1', 'f<sub>3</sub>(2) = 5, x<sub>3</sub>(2) = 2', 'f<sub>3</sub>(2) = 6.5, x<sub>3</sub>(2) = 3'],
       answer: 0,
-      explain: 'x = 0: ay sonu stok 0 ⇒ holding 0 + c(0) = 0, f<sub>4</sub>(0) = 7 ⇒ 7. x = 1: 0.5 + 4 + f<sub>4</sub>(1) = 4.5 + 6 = 10.5. x = 2: ½·2 + 5 + f<sub>4</sub>(2) = 6 + 5 = 11. Minimum 7 (x = 0): mevcut 2 birim stok ay 3 talebini tam karşılar.',
+      explain: 'x = 0: ay sonu stok 0 ⇒ holding 0 + c(0) = 0, f<sub>4</sub>(0) = 7 ⇒ 7. x = 1: 0.5 + 4 + f<sub>4</sub>(1) = 4.5 + 6 = 10.5. x = 2: 0.50 · 2 + 5 + f<sub>4</sub>(2) = 6 + 5 = 11. Minimum 7 (x = 0): mevcut 2 birim stok ay 3 talebini tam karşılar.',
     },
     {
       q: 'f<sub>3</sub>(1) için hangi üretim optimaldir ve değeri kaçtır?',
@@ -610,7 +610,7 @@ ${(() => {
       q: 'f<sub>2</sub>(2) = 14 değerini hangi x veriyor? (d<sub>2</sub> = 3)',
       options: ['x = 3', 'x = 1', 'x = 2', 'x = 5'],
       answer: 0,
-      explain: 'i = 2, x = 3 ⇒ ay sonu stok 2: (½)(2) + c(3) = 1 + 6 = 7, f<sub>3</sub>(2) = 7 ⇒ 14. Diğerleri: x = 1: c(1) + f<sub>3</sub>(0) = 4 + 12 = 16; x = 2: 0.5 + 5 + f<sub>3</sub>(1) = 5.5 + 10 = 15.5; x = 4: 1.5 + 7 + f<sub>3</sub>(3) = 8.5 + 6.5 = 15; x = 5: 2 + 8 + f<sub>3</sub>(4) = 10 + 6 = 16. Minimum 14.',
+      explain: 'i = 2, x = 3 ⇒ ay sonu stok 2: 0.50 · 2 + c(3) = 1 + 6 = 7, f<sub>3</sub>(2) = 7 ⇒ 14. Diğerleri: x = 1: c(1) + f<sub>3</sub>(0) = 4 + 12 = 16; x = 2: 0.5 + 5 + f<sub>3</sub>(1) = 5.5 + 10 = 15.5; x = 4: 1.5 + 7 + f<sub>3</sub>(3) = 8.5 + 6.5 = 15; x = 5: 2 + 8 + f<sub>3</sub>(4) = 10 + 6 = 16. Minimum 14.',
     },
     {
       q: 'f<sub>1</sub>(0) = 20 ve optimal x<sub>1</sub>(0) nedir? (diğer x değerleri toplam 20.5 verir)',
@@ -628,7 +628,7 @@ ${(() => {
       q: 'Optimal plandaki (1, 5, 0, 4) <b>toplam holding cost</b> kaçtır? (50¢/birim, ay sonu stoğuna)',
       options: ['$1', '$0', '$2', '$0.5'],
       answer: 0,
-      explain: 'Ay sonu stoklar: ay 1: 0 + 1 − 1 = 0; ay 2: 0 + 5 − 3 = 2; ay 3: 2 + 0 − 2 = 0; ay 4: 0. Holding = ½ · 2 = $1. Toplam: setup 3·3 = 9, değişken 10, holding 1 ⇒ $20.',
+      explain: 'Ay sonu stoklar: ay 1: 0 + 1 − 1 = 0; ay 2: 0 + 5 − 3 = 2; ay 3: 2 + 0 − 2 = 0; ay 4: 0. Holding = 0.50 · 2 = $1. Toplam: setup 3·3 = 9, değişken 10, holding 1 ⇒ $20.',
     },
     {
       q: 'Recursion\'daki f<sub>t+1</sub>(i + x − d<sub>t</sub>) terimi neden kullanılır?',
@@ -812,7 +812,7 @@ ${tbl(
 <p>j = eşya, b<sub>j</sub> = faydası, w<sub>j</sub> = ağırlığı. Aynı örnekte (hiçbir eşya sığmıyorsa g = 0):</p>
 ${tbl(['w', 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [['g(w)'].concat(ksG.map((v, d) => (d === 10 ? hl(v) : v)))], 'mtx')}
 <p>Örn. g(7) = max{11 + g(3) = 18, 7 + g(4) = 18, 12 + g(2) = 12} = 18; g(10) = max{11 + g(6) = 25, 7 + g(7) = 25, 12 + g(5) = 24} = 25.</p>
-<div class="warnbox"><b>Sınavda dikkat:</b> (1) Bu <i>unbounded</i> knapsack'tir (x<sub>t</sub> ≥ 0 integer, her tipten istediğin kadar). 0-1 knapsack'te x<sub>t</sub> ∈ {0,1} olurdu (bu kısım notlarda yok). (2) State = <b>kalan kapasite</b> d; f<sub>t+1</sub>(d − w<sub>t</sub> x<sub>t</sub>). (3) Bu örnekte LP relaxation üst sınırı 10 · 11/4 = 27.5'tir (notlarda yok), DP optimumu 25. (4) Retrace: x<sub>1</sub>(10) → x<sub>2</sub>(10 − 4x<sub>1</sub>) → x<sub>3</sub>(kalan).</div>
+<div class="warnbox"><b>Sınavda dikkat:</b> (1) Bu <i>unbounded</i> knapsack'tir (x<sub>t</sub> ≥ 0 integer, her tipten istediğin kadar). 0-1 knapsack'te x<sub>t</sub> ∈ {0,1} olurdu (bu kısım notlarda yok). (2) State = <b>kalan kapasite</b> d; f<sub>t+1</sub>(d − w<sub>t</sub> x<sub>t</sub>). (3) Bu örnekte LP relaxation üst sınırı 10 · 2.75 = 27.5'tir (notlarda yok), DP optimumu 25. (4) Retrace: x<sub>1</sub>(10) → x<sub>2</sub>(10 − 4x<sub>1</sub>) → x<sub>3</sub>(kalan).</div>
 `;
 
   OR.content.concepts['6.5.2'] = [
@@ -886,10 +886,10 @@ ${tbl(['w', 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [['g(w)'].concat(ksG.map((v, d) =
       explain: 'Notlardaki (8): her eşya tipi için tekrar kullanılabildiğinden stage kullanmadan g(w) = max{ b<sub>j</sub> + g(w − w<sub>j</sub>) } yazılır; sonuç aynıdır (g(10) = 25).',
     },
     {
-      q: '(Notlarda yok) Bu örnekte LP relaxation üst sınırı kaçtır? (en iyi fayda/ağırlık oranı 11/4)',
+      q: '(Notlarda yok) Bu örnekte LP relaxation üst sınırı kaçtır? (en iyi fayda/ağırlık oranı 2.75)',
       options: ['27.5', '25', '24', '30'],
       answer: 0,
-      explain: 'Oranlar: 11/4 = 2.75, 7/3 ≈ 2.33, 12/5 = 2.4. Tüm 10 lb en iyi orana verilince 27.5 (LP relaxation). IP (DP) optimumu 25 ≤ 27.5.',
+      explain: 'Oranlar: 11 / 4 = 2.75, 7 / 3 = 2.33, 12 / 5 = 2.40. Tüm 10 lb en iyi orana verilince 27.5 (LP relaxation). IP (DP) optimumu 25 ≤ 27.5.',
     },
     {
       q: 'Notlardaki Example 6.6 özetinde "maximum benefit … f<sub>3</sub>(10) = 25" ifadesi neden bir baskı hatasıdır?',
@@ -1046,7 +1046,7 @@ ${tbl(
 <p>min, state i iken <b>feasible</b> olan tüm kararlar üzerindendir; f<sub>t</sub>(i), stage t'den problemin sonuna (T) kadar olan min maliyettir. Recursion yazmak için üç şey belirlenir:</p>
 <ol>
   <li><b>Feasible kararlar kümesi</b> (t ve i'ye bağlı). Inventory: 0 ≤ i<sub>t</sub> + x<sub>t</sub> − d<sub>t</sub> ≤ 4, x<sub>t</sub> ∈ {0,…,5}.</li>
-  <li><b>Stage t'de oluşan maliyet</b> (t, state ve kararın fonksiyonu): inventory'de c(x<sub>t</sub>) + ½(i<sub>t</sub> + x<sub>t</sub> − d<sub>t</sub>).</li>
+  <li><b>Stage t'de oluşan maliyet</b> (t, state ve kararın fonksiyonu): inventory'de c(x<sub>t</sub>) + 0.50(i<sub>t</sub> + x<sub>t</sub> − d<sub>t</sub>).</li>
   <li><b>Stage t+1 state'i</b> (t, state ve karara bağlı): i<sub>t+1</sub> = i<sub>t</sub> + x<sub>t</sub> − d<sub>t</sub>.</li>
 </ol>
 <div class="warnbox">Dikkat: Her recursion (10) formunda <b>değildir</b> (aşağıda çarpımsal ve minimax örnekleri).</div>
@@ -1156,7 +1156,7 @@ f<sub>t</sub>(o<sub>t</sub>, g<sub>t</sub>) = min { c<sub>t</sub>(x<sub>t</sub>,
       q: 'Fishery örneğinde r(x) = 40√x, c(x, b) = 120x/b olsun. Son yılda (T) b = 4 levrek varken f<sub>T</sub>(4) ve optimal x<sub>T</sub>(4)? (x integer)',
       options: ['10 ve x = 1', '0 ve x = 0', '≈ −3.43 ve x = 2', '−40 ve x = 4'],
       answer: 0,
-      explain: 'x = 0: 0; x = 1: 40 − 120/4 = 10; x = 2: 56.57 − 60 = −3.43; x = 3: 69.28 − 90 = −20.7; x = 4: 80 − 120 = −40. Maks 10 (x = 1).',
+      explain: 'x = 0: 0; x = 1: 40 − 120 / 4 = 10; x = 2: 56.57 − 60 = −3.43; x = 3: 69.28 − 90 = −20.7; x = 4: 80 − 120 = −40. Maks 10 (x = 1).',
     },
     {
       q: 'Discount factor β (Section 6.7.1) fishery recursion\'ında nasıl kullanılır?',
@@ -1436,7 +1436,7 @@ ${wwTable()}
       explain: 'Dönem başına ortalama maliyet AC(t) = (K + HC(t))/t izlenir; K/t azalır, HC(t)/t artar; ilk yerel minimum t* seçilir ve üretim d<sub>1</sub> + … + d<sub>t*</sub> olur.',
     },
     {
-      q: 'Example 6.14\'te S-M ile dönem 1 için kaç dönemlik üretim yapılır? (AC(1) = 30, AC(2) = 90/2 = 45)',
+      q: 'Example 6.14\'te S-M ile dönem 1 için kaç dönemlik üretim yapılır? (AC(1) = 30, AC(2) = 90 / 2 = 45)',
       options: ['1 dönemlik (x<sub>1</sub> = 40)', '2 dönemlik (x<sub>1</sub> = 100)', '3 dönemlik (x<sub>1</sub> = 110)', '5 dönemlik (x<sub>1</sub> = 155)'],
       answer: 0,
       explain: 'AC(2) = 45 > AC(1) = 30 ⇒ t* = 1 ⇒ yalnız d<sub>1</sub> = 40 üretilir.',
@@ -1496,7 +1496,7 @@ ${wwTable()}
   <tr><td><b>Genel (10)</b></td><td>f<sub>t</sub>(i) = min { (stage t maliyeti) + f<sub>t+1</sub>(yeni state) }</td><td>3 unsur: feasible karar kümesi, stage t maliyeti, sonraki state. Backward: f<sub>T</sub> → f<sub>1</sub>; f<sub>T+1</sub> = 0</td></tr>
   <tr><td><b>6.2 Shortest path</b><br><small>Joe Cougar</small></td><td>f<sub>t</sub>(i) = min<sub>j</sub> { c<sub>ij</sub> + f<sub>t+1</sub>(j) },  f<sub>5</sub>(10) = 0</td><td>f<sub>4</sub>(8) = 1030, f<sub>4</sub>(9) = 1390; f<sub>3</sub> = 1640, 1570, 1660; f<sub>2</sub> = 2320, 2220, 2150; <b>f<sub>1</sub>(1) = 2870</b>, yol 1-2-5-8-10</td></tr>
   <tr><td><b>6.3 Özellikler</b></td><td>stage · state · decision · principle of optimality · recursion</td><td>State = karar için gereken bilgi; optimality: geçmişten bağımsız kalan karar</td></tr>
-  <tr><td><b>6.4 Inventory</b></td><td>f<sub>t</sub>(i) = min<sub>x</sub> { c(x) + h (i + x − d<sub>t</sub>) + f<sub>t+1</sub>(i + x − d<sub>t</sub>) },  c(x) = K + c x (x &gt; 0), c(0) = 0<br>feasible: 0 ≤ x ≤ kap., 0 ≤ i + x − d<sub>t</sub> ≤ depo</td><td>K = 3, c = 1, h = ½, d = (1, 3, 2, 4); f<sub>4</sub>(i) = c(4 − i) = 7, 6, 5, 4, 0; f<sub>3</sub> = 12, 10, 7, 6.5, 6; f<sub>2</sub> = 16, 15, 14, 12, 10.5; <b>f<sub>1</sub>(0) = 20</b>; plan 1, 5, 0, 4</td></tr>
+  <tr><td><b>6.4 Inventory</b></td><td>f<sub>t</sub>(i) = min<sub>x</sub> { c(x) + h (i + x − d<sub>t</sub>) + f<sub>t+1</sub>(i + x − d<sub>t</sub>) },  c(x) = K + c x (x &gt; 0), c(0) = 0<br>feasible: 0 ≤ x ≤ kap., 0 ≤ i + x − d<sub>t</sub> ≤ depo</td><td>K = 3, c = 1, h = 0.50, d = (1, 3, 2, 4); f<sub>4</sub>(i) = c(4 − i) = 7, 6, 5, 4, 0; f<sub>3</sub> = 12, 10, 7, 6.5, 6; f<sub>2</sub> = 16, 15, 14, 12, 10.5; <b>f<sub>1</sub>(0) = 20</b>; plan 1, 5, 0, 4</td></tr>
   <tr><td><b>6.5 Resource allocation</b></td><td>f<sub>t</sub>(d) = max<sub>x ≤ d</sub> { r<sub>t</sub>(x) + f<sub>t+1</sub>(d − x) },  f<sub>T+1</sub> = 0<br><b>Generalized (7):</b> f<sub>t</sub>(d) = max { r<sub>t</sub>(x<sub>t</sub>) + f<sub>t+1</sub>(d − g<sub>t</sub>(x<sub>t</sub>)) },  g<sub>t</sub>(x<sub>t</sub>) ≤ d</td><td>Finco: f<sub>3</sub> = 0, 9, 13, 17, 21, 25, 29; f<sub>2</sub> = 0, 10, 19, 23, 27, 31, 35; <b>f<sub>1</sub>(6) = 49</b>, (4, 1, 1)</td></tr>
   <tr><td><b>6.5.2 Knapsack</b></td><td>f<sub>t</sub>(d) = max { b<sub>t</sub> x<sub>t</sub> + f<sub>t+1</sub>(d − w<sub>t</sub> x<sub>t</sub>) }<br><b>(8):</b> g(w) = max<sub>j</sub> { b<sub>j</sub> + g(w − w<sub>j</sub>) }, g(0) = 0</td><td>(w, b) = (4, 11), (3, 7), (5, 12), W = 10: <b>f<sub>1</sub>(10) = g(10) = 25</b> (1 × tip 1 + 2 × tip 2)</td></tr>
   <tr><td><b>6.6 Equipment replacement</b></td><td>g(t) = min<sub>t+1 ≤ x ≤ t+3, x ≤ 5</sub> { c<sub>tx</sub> + g(x) },  g(5) = 0<br>c<sub>tx</sub> = P + m<sub>1</sub> + … + m<sub>x−t</sub> − s<sub>x−t</sub></td><td>P = 1000: c = 260, 540, 760; g(4) = 260, g(3) = 520, g(2) = 760, g(1) = 1020, <b>g(0) = 1280</b>; 3 optimal politika</td></tr>

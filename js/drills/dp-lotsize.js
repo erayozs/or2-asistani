@@ -220,7 +220,7 @@
       corner: 'k',
       rowLabels: c.rows.map((r) => r.k),
       colLabels: ['kapsanan dönemler', 'TC(k)', 'AC(k) = TC/k'],
-      cells: c.rows.map((r, i) => [per(c.s, r.k - 1), i < shownRows ? r.tc : '?', i < shownRows ? r.ac.html() + (r.ac.isInt() ? '' : ` ≈ ${r.ac.dec(2)}`) : '?']),
+      cells: c.rows.map((r, i) => [per(c.s, r.k - 1), i < shownRows ? r.tc : '?', i < shownRows ? r.ac.show() : '?']),
       cls: c.rows.map((r) => ['', '', shownRows && r.k === c.tstar ? 'hl' : '']),
     };
   }
@@ -239,6 +239,8 @@
         const Q = gen(rng, T);
         const m = sm(Q);
         if (m.tie) continue;
+        // every AC(k) the student computes must be a clean ≤2-decimal number
+        if (!m.cycles.every((c) => c.rows.every((r) => r.ac.isNice(2)))) continue;
         if (m.cycles.length < 2 || m.cycles.every((c) => c.tstar === 1)) continue;
         const r = ww(Q);
         if (!r.unique) continue;
@@ -256,7 +258,7 @@
     M.cycles.forEach((c, ci) => {
       const firstRow = c.rows[0];
       const lines = c.rows
-        .map((r) => `TC(${r.k}) = ${P.K}${r.k > 1 ? ` + ${c.rows.slice(1, r.k).map((q) => q.add).join(' + ')}` : ''} = ${r.tc}, AC(${r.k}) = ${r.tc}/${r.k} = ${r.ac.html()}${r.ac.isInt() ? '' : ` ≈ ${r.ac.dec(2)}`}`)
+        .map((r) => `TC(${r.k}) = ${P.K}${r.k > 1 ? ` + ${c.rows.slice(1, r.k).map((q) => q.add).join(' + ')}` : ''} = ${r.tc}, AC(${r.k}) = ${r.tc} / ${r.k} = ${r.ac.show()}`)
         .join('<br>');
       const stopTxt = c.stoppedByEnd
         ? c.rows.length === 1
@@ -271,7 +273,7 @@
         kind: 'number',
         prompt: lastCycle
           ? `<b>Dönem ${c.s}</b> (son dönem): Başka dönem kalmadı, sadece TC(1) = K. Dönem ${c.s}'de kaç birim üretilir?`
-          : `<b>Dönem ${c.s}'den başla.</b> Dönem ${c.s} üretimi k dönemi karşılarsa TC(k) = K + HC(k), AC(k) = TC(k)/k. AC(k)'yı k = 1, 2, … için, AC artana kadar (ya da dönemler bitene kadar) hesapla; sonra dönem ${c.s} üretim miktarını yaz. <span class="muted">(Kesir ya da 2 ondalık yazabilirsin.)</span>`,
+          : `<b>Dönem ${c.s}'den başla.</b> Dönem ${c.s} üretimi k dönemi karşılarsa TC(k) = K + HC(k), AC(k) = TC(k)/k. AC(k)'yı k = 1, 2, … için, AC artana kadar (ya da dönemler bitene kadar) hesapla; sonra dönem ${c.s} üretim miktarını yaz. <span class="muted">(AC değerlerini en fazla 2 ondalıkla yaz.)</span>`,
         fields: lastCycle
           ? [{ label: `x${S(c.s)}`, answer: c.q }]
           : c.rows.map((r) => ({ label: `AC(${r.k})`, answer: r.ac })).concat([{ label: `x${S(c.s)}`, answer: c.q }]),

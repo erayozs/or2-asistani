@@ -25,7 +25,7 @@
   <tr><th>Kalıp</th><th>Formül</th><th>Not</th></tr>
   <tr><td><b>Budgeting / logical</b></td><td>en çok k: Σx<sub>j</sub> ≤ k &nbsp;·&nbsp; x<sub>2</sub> ⇒ x<sub>4</sub>: x<sub>2</sub> ≤ x<sub>4</sub> &nbsp;·&nbsp; birlikte olmaz: x<sub>1</sub> + x<sub>3</sub> ≤ 1 &nbsp;·&nbsp; tam biri: x<sub>1</sub> + x<sub>2</sub> = 1</td><td>x<sub>1</sub>=1 ⇒ x<sub>3</sub>=0; x<sub>1</sub>=0 iken x<sub>3</sub> serbest</td></tr>
   <tr><td><b>Fixed charge</b></td><td>x<sub>j</sub> ≤ M<sub>j</sub> y<sub>j</sub>; amaçta −K<sub>j</sub> y<sub>j</sub> (min'de +f<sub>i</sub> y<sub>i</sub>)</td><td>x<sub>j</sub> &gt; 0 ⇒ y<sub>j</sub> = 1. M = x<sub>j</sub>'nin kısıtlardan gelen <b>üst sınırı</b> (Gandhi: 40, 53, 25). Çok küçük M gereksiz kısıtlar; kapasite için Σ<sub>j</sub> x<sub>ij</sub> ≤ K<sub>i</sub> y<sub>i</sub></td></tr>
-  <tr><td><b>Either-or</b><br><small>f ≤ 0 <b>veya</b> g ≤ 0 (en az biri)</small></td><td>f(x) ≤ M y<br>g(x) ≤ M (1 − y)</td><td>y=0 ⇒ (1) sağlanır; y=1 ⇒ (2) sağlanır. Compact Car: x = 0 or x ≥ 1000 → x ≤ M y, 1000 − x ≤ M(1 − y), M = min(6000/1.5, 60000/30) = 2000</td></tr>
+  <tr><td><b>Either-or</b><br><small>f ≤ 0 <b>veya</b> g ≤ 0 (en az biri)</small></td><td>f(x) ≤ M y<br>g(x) ≤ M (1 − y)</td><td>y=0 ⇒ (1) sağlanır; y=1 ⇒ (2) sağlanır. Compact Car: x = 0 or x ≥ 1000 → x ≤ M y, 1000 − x ≤ M(1 − y), M = min(6000 / 1.5, 60000 / 30) = 2000</td></tr>
   <tr><td><b>If-then</b><br><small>f &gt; 0 ⇒ g ≥ 0</small></td><td>−g(x) ≤ M y<br>f(x) ≤ M (1 − y)</td><td>f &gt; 0 ise (2) ancak y=0 ile sağlanır, (1) ⇒ g ≥ 0. M, f &lt; M ve −g &lt; M olacak kadar büyük</td></tr>
 </table>
 <div class="model">Set covering   (her eleman ≥ 1 alt kümede):  Σ<sub>j∈J</sub> x<sub>j</sub> ≥ 1    (örn. Fire Station, min Σx<sub>j</sub>)
@@ -48,14 +48,14 @@ x<sub>ij</sub> = 0 or 1,   u<sub>i</sub> ≥ 0</div>
 z<sub>1</sub> ≤ y<sub>1</sub>,  z<sub>2</sub> ≤ y<sub>1</sub> + y<sub>2</sub>, …,  z<sub>n−1</sub> ≤ y<sub>n−2</sub> + y<sub>n−1</sub>,  z<sub>n</sub> ≤ y<sub>n−1</sub>
 y<sub>i</sub> = 0 or 1 (n−1 adet),  z<sub>i</sub> ≥ 0 (n adet)</div>
 <ul>
-  <li>y<sub>i</sub> = 1 ise yalnızca z<sub>i</sub> ve z<sub>i+1</sub> pozitif olabilir (bitişik iki break point). Euing: 4 break point (0, 500, 1000, 1500) ⇒ 3 adet y, 4 adet z. x = 800 ⇒ y<sub>2</sub> = 1, z<sub>2</sub> = 2/5, z<sub>3</sub> = 3/5.</li>
+  <li>y<sub>i</sub> = 1 ise yalnızca z<sub>i</sub> ve z<sub>i+1</sub> pozitif olabilir (bitişik iki break point). Euing: 4 break point (0, 500, 1000, 1500) ⇒ 3 adet y, 4 adet z. x = 800 ⇒ y<sub>2</sub> = 1, z<sub>2</sub> = 0.40, z<sub>3</sub> = 0.60.</li>
   <li><b>Kestirme (Dorian Auto):</b> eğim karar verici için <b>giderek daha az favorable</b> ise (azalan getiri) segment değişkenleri + üst sınırlar yeter (x<sub>1</sub> ≤ 6, x<sub>2</sub> ≤ 4, …), 0-1 değişken gerekmez. Eğim <b>iyileşiyorsa</b> bu formülasyon yanlış sonuç verir (Example 13) ⇒ z/y formülasyonu gerekir.</li>
 </ul>
 
 <h3>5. Branch &amp; Bound kuralları (max problem; min için ayna)</h3>
 <ul>
   <li><b>Bound:</b> her node'da LR çözülür. Max'ta z<sub>LR</sub> = node için upper bound. <b>LB</b> = en iyi bilinen integer-feasible (candidate) z.</li>
-  <li><b>Branching:</b> fractional değeri i ile i+1 arasında olan bir x<sub>i</sub> seç: <b>x<sub>i</sub> ≥ i+1</b> ve <b>x<sub>i</sub> ≤ i</b> (örn. 15/4 ⇒ x<sub>1</sub> ≥ 4 / x<sub>1</sub> ≤ 3). Seçim keyfidir.</li>
+  <li><b>Branching:</b> fractional değeri i ile i+1 arasında olan bir x<sub>i</sub> seç: <b>x<sub>i</sub> ≥ i+1</b> ve <b>x<sub>i</sub> ≤ i</b> (örn. 3.75 ⇒ x<sub>1</sub> ≥ 4 / x<sub>1</sub> ≤ 3). Seçim keyfidir.</li>
   <li><b>Fathomed</b> (inactive; dallanmaya gerek yok):
     <table>
       <tr><th>Neden</th><th>Max</th><th>Min (ayna)</th></tr>
@@ -68,8 +68,8 @@ y<sub>i</sub> = 0 or 1 (n−1 adet),  z<sub>i</sub> ≥ 0 (n adet)</div>
 </ul>
 <table>
   <tr><th>Tip</th><th>Özellik</th></tr>
-  <tr><td><b>Pure</b></td><td>Her fractional x<sub>i</sub> üzerinde dallanılabilir. Örnek 5: LR z = 165/4 (x = 15/4, 9/4), optimal z = 40 (x = 5, 0)</td></tr>
-  <tr><td><b>Mixed</b></td><td>Yalnızca <b>integer olması gereken</b> değişkenlerde dallan; candidate için yalnızca onların integer olması yeter. Örnek 6: x<sub>2</sub> fractional kalabilir, optimal z = 7/2</td></tr>
+  <tr><td><b>Pure</b></td><td>Her fractional x<sub>i</sub> üzerinde dallanılabilir. Örnek 5: LR z = 41.25 (x = 3.75, 2.25), optimal z = 40 (x = 5, 0)</td></tr>
+  <tr><td><b>Mixed</b></td><td>Yalnızca <b>integer olması gereken</b> değişkenlerde dallan; candidate için yalnızca onların integer olması yeter. Örnek 6: x<sub>2</sub> fractional kalabilir, optimal z = 3.50</td></tr>
   <tr><td><b>Binary</b></td><td>Dallanma x<sub>i</sub> = 0 ve x<sub>i</sub> = 1. Örnek 7: 16 çözüm yerine 7 LP, optimal z = 0.6 (x<sub>3</sub> = x<sub>4</sub> = 1)</td></tr>
   <tr><td><b>Knapsack</b></td><td>Binary + LR <b>inspection</b> ile çözülür: r<sub>i</sub> = c<sub>i</sub>/a<sub>i</sub> büyükten küçüğe doldur, sığmayan ilk ürünün kesirli kısmı konur. Örnek 8: r = 1.6, 1.57, 1.5, 1.33; LR z = 22; optimal z = 21 (x<sub>2</sub> = x<sub>3</sub> = x<sub>4</sub> = 1). Önce sabitlenen (x<sub>i</sub> = 1) ürünler kapasiteden düşülür, x<sub>i</sub> = 0 olanlar listeden çıkar</td></tr>
 </table>
