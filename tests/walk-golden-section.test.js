@@ -9,6 +9,7 @@ const OR = load([
   'js/core/ns.js',
   'js/core/rng.js',
   'js/core/frac.js',
+  'js/core/walkkit.js',
   'js/drills/nlp-search.js',
   'js/walks/golden-section.js',
 ]);

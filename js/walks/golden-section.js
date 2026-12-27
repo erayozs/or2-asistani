@@ -6,15 +6,15 @@
    Saf kısım Node'da test edilir: tests/walk-golden-section.test.js. DOM yalnız mount() içinde kullanılır. */
 (function () {
   const OR = window.OR;
+  const {
+    mi, dec, f2, num, near, clamp, subs, trap, mcq, placePair, $, kick, frac, reducedMotion,
+    mountQ, mountMcq, chain, qslots, hatchDef, fitW, onResize,
+  } = OR.walkKit;
 
   // ------------------------------------------------------------------ sabitler & sayı biçimlendirme
   const R = 0.618;
   const r4 = (x) => Math.round(x * 1e4) / 1e4 + 0;
   const r2 = (x) => Math.round(x * 100) / 100 + 0;
-  const mi = (s) => String(s).replace(/-/g, '−');
-  const dec = (x, p = 4) => mi(Number((Number(x) + 0).toFixed(p)).toString());
-  const f4 = (x) => mi((Number(x) + 0).toFixed(4));
-  const f2 = (x) => mi((Number(x) + 0).toFixed(2));
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
 
   const runGss = (f, a, b, sense, k, mode) => OR.drills['golden-section'].gss(f, a, b, sense, k, mode || 'notes');
@@ -238,13 +238,6 @@
     const its = runGss(fn.f, a, b, 'min', k, 'notes');
     const { kr } = itersNeeded(L0, eps);
     return { fn, a, b, L0, eps, k, kr, its, notes: false, notInNotes: true };
-  }
-
-  function mcq(r, q, opts, ans, ex, why, extra) {
-    const idx = r ? r.shuffle(opts.map((_, i) => i)) : opts.map((_, i) => i);
-    const w = {};
-    idx.forEach((o, i) => { if (why && why[o]) w[i] = why[o]; });
-    return Object.assign({ q, opts: idx.map((i) => opts[i]), ans: idx.indexOf(ans), ex, why: w }, extra || {});
   }
 
   function genCaseMcqs(r, rs, def) {
@@ -474,11 +467,6 @@
   }
 
   // ------------------------------------------------------------------ sayı soruları (saf; adım 5, 6, 8)
-  const near = (x, a, tol) => Math.abs(x - a) <= tol;
-  /* Tuzak: x, v değerine yakınsa msg. v doğru cevaba 0.01'den yakınsa tuzak kurulmaz (yuvarlama hatasına
-     yanlış teşhis koymasın). Mesajlar hatanın nedenini söyler, doğru cevabı söylemez. */
-  const trap = (ans, v, tol, msg) => (Math.abs(v - ans) > 0.01 ? [(x) => near(x, v, tol), msg] : null);
-
   function pointSpecs(M) {
     const { a, b, L0 } = M;
     const { xL, xR } = M.its[0];
@@ -591,11 +579,7 @@
     { t: 'Tuzak testi', sc: true },
   ];
 
-  function injectStyle() {
-    if (typeof document === 'undefined' || document.getElementById('gs-walk-style')) return;
-    const st = document.createElement('style');
-    st.id = 'gs-walk-style';
-    st.textContent = `
+  const CSS = `
       .gs-svgwrap { position: relative; touch-action: pan-y; user-select: none; }
       .gs-svgclick { cursor: crosshair; }
       .gs-handle { cursor: ew-resize; touch-action: none; }
@@ -637,66 +621,6 @@
       .gs-formula-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; white-space: normal; font-size: 20px; }
       .gs-lbl-halo { paint-order: stroke; stroke: var(--card); stroke-width: 4.5px; stroke-linejoin: round; }
     `;
-    document.head.appendChild(st);
-  }
-
-  const $ = (el, s) => el.querySelector(s);
-  const kick = (s) => `<div class="w-kicker">${s}</div>`;
-  const frac = (a, b) => `<span class="w-frac"><span>${a}</span><span>${b}</span></span>`;
-  const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const num = (v) => {
-    const s = String(v).trim().replace(',', '.').replace(/−/g, '-');
-    if (s === '') return NaN;
-    const x = Number(s);
-    return Number.isFinite(x) ? x : NaN;
-  };
-
-  function mountQ(slot, sp, onOk) {
-    slot.className = 'w-q';
-    slot.innerHTML = `<label>${sp.label}</label><div class="w-row"><input class="w-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="?" aria-label="${sp.aria || 'sayı cevabı'}">${sp.unit ? `<span class="w-note">${sp.unit}</span>` : ''}<button class="btn primary sm" type="button">Kontrol</button><button class="btn ghost sm" type="button">Göster</button></div><div class="w-fb"></div>`;
-    const inp = slot.querySelector('input'), bs = slot.querySelectorAll('button'), fb = slot.querySelector('.w-fb');
-    let done = false;
-    const ok = (html) => { fb.className = 'w-fb ok'; fb.innerHTML = html; slot.classList.add('solved'); if (!done) { done = true; if (onOk) onOk(); } };
-    const check = () => {
-      const x = num(inp.value);
-      if (Number.isNaN(x)) { fb.className = 'w-fb bad'; fb.innerHTML = 'Bir sayı yaz (ondalık için nokta da virgül de olur).'; return; }
-      if (near(x, sp.ans, sp.tol || 1e-6)) { ok('✓ ' + (sp.ok || 'Doğru!')); return; }
-      const tr = (sp.traps || []).find((t) => t[0](x));
-      fb.className = 'w-fb bad';
-      fb.innerHTML = '✗ ' + (tr ? tr[1] : sp.hint || 'Henüz değil, tekrar dene.');
-    };
-    bs[0].onclick = check;
-    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
-    bs[1].onclick = () => { inp.value = sp.show; ok('→ ' + sp.sol); };
-  }
-
-  function mountMcq(slot, sp, onFirst, onRight) {
-    slot.className = 'w-mcq';
-    slot.innerHTML = `<div class="w-mq">${sp.q}</div><div class="w-opts"${sp.optw ? ` style="--optw:${sp.optw}px"` : ''}>${sp.opts.map((o, i) => `<button class="w-opt" type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="w-fb"></div>`;
-    const fb = slot.querySelector('.w-fb');
-    let first = true;
-    slot.querySelectorAll('.w-opt').forEach((b) => (b.onclick = () => {
-      const i = +b.dataset.i, right = i === sp.ans;
-      slot.querySelectorAll('.w-opt').forEach((x) => x.classList.remove('right', 'wrong'));
-      b.classList.add(right ? 'right' : 'wrong');
-      fb.className = 'w-fb ' + (right ? 'ok' : 'bad');
-      fb.innerHTML = right ? '✓ ' + sp.ex : '✗ ' + ((sp.why && sp.why[i]) || 'Bu değil, tekrar dene.');
-      if (first) { first = false; if (onFirst) onFirst(right); }
-      if (right && onRight) onRight();
-    }));
-  }
-
-  function chain(el, specs, done) {
-    let solved = 0;
-    specs.forEach((sp, i) => mountQ($(el, '#wq' + (i + 1)), sp, () => { if (sp.after) sp.after(); if (++solved === specs.length && done) done(); }));
-  }
-  const qslots = (n) => Array.from({ length: n }, (_, i) => `<div id="wq${i + 1}"></div>`).join('');
-
-  // SVG tarama deseni (atılan bölgeler — renge ek olarak desen)
-  function hatchDef(id) {
-    return `<defs><pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--bad)" stroke-width="1.6" stroke-opacity="0.32"/></pattern></defs>`;
-  }
 
   // Eğri y aralığını örnekle
   function sampleRange(f, x0, x1, n) {
@@ -719,34 +643,6 @@
     }
     return pts.join(' ');
   }
-
-  // Dar kapsayıcıda (telefon) grafiği dar viewBox ile çiz: ölçek ~1 kalır, yazılar küçülmez
-  function fitW(svg, H) {
-    const box = svg.parentElement;
-    const w = (box && box.clientWidth) || window.innerWidth - 64;
-    const W = w < 560 ? 340 : 680;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    return W;
-  }
-  function onResize(el, draw) {
-    const h = () => { if (el.isConnected) draw(); else window.removeEventListener('resize', h); };
-    window.addEventListener('resize', h);
-  }
-
-  // Yan yana iki etiketin merkezlerini çakışmayacak ve [lo, hi] dışına taşmayacak şekilde ayarlar (w: genişlik)
-  function placePair(c1, w1, c2, w2, lo, hi) {
-    const need = (w1 + w2) / 2 + 6;
-    if (c2 - c1 < need) {
-      const mid = (c1 + c2) / 2;
-      c1 = mid - need / 2;
-      c2 = mid + need / 2;
-    }
-    if (c2 + w2 / 2 > hi) { c2 = hi - w2 / 2; c1 = Math.min(c1, c2 - need); }
-    if (c1 - w1 / 2 < lo) { c1 = lo + w1 / 2; c2 = Math.max(c2, c1 + need); }
-    return [c1, c2];
-  }
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const subs = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[+d]);
 
   /* ---------------- 1 · Gizli tepe (sezgi, oyun) */
   function s1(el) {
@@ -1822,45 +1718,8 @@
   const RENDER = [s1, s2, s3, s4, s5, s6, s7, s8, s9];
 
   function mount(host, o) {
-    o = o || {};
-    injectStyle();
-    let sc = scenario(o.seed || 0);
-    let cur = Math.max(0, Math.min(STEPS.length - 1, o.step || 0));
-    const seen = new Set();
-    host.classList.add('walk');
-
-    function go(i, scroll) {
-      cur = Math.max(0, Math.min(STEPS.length - 1, i));
-      seen.add(cur);
-      const st = STEPS[cur];
-      host.innerHTML = `
-        <div class="w-bar">
-          <div class="w-dots">${STEPS.map((s, j) => `<button class="w-dot ${j === cur ? 'cur' : seen.has(j) ? 'seen' : ''}" type="button" data-j="${j}" title="${j + 1}. ${s.t}" aria-label="Adım ${j + 1}: ${s.t}"></button>`).join('')}</div>
-          <span class="w-cnt">${cur + 1} / ${STEPS.length}</span>
-        </div>
-        ${st.sc ? `<div class="w-scn">${sc.def ? `📘 Sayılar: ${st.nt ? 'ders notu örneği' : 'varsayılan örnek'}` : `🎲 Sayılar: yeni üretildi <span class="seed" title="Bu bağlantı aynı sayıları tekrar açar">#${sc.seed}</span>`}<button class="btn ghost sm" type="button" data-w="renew">🎲 Yeni sayılar</button>${sc.def ? '' : `<button class="btn ghost sm" type="button" data-w="def">📘 ${st.nt ? 'Ders notu örneğine' : 'Varsayılan örneğe'} dön</button>`}</div>` : ''}
-        <div class="w-stage"></div>
-        <div class="w-nav">
-          <button class="btn ghost" type="button" data-w="prev" ${cur === 0 ? 'disabled' : ''}>← Geri</button>
-          ${st.sc ? '<button class="btn ghost sm" type="button" data-w="renew">🎲 Bu adım, yeni sayılarla</button>' : ''}
-          <button class="btn primary" type="button" data-w="next">${cur === STEPS.length - 1 ? 'Yeni sayılarla baştan ↺' : 'İleri: ' + STEPS[cur + 1].t + ' →'}</button>
-        </div>`;
-      host.querySelectorAll('.w-dot').forEach((d) => (d.onclick = () => go(+d.dataset.j, true)));
-      host.querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => {
-        const w = b.dataset.w;
-        if (w === 'prev') go(cur - 1, true);
-        else if (w === 'next') { if (cur === STEPS.length - 1) { sc = scenario(OR.newSeed()); go(0, true); } else go(cur + 1, true); }
-        else if (w === 'renew') { sc = scenario(OR.newSeed()); go(cur, false); }
-        else if (w === 'def') { sc = scenario(0); go(cur, false); }
-      }));
-      RENDER[cur](host.querySelector('.w-stage'), sc);
-      if (o.onState) o.onState(cur, sc.seed);
-      if (scroll && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-        const y = host.getBoundingClientRect().top + window.scrollY - 70;
-        if (window.scrollY > y) window.scrollTo(0, Math.max(0, y));
-      }
-    }
-    go(cur, false);
+    OR.walkKit.injectStyle('gs-walk-style', CSS);
+    OR.walkKit.mountWalk(host, o, { steps: STEPS, render: RENDER, scenario });
   }
 
   OR.registerWalk({

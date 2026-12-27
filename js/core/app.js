@@ -124,7 +124,7 @@
         <b>Nonlinear Programming</b>, <b>Interior Point</b> ve <b>Dynamic Programming</b>.</p>
         <div class="how">
           <div><b>1 · Özet</b><br>Her konunun kısa, Türkçe özeti (terimler İngilizce, sınavdaki gibi).</div>
-          <div><b>🧭 Adım Adım</b><br>Tıklayarak ilerleyen, kendi sayılarınla denenen interaktif anlatım. Şu an yalnız <a href="#/t/4.5/adim">4.5 Golden Section Search</a> konusunda var.</div>
+          <div><b>🧭 Adım Adım</b><br>Tıklayarak ilerleyen, kendi sayılarınla denenen interaktif anlatım. Olan konular: ${OR.topics.filter((x) => OR.walks[x.id]).map((x) => `<a href="#/t/${x.id}/adim" title="${esc(x.title)}">${OR.topicLabel(x)}</a>`).join(', ')}.</div>
           <div><b>2 · Kavram Testi</b><br>Notlardaki tanım ve formülasyonlara dayalı çoktan seçmeli sorular.</div>
           <div><b>3 · Alıştırma</b><br>Her seferinde <b>yeni sayılarla üretilen</b> problemler, adım adım çözülür ve anında kontrol edilir.</div>
           <div><b>4 · Karışık Quiz</b><br>Seçtiğin konulardan rastgele soru + üretilmiş problemlerle deneme sınavı.</div>

@@ -28,7 +28,7 @@ python3 -m http.server 8931   # sonra http://127.0.0.1:8931
 | Bölüm | Ne var |
 | --- | --- |
 | 📖 Özet | Her konu için Türkçe özet (terimler İngilizce), notlardaki çözümlü örnekler, sınav tuzakları |
-| 🧭 Adım Adım | Tıklayarak ilerleyen, kendi sayılarınla denenen interaktif anlatım (şu an 4.5 Golden Section Search) |
+| 🧭 Adım Adım | Tıklayarak ilerleyen, kendi sayılarınla denenen interaktif anlatım (konu sayfasındaki sekme; olan konular ana sayfada listelenir) |
 | ✅ Kavram Testi | Konu başına çoktan seçmeli sorular + açıklamalar |
 | 🧮 Alıştırma | Her seferinde yeni sayılarla **üretilen** problemler; adım adım çözülür, her adım anında kontrol edilir |
 | 🎯 Karışık Quiz | Seçilen konulardan rastgele kavram soruları + üretilmiş problemler |
@@ -55,7 +55,7 @@ Her problemin bir numarası (#seed) vardır; aynı bağlantı aynı problemi tek
 node tests/core.test.js        # LP + B&B motoru, notlardaki örneklerle
 node tests/drills.test.js all 60   # tüm üreticiler × tüm seçenekler × 60 seed, yapı kontrolü
 node tests/content.test.js     # özet / kavram sorusu / formül kartı kontrolü
-node tests/walk-golden-section.test.js # 4.5 Golden Section Search adım adım anlatımı
+for f in tests/walk-*.test.js; do node $f; done   # adım adım anlatımlar (js/walks/*.js)
 node tests/fraction-audit.js all 20   # ekranda kesir kalmış mı, cevaplar temiz ondalık mı
 ```
 
