@@ -82,6 +82,15 @@
     OR.drills[d.id] = d;
   };
 
+  // ---- Interactive walkthrough registry (filled by js/walks/*.js) ----
+  // OR.registerWalk({ topic, title, steps:[...], scenario(seed), mount(host, { step, seed, onState(step, seed) }) })
+  // seed 0 = lecture-notes example; other seeds = OR.rng(seed). URL: #/t/<id>/adim/<step>/<seed>
+  OR.walks = {};
+  OR.registerWalk = function (w) {
+    if (!w || !w.topic || typeof w.mount !== 'function' || !Array.isArray(w.steps)) throw new Error('bad walk');
+    OR.walks[w.topic] = w;
+  };
+
   // ---- small shared helpers ----
   OR.util = {
     esc(s) {

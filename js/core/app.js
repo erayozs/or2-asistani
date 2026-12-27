@@ -124,6 +124,7 @@
         <b>Nonlinear Programming</b>, <b>Interior Point</b> ve <b>Dynamic Programming</b>.</p>
         <div class="how">
           <div><b>1 · Özet</b><br>Her konunun kısa, Türkçe özeti (terimler İngilizce, sınavdaki gibi).</div>
+          <div><b>🧭 Adım Adım</b><br>Tıklayarak ilerleyen, kendi sayılarınla denenen interaktif anlatım. Şu an yalnız <a href="#/t/4.5/adim">4.5 Golden Section Search</a> konusunda var.</div>
           <div><b>2 · Kavram Testi</b><br>Notlardaki tanım ve formülasyonlara dayalı çoktan seçmeli sorular.</div>
           <div><b>3 · Alıştırma</b><br>Her seferinde <b>yeni sayılarla üretilen</b> problemler, adım adım çözülür ve anında kontrol edilir.</div>
           <div><b>4 · Karışık Quiz</b><br>Seçtiğin konulardan rastgele soru + üretilmiş problemlerle deneme sınavı.</div>
@@ -158,15 +159,18 @@
     return `<div class="pn">${prev ? `<a class="btn ghost" href="#/t/${prev.id}">← ${OR.topicLabel(prev)} ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a class="btn ghost" href="#/t/${next.id}">${next.id} ${esc(next.title)} →</a>` : ''}</div>`;
   }
 
-  function topicPage(id, tab) {
+  function topicPage(id, tab, rest) {
     const t = OR.topicById(id);
     if (!t) return home();
     const concepts = OR.content.concepts[id] || [];
     const drills = t.drills.filter((d) => OR.drills[d]);
+    const walk = OR.walks && OR.walks[id];
     tab = tab || 'ozet';
+    if (tab === 'adim' && !walk) tab = 'ozet';
     const tabs = `
       <div class="tabs">
         <a class="tab ${tab === 'ozet' ? 'active' : ''}" href="#/t/${id}/ozet">📖 Özet</a>
+        ${walk ? `<a class="tab ${tab === 'adim' ? 'active' : ''}" href="#/t/${id}/adim">🧭 Adım Adım <span class="cnt">${walk.steps.length}</span></a>` : ''}
         <a class="tab ${tab === 'kavram' ? 'active' : ''}" href="#/t/${id}/kavram">✅ Kavram Testi <span class="cnt">${concepts.length}</span></a>
         ${drills.length ? `<a class="tab ${tab === 'alistirma' ? 'active' : ''}" href="#/t/${id}/alistirma">🧮 Alıştırma <span class="cnt">${drills.length}</span></a>` : ''}
       </div>`;
@@ -180,10 +184,24 @@
       const s = OR.content.summaries[id];
       body.innerHTML = `<article class="summary card">${s || '<p class="muted">Bu konunun özeti henüz eklenmedi.</p>'}</article>
         <div class="after">
-          ${concepts.length ? `<a class="btn primary" href="#/t/${id}/kavram">Kavram testine geç (${concepts.length} soru) →</a>` : ''}
-          ${drills.map((d) => `<a class="btn ${concepts.length ? 'ghost' : 'primary'}" href="#/d/${d}">🧮 ${esc(OR.drills[d].title)}</a>`).join('')}
+          ${walk ? `<a class="btn primary" href="#/t/${id}/adim">🧭 Adım adım interaktif anlatım →</a>` : ''}
+          ${concepts.length ? `<a class="btn ${walk ? 'ghost' : 'primary'}" href="#/t/${id}/kavram">Kavram testine geç (${concepts.length} soru) →</a>` : ''}
+          ${drills.map((d) => `<a class="btn ${walk || concepts.length ? 'ghost' : 'primary'}" href="#/d/${d}">🧮 ${esc(OR.drills[d].title)}</a>`).join('')}
         </div>
         ${topicNavLinks(t)}`;
+    } else if (tab === 'adim') {
+      // #/t/<id>/adim/<adım 1..N>/<seed> — seed 0/yok = ders notu örneği; replaceState hashchange tetiklemez
+      const host = document.createElement('div');
+      body.appendChild(host);
+      walk.mount(host, {
+        step: Math.max(0, (parseInt((rest || [])[0], 10) || 1) - 1),
+        seed: parseInt((rest || [])[1], 10) || 0,
+        onState: (step, seed) => {
+          const h = `#/t/${id}/adim/${step + 1}${seed ? '/' + seed : ''}`;
+          if (location.hash !== h) { try { history.replaceState(null, '', h); } catch (e) { /* ignore */ } }
+        },
+      });
+      body.insertAdjacentHTML('beforeend', topicNavLinks(t));
     } else if (tab === 'kavram') {
       if (!concepts.length) {
         body.innerHTML = '<p class="muted">Bu konu için kavram sorusu yok.</p>';
@@ -351,7 +369,7 @@
     const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean);
     document.body.classList.remove('nav-open');
     if (!parts.length) home();
-    else if (parts[0] === 't') topicPage(parts[1], parts[2]);
+    else if (parts[0] === 't') topicPage(parts[1], parts[2], parts.slice(3));
     else if (parts[0] === 'd') drillPage(parts[1], parts[2]);
     else if (parts[0] === 'quiz') { if (quizSession && parts[1] === 'run') runQuizItem(); else quizPage(); }
     else if (parts[0] === 'cheat') cheatPage();
