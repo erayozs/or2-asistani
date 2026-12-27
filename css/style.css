@@ -296,6 +296,7 @@ table.mtx td.sel { background: var(--acc-soft); color: var(--acc); font-weight: 
 .w-quote { border-left: 3px solid var(--line); padding: 4px 12px; margin: 10px 0; font-size: 14px; }
 .w-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .w-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+.walk .btn { display: inline-block; } /* esnek kutu, düğme içindeki alt/üst simgeleri harften koparır */
 .walk svg.w-chart { width: 100%; height: auto; display: block; }
 .walk svg text { fill: var(--muted); font-family: var(--font); font-size: 11px; }
 @media (max-width: 560px) { .walk svg text { font-size: 15px; } }

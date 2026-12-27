@@ -221,7 +221,7 @@
      Dönen: { W, H, X, Y, inv(ev) → [x, y], axes(), line(a, b, c, attrs), poly(pts, attrs), segs(contour(...), attrs), dot(x, y, attrs) } */
   function plane(svg, o) {
     const [x0, x1] = o.x, [y0, y1] = o.y;
-    const L = 34, Rt = 16, T = 16, B = 32;
+    const L = 34, Rt = 16, T = 20, B = 32;
     const box = svg.parentElement, bw = (box && box.clientWidth) || window.innerWidth - 64;
     const W = bw < 560 ? o.narrow || 340 : o.W || 460;
     const H = o.H || Math.round(T + B + ((W - L - Rt) * (y1 - y0)) / (x1 - x0));
