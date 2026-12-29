@@ -41,6 +41,22 @@
       store.write(OKEY, all);
     },
   };
+  // Çıkmış soruların "kafama oturma" seviyesi: { [soruNo]: 1|2|3 }
+  const RKEY = 'or2.examrate.v1';
+  const RLEVELS = [
+    { v: 1, label: 'Oturmadı', cls: 'r1' },
+    { v: 2, label: 'Kısmen oturdu', cls: 'r2' },
+    { v: 3, label: 'Oturdu', cls: 'r3' },
+  ];
+  OR.examRate = {
+    all: () => store.read(RKEY),
+    get: (n) => store.read(RKEY)[n] || 0,
+    set(n, v) {
+      const r = store.read(RKEY);
+      if (v) r[n] = v; else delete r[n];
+      store.write(RKEY, r);
+    },
+  };
   const pct = (e) => (e && e.t ? Math.round((100 * e.c) / e.t) : null);
   const topicScore = (t) => {
     const p = OR.progress.all();
@@ -62,6 +78,7 @@
           <a href="#/quiz">🎯 Karışık Quiz</a>
           <a href="#/cheat">📇 Formül Kartı</a>
         </nav>
+        <button type="button" class="theme-btn" aria-pressed="false"></button>
       </header>
       <div class="layout">
         <aside class="side"></aside>
@@ -70,6 +87,27 @@
     side = document.querySelector('.side');
     main = document.querySelector('#main');
     document.querySelector('.menu').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+    const themeButton = document.querySelector('.theme-btn');
+    const isDark = () => document.documentElement.dataset.theme === 'dark'
+      || (!document.documentElement.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const updateThemeButton = () => {
+      const dark = isDark();
+      const label = dark ? 'Açık temaya geç' : 'Koyu temaya geç';
+      themeButton.innerHTML = `<span aria-hidden="true">${dark ? '☀' : '☾'}</span><span class="tl">${dark ? 'Açık' : 'Koyu'}</span>`;
+      themeButton.setAttribute('aria-label', label);
+      themeButton.title = label;
+      themeButton.setAttribute('aria-pressed', String(dark));
+    };
+    updateThemeButton();
+    themeButton.addEventListener('click', () => {
+      const theme = isDark() ? 'light' : 'dark';
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem('or2.theme.v1', theme); } catch (e) { /* keep the selection for this page */ }
+      updateThemeButton();
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (!document.documentElement.dataset.theme) updateThemeButton();
+    });
   }
 
   function renderNav() {
@@ -87,6 +125,8 @@
     });
     if (OR.exams) {
       h += `<div class="nav-ch">📝 Çıkmış Sorular</div>`;
+      const rated = Object.keys(OR.examRate.all()).length;
+      h += `<a class="nav-t${cur.startsWith('#/exam/seviye') ? ' active' : ''}" href="#/exam/seviye"><span class="tid">📊</span><span class="tt">Seviyeye göre</span><span class="badge">${rated}/${OR.exams.list.length}</span></a>`;
       OR.exams.topics.forEach((et) => {
         const n = OR.exams.list.filter((q) => q.topic === et.id).length;
         if (!n) return;
@@ -379,11 +419,17 @@
       });
     } catch (e) { console.error(e); }
   }
+  function rateButtons(n) {
+    const cur = OR.examRate.get(n);
+    return `<span class="exrate" role="group" aria-label="Soru ${n}: kafana oturma seviyesi">${RLEVELS.map((l) =>
+      `<button type="button" class="${l.cls}" data-rate="${l.v}" aria-pressed="${cur === l.v}" title="${l.v} — ${l.label}">${l.v}</button>`).join('')}</span>`;
+  }
   function examCard(q) {
     const refs = (q.ref || []).map((id) => OR.topicById(id)).filter(Boolean)
       .map((t) => `<a class="exref" href="#/t/${t.id}" title="${esc(t.title)}">${OR.topicLabel(t)}</a>`).join('');
-    return `<article class="exq card" id="soru-${q.n}">
-      <header class="exhead"><span class="exn">Soru ${q.n}</span><span class="extitle">${esc(q.title || '')}</span>${refs ? `<span class="exrefs">${refs}</span>` : ''}</header>
+    const lv = OR.examRate.get(q.n);
+    return `<article class="exq card${lv ? ' lv' + lv : ''}" id="soru-${q.n}" data-n="${q.n}">
+      <header class="exhead"><span class="exn">Soru ${q.n}</span><span class="extitle">${esc(q.title || '')}</span><span class="exright">${refs ? `<span class="exrefs">${refs}</span>` : ''}${rateButtons(q.n)}</span></header>
       <div class="exbody">${q.q}</div>
       ${q.fig ? `<figure class="exfig"><img src="${q.fig}" alt="Soru ${q.n} şekli" loading="lazy"></figure>` : ''}
       <button type="button" class="exbtn" aria-expanded="false"><span class="exarrow">▼</span> Çözümü göster</button>
@@ -398,6 +444,69 @@
     btn.innerHTML = open ? '<span class="exarrow">▲</span> Çözümü gizle' : '<span class="exarrow">▼</span> Çözümü göster';
     if (open && !sol.dataset.ts) { typeset(sol); sol.dataset.ts = '1'; }
   }
+  // Soru kartlarındaki çözüm aç/kapa ve 1-2-3 seviye düğmeleri (examPage ve examLevelPage ortak)
+  function bindExamList(root, onRate) {
+    root.querySelectorAll('.exlist').forEach((l) => typeset(l));
+    // main sayfalar arasında yeniden kullanıldığı için addEventListener değil onclick (dinleyici birikmesin)
+    root.onclick = (e) => {
+      const b = e.target.closest('.exbtn');
+      if (b) { toggleSol(b.closest('.exq')); return; }
+      const r = e.target.closest('[data-rate]');
+      if (r) {
+        const card = r.closest('.exq'), n = Number(card.dataset.n), v = Number(r.dataset.rate);
+        const nv = OR.examRate.get(n) === v ? 0 : v; // aynı düğmeye tekrar basmak işareti kaldırır
+        OR.examRate.set(n, nv);
+        card.querySelectorAll('[data-rate]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.rate) === nv)));
+        card.classList.remove('lv1', 'lv2', 'lv3');
+        if (nv) card.classList.add('lv' + nv);
+        renderNav();
+        if (onRate) onRate();
+        return;
+      }
+      const all = e.target.closest('[data-all]');
+      if (all) root.querySelectorAll('.exq').forEach((c) => toggleSol(c, all.dataset.all === '1'));
+    };
+  }
+  function rateSummary() {
+    const r = OR.examRate.all(), total = OR.exams.list.length;
+    const c = [0, 0, 0, 0];
+    OR.exams.list.forEach((q) => { c[r[q.n] || 0] += 1; });
+    return `<div class="exstat">${RLEVELS.map((l) => `<span class="exstat-i ${l.cls}"><b>${l.v}</b> ${l.label}: ${c[l.v]}</span>`).join('')}<span class="exstat-i r0">İşaretsiz: ${c[0]}</span><span class="exstat-bar" aria-hidden="true">${[1, 2, 3, 0].map((v) => `<i class="r${v}" style="width:${(100 * c[v]) / total}%"></i>`).join('')}</span></div>`;
+  }
+  function examLevelPage(lv) {
+    const E = OR.exams;
+    if (!E) { main.innerHTML = '<p class="muted">Çıkmış sorular yüklenemedi.</p>'; return; }
+    const r = OR.examRate.all();
+    const groups = [...RLEVELS, { v: 0, label: 'İşaretlenmemiş', cls: 'r0' }];
+    const sel = lv === undefined ? null : groups.find((g) => String(g.v) === lv) || null;
+    const inG = (g) => E.list.filter((q) => (r[q.n] || 0) === g.v);
+    const chips = `<div class="exchips"><a class="exchip${!sel ? ' active' : ''}" href="#/exam/seviye">Hepsi (gruplu)</a>${groups
+      .map((g) => `<a class="exchip lvchip ${g.cls}${sel && sel.v === g.v ? ' active' : ''}" href="#/exam/seviye/${g.v}">${g.v ? `<b>${g.v}</b> ` : ''}${g.label} <small>${inG(g).length}</small></a>`).join('')}</div>`;
+    const shown = sel ? [sel] : groups;
+    const body = shown.map((g) => {
+      const qs = inG(g);
+      const inner = qs.length ? `<div class="exlist">${qs.map(examCard).join('')}</div>` : '<p class="muted">Bu grupta soru yok.</p>';
+      if (sel) return inner;
+      return `<details class="exgroup ${g.cls}"${g.v === 1 ? ' open' : ''}><summary><span class="exgdot"></span>${g.v ? `${g.v} — ` : ''}${g.label} <small>${qs.length} soru</small>
+        <span class="exjump">${qs.map((q) => `<a href="#/exam/all/${q.n}">${q.n}</a>`).join('')}</span></summary>${inner}</details>`;
+    }).join('');
+    main.innerHTML = `<div class="crumb"><a href="#/exam">📝 Çıkmış Sorular</a> › Seviyeye göre</div>
+      <h1 class="ttl">📊 Kafana oturma seviyesine göre</h1>
+      <p class="muted">Her sorunun sağ üstündeki <b>1</b> (oturmadı), <b>2</b> (kısmen), <b>3</b> (oturdu) düğmeleriyle işaretle; aynı düğmeye tekrar basınca işaret kalkar. İşaretler bu tarayıcıda saklanır. Bu sayfada değiştirdiğin işaret, sayfayı yenileyince ilgili gruba taşınır.</p>
+      ${rateSummary()}
+      ${chips}
+      <div class="extools"><button type="button" class="btn ghost sm" data-all="1">▼ Görünen çözümleri aç</button><button type="button" class="btn ghost sm" data-all="0">▲ Hepsini kapat</button>
+      <button type="button" class="btn ghost sm" data-refresh="1">↻ Grupları yenile</button></div>
+      ${body}`;
+    bindExamList(main, () => { const s = main.querySelector('.exstat'); if (s) s.outerHTML = rateSummary(); });
+    main.querySelector('[data-refresh]').addEventListener('click', () => {
+      const open = [...main.querySelectorAll('details.exgroup')].map((d) => d.open);
+      const y = window.scrollY;
+      examLevelPage(lv);
+      main.querySelectorAll('details.exgroup').forEach((d, i) => { if (open[i] !== undefined) d.open = open[i]; });
+      window.scrollTo(0, y);
+    });
+  }
   function examPage(tid, qn) {
     const E = OR.exams;
     if (!E) { main.innerHTML = '<p class="muted">Çıkmış sorular yüklenemedi.</p>'; return; }
@@ -407,6 +516,8 @@
     if (!cur && tid !== 'all') {
       main.innerHTML = `<h1 class="ttl">📝 Çıkmış Sorular</h1>
         <p class="muted">END332E Operations Research II çıkmış sınav soruları (${E.list.length} soru), konulara göre ayrıldı. Her sorunun altındaki <b>▼ Çözümü göster</b> düğmesiyle çözümü açabilirsin. Sorular orijinal (İngilizce) metinleriyle, çözümler Türkçe.</p>
+        ${rateSummary()}
+        <p><a class="btn ghost sm" href="#/exam/seviye">📊 Soruları seviyeye göre grupla →</a></p>
         <div class="cards">${topics.map((t) => `<a class="dcard" href="#/exam/${t.id}">
           <div class="dtop"><span class="dtopic">${t.icon}</span><span class="badge">${count(t.id)} soru</span></div>
           <div class="dtitle">${esc(t.title)}</div>
@@ -427,15 +538,7 @@
       <div class="extools"><button type="button" class="btn ghost sm" data-all="1">▼ Tüm çözümleri aç</button><button type="button" class="btn ghost sm" data-all="0">▲ Hepsini kapat</button>
       <span class="exjump">${qs.map((q) => `<a href="#/exam/${cur ? cur.id : 'all'}/${q.n}">${q.n}</a>`).join('')}</span></div>
       <div class="exlist">${qs.map(examCard).join('') || '<p class="muted">Bu konuda soru yok.</p>'}</div>`;
-    const list = main.querySelector('.exlist');
-    typeset(list);
-    list.addEventListener('click', (e) => {
-      const b = e.target.closest('.exbtn');
-      if (b) toggleSol(b.closest('.exq'));
-    });
-    main.querySelectorAll('[data-all]').forEach((b) => b.addEventListener('click', () => {
-      list.querySelectorAll('.exq').forEach((c) => toggleSol(c, b.dataset.all === '1'));
-    }));
+    bindExamList(main);
     if (qn) {
       const el = document.getElementById('soru-' + qn);
       if (el) setTimeout(() => { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); }, 0);
@@ -450,15 +553,17 @@
   function route() {
     const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean);
     document.body.classList.remove('nav-open');
+    main.onclick = null;
     if (!parts.length) home();
     else if (parts[0] === 't') topicPage(parts[1], parts[2], parts.slice(3));
     else if (parts[0] === 'd') drillPage(parts[1], parts[2]);
     else if (parts[0] === 'quiz') { if (quizSession && parts[1] === 'run') runQuizItem(); else quizPage(); }
     else if (parts[0] === 'cheat') cheatPage();
+    else if (parts[0] === 'exam' && parts[1] === 'seviye') examLevelPage(parts[2]);
     else if (parts[0] === 'exam') examPage(parts[1], parts[2]);
     else home();
     renderNav();
-    if (!(parts[0] === 'exam' && parts[2])) window.scrollTo(0, 0);
+    if (!(parts[0] === 'exam' && parts[2] && parts[1] !== 'seviye')) window.scrollTo(0, 0);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
