@@ -420,7 +420,7 @@ table.mtx td.sel { background: var(--acc-soft); color: var(--acc); font-weight: 
 .exn { font-weight: 700; color: var(--acc); }
 .extitle { font-weight: 600; }
 .exright { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.exrefs { display: flex; gap: 4px; }
+.exrefs { display: flex; gap: 4px; padding-right: 8px; border-right: 1px solid var(--line); }
 /* 1-2-3 seviye düğmeleri */
 .exq { --r1: var(--bad); --r1s: var(--bad-soft); --r2: var(--warn); --r2s: var(--warn-soft); --r3: var(--good); --r3s: var(--good-soft); }
 .exrate { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
