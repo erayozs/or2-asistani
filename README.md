@@ -15,7 +15,7 @@ Kapsam: ders notlarının tamamı — **Bölüm 1–2** (IP formülasyonu ve ç�
 ## Açmak
 
 Kurulum gerekmez: `index.html` dosyasını tarayıcıda açman yeterli.
-Bağımlılık yok, internet gerekmez.
+Bağımlılık yok, internet gerekmez (KaTeX `assets/vendor/katex/` içinde, MIT lisanslı).
 
 İstersen yerel sunucu ile de açabilirsin:
 
@@ -31,6 +31,7 @@ python3 -m http.server 8931   # sonra http://127.0.0.1:8931
 | 🧭 Adım Adım | Tıklayarak ilerleyen, kendi sayılarınla denenen interaktif anlatım (konu sayfasındaki sekme; olan konular ana sayfada listelenir) |
 | ✅ Kavram Testi | Konu başına çoktan seçmeli sorular + açıklamalar |
 | 🧮 Alıştırma | Her seferinde yeni sayılarla **üretilen** problemler; adım adım çözülür, her adım anında kontrol edilir |
+| 📝 Çıkmış Sorular | END332E çıkmış sınav soruları (120 soru) konulara göre; her sorunun altında açılır çözüm, denklemler KaTeX ile |
 | 🎯 Karışık Quiz | Seçilen konulardan rastgele kavram soruları + üretilmiş problemler |
 | 📇 Formül Kartı | Tüm kapsamın tek sayfalık özeti |
 
@@ -57,6 +58,7 @@ node tests/drills.test.js all 60   # tüm üreticiler × tüm seçenekler × 60 
 node tests/content.test.js     # özet / kavram sorusu / formül kartı kontrolü
 for f in tests/walk-*.test.js; do node $f; done   # adım adım anlatımlar (js/walks/*.js)
 node tests/fraction-audit.js all 20   # ekranda kesir kalmış mı, cevaplar temiz ondalık mı
+node tests/exams.test.js       # çıkmış sorular: 1–120 eksiksiz mi, KaTeX derleniyor mu, şekiller var mı
 ```
 
 Created in [T3 Code](https://t3.codes).

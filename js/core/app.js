@@ -58,6 +58,7 @@
         <button class="menu" aria-label="Menü">☰</button>
         <a href="#/" class="brand"><span class="logo">OR 2</span><span class="bt">Asistanı <small>Bölüm 1 – 6</small></span></a>
         <nav class="topnav">
+          <a href="#/exam">📝 Çıkmış Sorular</a>
           <a href="#/quiz">🎯 Karışık Quiz</a>
           <a href="#/cheat">📇 Formül Kartı</a>
         </nav>
@@ -84,6 +85,14 @@
         h += `<a class="nav-t${active ? ' active' : ''}" href="#/t/${t.id}"><span class="tid">${OR.topicLabel(t)}</span><span class="tt">${esc(t.title)}</span>${badge}</a>`;
       });
     });
+    if (OR.exams) {
+      h += `<div class="nav-ch">📝 Çıkmış Sorular</div>`;
+      OR.exams.topics.forEach((et) => {
+        const n = OR.exams.list.filter((q) => q.topic === et.id).length;
+        if (!n) return;
+        h += `<a class="nav-t${cur === '#/exam/' + et.id || cur.startsWith('#/exam/' + et.id + '/') ? ' active' : ''}" href="#/exam/${et.id}"><span class="tid">${et.icon}</span><span class="tt">${esc(et.title)}</span><span class="badge">${n}</span></a>`;
+      });
+    }
     h += `<div class="nav-ch">Diğer</div>
       <a class="nav-t${cur.startsWith('#/quiz') ? ' active' : ''}" href="#/quiz"><span class="tid">🎯</span><span class="tt">Karışık Quiz</span></a>
       <a class="nav-t${cur.startsWith('#/cheat') ? ' active' : ''}" href="#/cheat"><span class="tid">📇</span><span class="tt">Formül Kartı</span></a>`;
@@ -129,7 +138,7 @@
           <div><b>3 · Alıştırma</b><br>Her seferinde <b>yeni sayılarla üretilen</b> problemler, adım adım çözülür ve anında kontrol edilir.</div>
           <div><b>4 · Karışık Quiz</b><br>Seçtiğin konulardan rastgele soru + üretilmiş problemlerle deneme sınavı.</div>
         </div>
-        <div class="herobtns"><a class="btn primary" href="#/t/1.0">Baştan başla →</a><a class="btn ghost" href="#/quiz">🎯 Karışık quiz</a><a class="btn ghost" href="#/cheat">📇 Formül kartı</a></div>
+        <div class="herobtns"><a class="btn primary" href="#/t/1.0">Baştan başla →</a><a class="btn ghost" href="#/exam">📝 Çıkmış sorular</a><a class="btn ghost" href="#/quiz">🎯 Karışık quiz</a><a class="btn ghost" href="#/cheat">📇 Formül kartı</a></div>
         <p class="disclaimer">Prof. Dr. Y. İlker Topcu &amp; Prof. Dr. Özgür Kabak'ın <i>Operations Research II</i> ders notlarına dayanan, <b>gayriresmî</b> bir çalışma aracıdır; hocalar veya İTÜ ile bağlantılı değildir. Notlardaki örneklerin çoğu Winston, <i>Operations Research: Applications and Algorithms</i> kaynaklıdır. Bu sitedeki özet ve sorularda hata olabilir; bir yerde emin olamazsan ders notlarını esas al.</p>
       </section>
       <h2 class="sec">📚 Bölümler</h2>
@@ -360,6 +369,79 @@
     });
   }
 
+  // ------------------------------------------------------------ çıkmış sorular
+  function typeset(el) {
+    if (!window.renderMathInElement) return;
+    try {
+      window.renderMathInElement(el, {
+        delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+        throwOnError: false,
+      });
+    } catch (e) { console.error(e); }
+  }
+  function examCard(q) {
+    const refs = (q.ref || []).map((id) => OR.topicById(id)).filter(Boolean)
+      .map((t) => `<a class="exref" href="#/t/${t.id}" title="${esc(t.title)}">${OR.topicLabel(t)}</a>`).join('');
+    return `<article class="exq card" id="soru-${q.n}">
+      <header class="exhead"><span class="exn">Soru ${q.n}</span><span class="extitle">${esc(q.title || '')}</span>${refs ? `<span class="exrefs">${refs}</span>` : ''}</header>
+      <div class="exbody">${q.q}</div>
+      ${q.fig ? `<figure class="exfig"><img src="${q.fig}" alt="Soru ${q.n} şekli" loading="lazy"></figure>` : ''}
+      <button type="button" class="exbtn" aria-expanded="false"><span class="exarrow">▼</span> Çözümü göster</button>
+      <div class="exsol summary" hidden>${q.ans ? `<div class="exans"><b>Cevap:</b> ${q.ans}</div>` : ''}${q.sol}</div>
+    </article>`;
+  }
+  function toggleSol(card, open) {
+    const btn = card.querySelector('.exbtn'), sol = card.querySelector('.exsol');
+    if (open === undefined) open = sol.hidden;
+    sol.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.innerHTML = open ? '<span class="exarrow">▲</span> Çözümü gizle' : '<span class="exarrow">▼</span> Çözümü göster';
+    if (open && !sol.dataset.ts) { typeset(sol); sol.dataset.ts = '1'; }
+  }
+  function examPage(tid, qn) {
+    const E = OR.exams;
+    if (!E) { main.innerHTML = '<p class="muted">Çıkmış sorular yüklenemedi.</p>'; return; }
+    const count = (id) => E.list.filter((q) => q.topic === id).length;
+    const topics = E.topics.filter((t) => count(t.id));
+    const cur = tid === 'all' ? null : E.topics.find((t) => t.id === tid);
+    if (!cur && tid !== 'all') {
+      main.innerHTML = `<h1 class="ttl">📝 Çıkmış Sorular</h1>
+        <p class="muted">END332E Operations Research II çıkmış sınav soruları (${E.list.length} soru), konulara göre ayrıldı. Her sorunun altındaki <b>▼ Çözümü göster</b> düğmesiyle çözümü açabilirsin. Sorular orijinal (İngilizce) metinleriyle, çözümler Türkçe.</p>
+        <div class="cards">${topics.map((t) => `<a class="dcard" href="#/exam/${t.id}">
+          <div class="dtop"><span class="dtopic">${t.icon}</span><span class="badge">${count(t.id)} soru</span></div>
+          <div class="dtitle">${esc(t.title)}</div>
+          <div class="ddesc">${t.refs.length ? 'İlgili konular: ' + t.refs.join(', ') : 'Ders notlarında olmayan, sınavlarda çıkmış konular'}</div>
+          <div class="dgo">Sorulara git →</div></a>`).join('')}
+          <a class="dcard" href="#/exam/all"><div class="dtop"><span class="dtopic">📚</span><span class="badge">${E.list.length} soru</span></div>
+          <div class="dtitle">Tüm sorular (sınav sırasıyla)</div><div class="ddesc">1'den ${E.list.length}'e kadar, PDF'teki sırayla.</div><div class="dgo">Hepsini aç →</div></a>
+        </div>
+        <p class="disclaimer">Çözümler bu site için hazırlandı, resmî cevap anahtarı değildir; hata görürsen ders notlarını esas al.</p>`;
+      return;
+    }
+    const qs = cur ? E.list.filter((q) => q.topic === cur.id) : E.list.slice();
+    const chips = `<div class="exchips"><a class="exchip${!cur ? ' active' : ''}" href="#/exam/all">Tümü <small>${E.list.length}</small></a>${topics
+      .map((t) => `<a class="exchip${cur && cur.id === t.id ? ' active' : ''}" href="#/exam/${t.id}">${t.icon} ${esc(t.title)} <small>${count(t.id)}</small></a>`).join('')}</div>`;
+    main.innerHTML = `<div class="crumb"><a href="#/exam">📝 Çıkmış Sorular</a> › ${cur ? esc(cur.title) : 'Tümü'}</div>
+      <h1 class="ttl">${cur ? cur.icon + ' ' + esc(cur.title) : '📚 Tüm çıkmış sorular'} <small>${qs.length} soru</small></h1>
+      ${chips}
+      <div class="extools"><button type="button" class="btn ghost sm" data-all="1">▼ Tüm çözümleri aç</button><button type="button" class="btn ghost sm" data-all="0">▲ Hepsini kapat</button>
+      <span class="exjump">${qs.map((q) => `<a href="#/exam/${cur ? cur.id : 'all'}/${q.n}">${q.n}</a>`).join('')}</span></div>
+      <div class="exlist">${qs.map(examCard).join('') || '<p class="muted">Bu konuda soru yok.</p>'}</div>`;
+    const list = main.querySelector('.exlist');
+    typeset(list);
+    list.addEventListener('click', (e) => {
+      const b = e.target.closest('.exbtn');
+      if (b) toggleSol(b.closest('.exq'));
+    });
+    main.querySelectorAll('[data-all]').forEach((b) => b.addEventListener('click', () => {
+      list.querySelectorAll('.exq').forEach((c) => toggleSol(c, b.dataset.all === '1'));
+    }));
+    if (qn) {
+      const el = document.getElementById('soru-' + qn);
+      if (el) setTimeout(() => { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); }, 0);
+    }
+  }
+
   function cheatPage() {
     main.innerHTML = `<h1 class="ttl">📇 Formül Kartı</h1><article class="summary card">${OR.content.cheatsheet || '<p class="muted">Henüz eklenmedi.</p>'}</article>`;
   }
@@ -373,9 +455,10 @@
     else if (parts[0] === 'd') drillPage(parts[1], parts[2]);
     else if (parts[0] === 'quiz') { if (quizSession && parts[1] === 'run') runQuizItem(); else quizPage(); }
     else if (parts[0] === 'cheat') cheatPage();
+    else if (parts[0] === 'exam') examPage(parts[1], parts[2]);
     else home();
     renderNav();
-    window.scrollTo(0, 0);
+    if (!(parts[0] === 'exam' && parts[2])) window.scrollTo(0, 0);
   }
 
   document.addEventListener('DOMContentLoaded', () => {

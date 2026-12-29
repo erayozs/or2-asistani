@@ -370,3 +370,41 @@ table.mtx td.sel { background: var(--acc-soft); color: var(--acc); font-weight: 
 .walk input.w-in.w-cell { width: 74px; padding: 4px 6px; text-align: center; }
 .walk input.w-in.right { border-color: var(--good); background: var(--good-soft); }
 .walk input.w-in.wrong { border-color: var(--bad); background: var(--bad-soft); }
+
+/* ---------- çıkmış sorular ---------- */
+.exchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.exchip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 13px; }
+.exchip small { color: var(--muted); }
+.exchip:hover { border-color: var(--acc); }
+.exchip.active { background: var(--acc); border-color: var(--acc); color: #fff; }
+.exchip.active small { color: rgba(255, 255, 255, 0.8); }
+.extools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.exjump { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.exjump a { font-size: 12px; padding: 2px 7px; border-radius: 6px; background: var(--code); color: var(--muted); text-decoration: none; }
+.exjump a:hover { color: var(--acc); }
+.exlist { display: flex; flex-direction: column; gap: 14px; max-width: 920px; }
+.exq { scroll-margin-top: 70px; }
+.exq.flash { animation: exflash 1.6s ease-out; }
+@keyframes exflash { from { box-shadow: 0 0 0 3px var(--acc); } to { box-shadow: var(--shadow); } }
+.exhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.exn { font-weight: 700; color: var(--acc); }
+.extitle { font-weight: 600; }
+.exrefs { margin-left: auto; display: flex; gap: 4px; }
+.exref { font-size: 12px; padding: 1px 7px; border-radius: 6px; background: var(--acc-soft); color: var(--acc); text-decoration: none; }
+.exbody { font-size: 15px; line-height: 1.55; overflow-x: auto; }
+.exbody table, .exsol table { border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+.exbody td, .exbody th { border: 1px solid var(--line); padding: 3px 9px; text-align: center; }
+.exbody th { background: var(--acc-soft); }
+.exbody ol, .exbody ul { margin: 6px 0; padding-left: 24px; }
+.exfig { margin: 10px 0; }
+.exfig img { max-width: min(100%, 560px); height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 6px; }
+.exbtn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 12px; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; background: var(--acc-soft); color: var(--acc); font: inherit; font-weight: 600; cursor: pointer; }
+.exbtn:hover { border-color: var(--acc); }
+.exbtn[aria-expanded='true'] { border-style: solid; }
+.exsol { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); max-width: none; overflow-x: auto; }
+.exsol .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.exans { border-left: 4px solid var(--good); background: var(--good-soft); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 0 0 10px; }
+.exsol pre, .exbody pre { background: var(--code); padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+@media (max-width: 700px) { .exjump { margin-left: 0; } .exrefs { margin-left: 0; } }
+.badge:not(.hi):not(.mid):not(.lo) { background: var(--code); color: var(--muted); }
+.main > .disclaimer { font-size: 12.5px; color: var(--muted); margin-top: 18px; }
